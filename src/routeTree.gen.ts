@@ -17,7 +17,7 @@ import { Route as ToolsIndexRouteImport } from './routes/tools.index'
 import { Route as ToolsWordCounterRouteImport } from './routes/tools.word-counter'
 import { Route as ToolsSlugGeneratorRouteImport } from './routes/tools.slug-generator'
 import { Route as ToolsQrGeneratorRouteImport } from './routes/tools.qr-generator'
-import { Route as ToolsPasswordGeneratorRouteImport } from './routes/tools.password-generator'
+import { Route as ToolsImageConverterRouteImport } from './routes/tools.image-converter'
 import { Route as ToolsImageCompressorRouteImport } from './routes/tools.image-compressor'
 import { Route as ToolsColorPaletteRouteImport } from './routes/tools.color-palette'
 
@@ -61,9 +61,9 @@ const ToolsQrGeneratorRoute = ToolsQrGeneratorRouteImport.update({
   path: '/qr-generator',
   getParentRoute: () => ToolsRoute,
 } as any)
-const ToolsPasswordGeneratorRoute = ToolsPasswordGeneratorRouteImport.update({
-  id: '/password-generator',
-  path: '/password-generator',
+const ToolsImageConverterRoute = ToolsImageConverterRouteImport.update({
+  id: '/image-converter',
+  path: '/image-converter',
   getParentRoute: () => ToolsRoute,
 } as any)
 const ToolsImageCompressorRoute = ToolsImageCompressorRouteImport.update({
@@ -84,7 +84,7 @@ export interface FileRoutesByFullPath {
   '/tools': typeof ToolsRouteWithChildren
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
-  '/tools/password-generator': typeof ToolsPasswordGeneratorRoute
+  '/tools/image-converter': typeof ToolsImageConverterRoute
   '/tools/qr-generator': typeof ToolsQrGeneratorRoute
   '/tools/slug-generator': typeof ToolsSlugGeneratorRoute
   '/tools/word-counter': typeof ToolsWordCounterRoute
@@ -96,7 +96,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
-  '/tools/password-generator': typeof ToolsPasswordGeneratorRoute
+  '/tools/image-converter': typeof ToolsImageConverterRoute
   '/tools/qr-generator': typeof ToolsQrGeneratorRoute
   '/tools/slug-generator': typeof ToolsSlugGeneratorRoute
   '/tools/word-counter': typeof ToolsWordCounterRoute
@@ -110,7 +110,7 @@ export interface FileRoutesById {
   '/tools': typeof ToolsRouteWithChildren
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
-  '/tools/password-generator': typeof ToolsPasswordGeneratorRoute
+  '/tools/image-converter': typeof ToolsImageConverterRoute
   '/tools/qr-generator': typeof ToolsQrGeneratorRoute
   '/tools/slug-generator': typeof ToolsSlugGeneratorRoute
   '/tools/word-counter': typeof ToolsWordCounterRoute
@@ -125,7 +125,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/tools/color-palette'
     | '/tools/image-compressor'
-    | '/tools/password-generator'
+    | '/tools/image-converter'
     | '/tools/qr-generator'
     | '/tools/slug-generator'
     | '/tools/word-counter'
@@ -137,7 +137,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/tools/color-palette'
     | '/tools/image-compressor'
-    | '/tools/password-generator'
+    | '/tools/image-converter'
     | '/tools/qr-generator'
     | '/tools/slug-generator'
     | '/tools/word-counter'
@@ -150,7 +150,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/tools/color-palette'
     | '/tools/image-compressor'
-    | '/tools/password-generator'
+    | '/tools/image-converter'
     | '/tools/qr-generator'
     | '/tools/slug-generator'
     | '/tools/word-counter'
@@ -222,11 +222,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsQrGeneratorRouteImport
       parentRoute: typeof ToolsRoute
     }
-    '/tools/password-generator': {
-      id: '/tools/password-generator'
-      path: '/password-generator'
-      fullPath: '/tools/password-generator'
-      preLoaderRoute: typeof ToolsPasswordGeneratorRouteImport
+    '/tools/image-converter': {
+      id: '/tools/image-converter'
+      path: '/image-converter'
+      fullPath: '/tools/image-converter'
+      preLoaderRoute: typeof ToolsImageConverterRouteImport
       parentRoute: typeof ToolsRoute
     }
     '/tools/image-compressor': {
@@ -249,7 +249,7 @@ declare module '@tanstack/react-router' {
 interface ToolsRouteChildren {
   ToolsColorPaletteRoute: typeof ToolsColorPaletteRoute
   ToolsImageCompressorRoute: typeof ToolsImageCompressorRoute
-  ToolsPasswordGeneratorRoute: typeof ToolsPasswordGeneratorRoute
+  ToolsImageConverterRoute: typeof ToolsImageConverterRoute
   ToolsQrGeneratorRoute: typeof ToolsQrGeneratorRoute
   ToolsSlugGeneratorRoute: typeof ToolsSlugGeneratorRoute
   ToolsWordCounterRoute: typeof ToolsWordCounterRoute
@@ -259,7 +259,7 @@ interface ToolsRouteChildren {
 const ToolsRouteChildren: ToolsRouteChildren = {
   ToolsColorPaletteRoute: ToolsColorPaletteRoute,
   ToolsImageCompressorRoute: ToolsImageCompressorRoute,
-  ToolsPasswordGeneratorRoute: ToolsPasswordGeneratorRoute,
+  ToolsImageConverterRoute: ToolsImageConverterRoute,
   ToolsQrGeneratorRoute: ToolsQrGeneratorRoute,
   ToolsSlugGeneratorRoute: ToolsSlugGeneratorRoute,
   ToolsWordCounterRoute: ToolsWordCounterRoute,

@@ -179,8 +179,11 @@ function ImageConverterPage() {
 
   const showQuality = format === "jpeg" || format === "webp";
   const showBackground = format === "jpeg";
-  const isSourceTransparentSafe = (f: File) =>
-    f.type === "image/png" || f.type === "image/webp" || f.type === "image/svg+xml";
+  const isSourceTransparentSafe = (i: Item) =>
+    i.originalFile.type === "image/png" ||
+    i.originalFile.type === "image/webp" ||
+    i.originalFile.type === "image/svg+xml" ||
+    /\.svg$/i.test(i.originalFile.name);
   const showBgHint = showBackground && items.some(isSourceTransparentSafe);
 
   return (
