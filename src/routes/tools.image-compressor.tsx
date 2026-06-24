@@ -1,124 +1,380 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Download, Upload } from "lucide-react";
-import { ToolShell } from "@/components/tools/ToolShell";
-import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
-import { Label } from "@/components/ui/label";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import imageCompression from "browser-image-compression";
+import JSZip from "jszip";
+import { Download, Lock, Plus, Sparkles, Zap, Check } from "lucide-react";
+import { Dropzone } from "@/components/compressor/Dropzone";
+import { ThumbnailStrip } from "@/components/compressor/ThumbnailStrip";
+import { SelectedPreview } from "@/components/compressor/SelectedPreview";
+import type { CompressedItem } from "@/components/compressor/types";
+import { formatBytes, reductionPercent } from "@/lib/format";
 
 export const Route = createFileRoute("/tools/image-compressor")({
   head: () => ({
     meta: [
       { title: "Image Compressor — NexNish" },
-      { name: "description", content: "Compress JPG/PNG images in your browser — fast and private." },
+      {
+        name: "description",
+        content:
+          "Compress JPG, PNG and WebP images by up to 80% — fast, private, browser-based. No uploads.",
+      },
+      { property: "og:title", content: "Image Compressor — NexNish" },
+      {
+        property: "og:description",
+        content: "Reduce image file sizes in your browser. Bulk download as ZIP. Free forever.",
+      },
     ],
   }),
-  component: ImageCompressor,
+  component: ImageCompressorPage,
 });
 
-type Result = { url: string; size: number; name: string };
+const qualityToOptions = (quality: number) => ({
+  maxSizeMB: Math.max(0.02, Math.pow(quality / 100, 2) * 5),
+  initialQuality: Math.min(0.95, Math.max(0.1, quality / 100)),
+  useWebWorker: true,
+  maxWidthOrHeight: 4000,
+  alwaysKeepResolution: false,
+});
 
-function ImageCompressor() {
-  const [original, setOriginal] = useState<{ url: string; size: number; name: string } | null>(null);
-  const [result, setResult] = useState<Result | null>(null);
-  const [quality, setQuality] = useState(70);
-  const [busy, setBusy] = useState(false);
+function ImageCompressorPage() {
+  const [items, setItems] = useState<CompressedItem[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const recompressTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const workspaceRef = useRef<HTMLElement | null>(null);
+  const addMoreInputRef = useRef<HTMLInputElement | null>(null);
+  const justUploadedRef = useRef(false);
 
-  const handleFile = async (file: File) => {
-    setOriginal({ url: URL.createObjectURL(file), size: file.size, name: file.name });
-    await compress(file, quality);
-  };
-
-  const compress = async (file: File, q: number) => {
-    setBusy(true);
+  const compressOne = useCallback(async (item: CompressedItem, q: number) => {
     try {
-      const img = new Image();
-      const url = URL.createObjectURL(file);
-      await new Promise<void>((res, rej) => {
-        img.onload = () => res();
-        img.onerror = () => rej();
-        img.src = url;
-      });
-      const canvas = document.createElement("canvas");
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      canvas.getContext("2d")!.drawImage(img, 0, 0);
-      const blob: Blob = await new Promise((res) =>
-        canvas.toBlob((b) => res(b!), "image/jpeg", q / 100),
+      const blob = await imageCompression(item.originalFile, qualityToOptions(q));
+      const url = URL.createObjectURL(blob);
+      setItems((prev) =>
+        prev.map((p) => {
+          if (p.id !== item.id) return p;
+          if (p.compressedUrl) URL.revokeObjectURL(p.compressedUrl);
+          return {
+            ...p,
+            compressedBlob: blob,
+            compressedUrl: url,
+            compressedSize: blob.size,
+            status: "done",
+          };
+        }),
       );
-      setResult({ url: URL.createObjectURL(blob), size: blob.size, name: file.name.replace(/\.[^.]+$/, "") + ".jpg" });
-    } finally {
-      setBusy(false);
+    } catch {
+      setItems((prev) => prev.map((p) => (p.id === item.id ? { ...p, status: "error" } : p)));
     }
+  }, []);
+
+  const handleFiles = useCallback(
+    (files: File[]) => {
+      const newItems: CompressedItem[] = files.map((file) => ({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+        name: file.name,
+        originalFile: file,
+        originalUrl: URL.createObjectURL(file),
+        originalSize: file.size,
+        status: "compressing",
+        quality: 70,
+      }));
+      setItems((prev) => [...prev, ...newItems]);
+      setSelectedId((prev) => prev ?? newItems[0]?.id ?? null);
+      newItems.forEach((it) => compressOne(it, it.quality));
+      justUploadedRef.current = true;
+    },
+    [compressOne],
+  );
+
+  useEffect(() => {
+    if (justUploadedRef.current && items.length > 0 && workspaceRef.current) {
+      justUploadedRef.current = false;
+      requestAnimationFrame(() => {
+        workspaceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }, [items.length]);
+
+  const handleQualityChange = useCallback(
+    (id: string, q: number) => {
+      setItems((prev) => prev.map((p) => (p.id === id ? { ...p, quality: q } : p)));
+      if (recompressTimers.current[id]) clearTimeout(recompressTimers.current[id]);
+      recompressTimers.current[id] = setTimeout(() => {
+        setItems((prev) => {
+          const target = prev.find((p) => p.id === id);
+          if (!target) return prev;
+          compressOne({ ...target, quality: q }, q);
+          return prev.map((p) => (p.id === id ? { ...p, status: "compressing" } : p));
+        });
+      }, 300);
+    },
+    [compressOne],
+  );
+
+  const handleRemove = (id: string) => {
+    setItems((prev) => {
+      const target = prev.find((p) => p.id === id);
+      if (target) {
+        URL.revokeObjectURL(target.originalUrl);
+        if (target.compressedUrl) URL.revokeObjectURL(target.compressedUrl);
+      }
+      const next = prev.filter((p) => p.id !== id);
+      setSelectedId((sel) => {
+        if (sel !== id) return sel;
+        if (next.length === 0) return null;
+        const idx = prev.findIndex((p) => p.id === id);
+        return next[Math.min(idx, next.length - 1)].id;
+      });
+      return next;
+    });
   };
 
-  const reCompress = async () => {
-    if (!original) return;
-    const res = await fetch(original.url);
-    const blob = await res.blob();
-    await compress(new File([blob], original.name), quality);
+  const handleRename = (id: string, name: string) => {
+    setItems((prev) => prev.map((p) => (p.id === id ? { ...p, name } : p)));
   };
 
-  const fmt = (b: number) => (b < 1024 ? `${b} B` : b < 1024 * 1024 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1024 / 1024).toFixed(2)} MB`);
+  const handleDownload = (item: CompressedItem) => {
+    if (!item.compressedBlob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(item.compressedBlob);
+    a.download = item.name || item.originalFile.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  const handleDownloadAll = async () => {
+    const ready = items.filter((i) => i.compressedBlob);
+    if (ready.length === 0) return;
+    const zip = new JSZip();
+    ready.forEach((i) => zip.file(i.name || i.originalFile.name, i.compressedBlob!));
+    const content = await zip.generateAsync({ type: "blob" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(content);
+    a.download = "compressed-images.zip";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  const totals = useMemo(() => {
+    const original = items.reduce((s, i) => s + i.originalSize, 0);
+    const compressed = items.reduce((s, i) => s + (i.compressedSize ?? i.originalSize), 0);
+    return { original, compressed, saved: reductionPercent(original, compressed) };
+  }, [items]);
+
+  const reset = () => {
+    items.forEach((i) => {
+      URL.revokeObjectURL(i.originalUrl);
+      if (i.compressedUrl) URL.revokeObjectURL(i.compressedUrl);
+    });
+    setItems([]);
+    setSelectedId(null);
+  };
+
+  const selectedItem = useMemo(() => items.find((i) => i.id === selectedId) ?? null, [items, selectedId]);
 
   return (
-    <ToolShell
-      title="Image Compressor"
-      description="Compress JPG/PNG images right in your browser. Nothing is uploaded."
-    >
-      <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-background p-10 text-center hover:border-primary/50">
-        <Upload className="h-6 w-6 text-primary" />
-        <span className="text-sm font-medium">Click to upload an image</span>
-        <input
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
-        />
-      </label>
+    <div className="relative bg-gradient-soft overflow-hidden">
+      {/* Decorative background */}
+      <div className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute inset-x-0 top-0 h-[600px] bg-mesh opacity-60" />
+        <div className="absolute inset-x-0 top-0 h-[800px] bg-grid" />
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-96 w-[800px] rounded-full bg-gradient-primary opacity-10 blur-3xl animate-glow-pulse" />
+      </div>
 
-      {original && (
-        <div className="mt-8 space-y-6">
-          <div>
-            <div className="mb-3 flex items-center justify-between">
-              <Label>Quality</Label>
-              <span className="font-mono text-sm text-primary">{quality}%</span>
-            </div>
-            <Slider
-              value={[quality]}
-              onValueChange={([v]) => setQuality(v)}
-              onValueCommit={() => reCompress()}
-              min={10}
-              max={100}
-              step={5}
-            />
+      {/* Hero */}
+      <section className="mx-auto max-w-6xl px-4 pt-14 pb-10 sm:px-6 sm:pt-20 sm:pb-16">
+        <div className="mx-auto max-w-3xl text-center animate-fade-in-up">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/80 backdrop-blur px-3.5 py-1.5 text-xs font-semibold text-muted-foreground shadow-soft">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-success opacity-75 animate-ping" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
+            </span>
+            100% private · Runs in your browser
+          </span>
+          <h1 className="mt-6 font-display text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-foreground leading-[1.05]">
+            Compress images
+            <br />
+            <span className="text-gradient bg-[length:200%_auto] animate-gradient-shift">without losing quality</span>
+          </h1>
+          <p className="mt-6 text-lg sm:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
+            Reduce JPG, PNG, and WebP file sizes by up to 80%. Lightning fast, no uploads, no signup.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="h-4 w-4 text-success" /> No upload limits
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="h-4 w-4 text-success" /> Bulk download
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="h-4 w-4 text-success" /> Free forever
+            </span>
           </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Preview label="Original" url={original.url} size={original.size} fmt={fmt} />
-            {result && <Preview label="Compressed" url={result.url} size={result.size} fmt={fmt} />}
-          </div>
-
-          {result && (
-            <Button asChild>
-              <a href={result.url} download={result.name}>
-                <Download /> Download {busy ? "…" : `(${fmt(result.size)})`}
-              </a>
-            </Button>
-          )}
         </div>
+
+        {items.length === 0 && (
+          <div className="mx-auto mt-14 max-w-3xl animate-fade-in-up [animation-delay:150ms] [animation-fill-mode:backwards]">
+            <Dropzone onFiles={handleFiles} />
+          </div>
+        )}
+      </section>
+
+      {/* Workspace */}
+      {items.length > 0 && (
+        <section ref={workspaceRef} className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 scroll-mt-20">
+          <div className="mx-auto max-w-5xl space-y-6 animate-fade-in">
+            <div className="rounded-2xl border border-border/70 bg-card p-5 sm:p-6 shadow-card">
+              <div className="grid grid-cols-3 gap-3">
+                <Stat label="Original" value={formatBytes(totals.original)} />
+                <Stat label="Compressed" value={formatBytes(totals.compressed)} />
+                <Stat label="Saved" value={`${totals.saved}%`} highlight />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm font-medium text-muted-foreground">
+                {items.length} {items.length === 1 ? "image" : "images"}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  ref={addMoreInputRef}
+                  type="file"
+                  multiple
+                  accept="image/jpeg,image/jpg,image/png,image/webp"
+                  className="hidden"
+                  onChange={(e) => {
+                    const files = Array.from(e.target.files ?? []).filter((f) =>
+                      ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(f.type),
+                    );
+                    if (files.length) handleFiles(files);
+                    e.target.value = "";
+                  }}
+                />
+                <button
+                  onClick={() => addMoreInputRef.current?.click()}
+                  className="inline-flex items-center gap-2 rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-semibold text-foreground transition-all duration-200 hover:bg-secondary hover:border-primary/40 hover:text-primary active:scale-95"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add more
+                </button>
+                <button
+                  onClick={reset}
+                  className="rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-semibold text-foreground transition-all duration-200 hover:bg-secondary hover:border-border active:scale-95"
+                >
+                  Clear All
+                </button>
+                <button
+                  onClick={handleDownloadAll}
+                  className="inline-flex items-center gap-2 rounded-lg bg-gradient-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-elegant transition-all duration-300 hover:shadow-glow hover:scale-[1.03] active:scale-100"
+                >
+                  <Download className="h-4 w-4" />
+                  Download All (ZIP)
+                </button>
+              </div>
+            </div>
+
+            <ThumbnailStrip
+              items={items}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              onRemove={handleRemove}
+              onDownload={handleDownload}
+            />
+
+            {selectedItem && (
+              <SelectedPreview
+                key={selectedItem.id}
+                item={selectedItem}
+                onRemove={handleRemove}
+                onDownload={handleDownload}
+                onRename={handleRename}
+                onQualityChange={handleQualityChange}
+              />
+            )}
+          </div>
+        </section>
       )}
-    </ToolShell>
+
+      {/* Features */}
+      {items.length === 0 && (
+        <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6 sm:pb-32">
+          <div className="mx-auto max-w-5xl">
+            <div className="text-center mb-12 animate-fade-in-up">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+                Built for speed and privacy
+              </h2>
+              <p className="mt-3 text-muted-foreground">Everything you need, nothing you don't.</p>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-3">
+              <Feature
+                icon={<Zap className="h-5 w-5" />}
+                title="Instant"
+                desc="Compress dozens of images in seconds, right in your browser. Zero wait time."
+                delay={0}
+              />
+              <Feature
+                icon={<Lock className="h-5 w-5" />}
+                title="Private"
+                desc="Your files never leave your device. No servers, no tracking, no accounts."
+                delay={100}
+              />
+              <Feature
+                icon={<Sparkles className="h-5 w-5" />}
+                title="Premium"
+                desc="Smart algorithms preserve visual quality while drastically reducing file size."
+                delay={200}
+              />
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
   );
 }
 
-function Preview({ label, url, size, fmt }: { label: string; url: string; size: number; fmt: (b: number) => string }) {
+function Stat({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-background">
-      <img src={url} alt={label} className="aspect-video w-full object-contain bg-muted" />
-      <div className="flex items-center justify-between p-3 text-sm">
-        <span className="font-medium">{label}</span>
-        <span className="font-mono text-muted-foreground">{fmt(size)}</span>
+    <div
+      className={`rounded-xl px-3 py-3.5 text-center transition-all duration-300 ${
+        highlight
+          ? "bg-gradient-to-br from-success/15 to-success/5 ring-1 ring-success/30"
+          : "bg-secondary/50"
+      }`}
+    >
+      <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className={`mt-1 text-base font-bold tabular-nums ${highlight ? "text-success" : "text-foreground"}`}>
+        {value}
+      </div>
+    </div>
+  );
+}
+
+function Feature({
+  icon,
+  title,
+  desc,
+  delay = 0,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  desc: string;
+  delay?: number;
+}) {
+  return (
+    <div
+      className="group relative rounded-2xl border border-border/70 bg-card p-6 shadow-card transition-all duration-500 hover:shadow-elegant hover:-translate-y-1 hover:border-primary/30 animate-fade-in-up [animation-fill-mode:backwards]"
+      style={{ animationDelay: `${delay}ms` }}
+    >
+      <div className="absolute inset-0 rounded-2xl bg-gradient-primary opacity-0 group-hover:opacity-[0.05] transition-opacity duration-500" />
+      <div className="relative">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-accent/40 text-primary ring-1 ring-primary/10 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3">
+          {icon}
+        </div>
+        <h3 className="mt-4 text-base font-bold text-foreground tracking-tight">{title}</h3>
+        <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{desc}</p>
       </div>
     </div>
   );
