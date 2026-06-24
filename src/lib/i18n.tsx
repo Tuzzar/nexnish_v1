@@ -1,0 +1,124 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+
+export type Lang = "en" | "bn";
+
+type Dict = Record<string, { en: string; bn: string }>;
+
+export const dict = {
+  "nav.home": { en: "Home", bn: "হোম" },
+  "nav.products": { en: "Products", bn: "প্রোডাক্ট" },
+  "nav.services": { en: "Services", bn: "সার্ভিস" },
+  "nav.tools": { en: "Tools", bn: "টুলস" },
+  "nav.blog": { en: "Blog", bn: "ব্লগ" },
+  "nav.resources": { en: "Resources", bn: "রিসোর্স" },
+  "nav.portfolio": { en: "Portfolio", bn: "পোর্টফোলিও" },
+  "nav.contact": { en: "Contact", bn: "যোগাযোগ" },
+  "nav.about": { en: "About", bn: "আমাদের সম্পর্কে" },
+
+  "cta.getStarted": { en: "Get Started", bn: "শুরু করুন" },
+  "cta.explore": { en: "Explore", bn: "এক্সপ্লোর করুন" },
+  "cta.viewAll": { en: "View all", bn: "সব দেখুন" },
+  "cta.learnMore": { en: "Learn more", bn: "আরও জানুন" },
+  "cta.contactUs": { en: "Contact us", bn: "যোগাযোগ করুন" },
+  "cta.send": { en: "Send message", bn: "পাঠান" },
+
+  "hero.badge": { en: "Build · Sell · Grow", bn: "তৈরি · বিক্রি · গ্রোথ" },
+  "hero.title1": { en: "Digital products,", bn: "ডিজিটাল প্রোডাক্ট," },
+  "hero.title2": { en: "services & tools.", bn: "সার্ভিস ও টুলস।" },
+  "hero.title3": { en: "All in one place.", bn: "সব এক জায়গায়।" },
+  "hero.sub": {
+    en: "NexNish is your launchpad — premium templates, expert web services, free tools, and tutorials to help creators and businesses ship faster.",
+    bn: "NexNish আপনার লঞ্চপ্যাড — প্রিমিয়াম টেমপ্লেট, এক্সপার্ট ওয়েব সার্ভিস, ফ্রি টুলস এবং টিউটোরিয়াল যা ক্রিয়েটর ও বিজনেসকে দ্রুত গ্রো করতে সাহায্য করে।",
+  },
+
+  "section.products.title": { en: "Featured Products", bn: "ফিচারড প্রোডাক্ট" },
+  "section.products.sub": {
+    en: "Hand-crafted templates, prompts, and assets ready to download.",
+    bn: "হাতে তৈরি টেমপ্লেট, প্রম্পট এবং অ্যাসেট — ডাউনলোডের জন্য প্রস্তুত।",
+  },
+  "section.services.title": { en: "Services we deliver", bn: "আমাদের সার্ভিস" },
+  "section.services.sub": {
+    en: "From idea to launch — we build websites that perform and convert.",
+    bn: "আইডিয়া থেকে লঞ্চ — আমরা পারফর্মিং ও কনভার্টিং ওয়েবসাইট বানাই।",
+  },
+  "section.tools.title": { en: "Free tools", bn: "ফ্রি টুলস" },
+  "section.tools.sub": {
+    en: "Useful little utilities you can use right now — no signup needed.",
+    bn: "এখনই ব্যবহার করার মতো ছোট ছোট দরকারি টুলস — সাইনআপ লাগবে না।",
+  },
+  "section.blog.title": { en: "Latest from the blog", bn: "ব্লগ থেকে নতুন" },
+  "section.blog.sub": {
+    en: "Tutorials, deep-dives, and field notes from building on the web.",
+    bn: "টিউটোরিয়াল, ডিপ-ডাইভ এবং ওয়েব বিল্ড করার অভিজ্ঞতা।",
+  },
+  "section.testimonials.title": { en: "What clients say", bn: "ক্লায়েন্টরা কী বলেন" },
+  "section.testimonials.sub": {
+    en: "Real words from people we've worked with.",
+    bn: "যাদের সাথে কাজ করেছি, তাদের আসল মন্তব্য।",
+  },
+
+  "cta.banner.title": { en: "Have a project in mind?", bn: "প্রজেক্ট আছে মাথায়?" },
+  "cta.banner.sub": {
+    en: "Let's build something your customers will love.",
+    bn: "চলুন এমন কিছু বানাই যেটা আপনার কাস্টমাররা ভালোবাসবে।",
+  },
+
+  "about.title": { en: "About NexNish", bn: "NexNish সম্পর্কে" },
+  "about.lead": {
+    en: "We're a small, focused studio building digital products, web experiences, and useful tools — for creators, founders, and small businesses.",
+    bn: "আমরা একটি ছোট ও ফোকাসড স্টুডিও — ক্রিয়েটর, ফাউন্ডার ও স্মল বিজনেসের জন্য ডিজিটাল প্রোডাক্ট, ওয়েব এক্সপেরিয়েন্স ও দরকারি টুলস তৈরি করি।",
+  },
+
+  "contact.title": { en: "Get in touch", bn: "যোগাযোগ করুন" },
+  "contact.sub": {
+    en: "Tell us about your project. We usually reply within a day.",
+    bn: "আপনার প্রজেক্টের কথা বলুন। সাধারণত একদিনের মধ্যে রিপ্লাই দেই।",
+  },
+  "contact.name": { en: "Your name", bn: "আপনার নাম" },
+  "contact.email": { en: "Email address", bn: "ইমেইল" },
+  "contact.message": { en: "Message", bn: "মেসেজ" },
+
+  "footer.tagline": {
+    en: "Build · Sell · Grow with NexNish.",
+    bn: "তৈরি · বিক্রি · গ্রোথ — NexNish-এর সাথে।",
+  },
+  "footer.explore": { en: "Explore", bn: "এক্সপ্লোর" },
+  "footer.company": { en: "Company", bn: "কোম্পানি" },
+  "footer.legal": { en: "Legal", bn: "লিগ্যাল" },
+  "footer.rights": { en: "All rights reserved.", bn: "সর্বস্বত্ব সংরক্ষিত।" },
+} satisfies Dict;
+
+export type TKey = keyof typeof dict;
+
+type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: TKey) => string };
+const I18nContext = createContext<Ctx | null>(null);
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>("en");
+
+  useEffect(() => {
+    const saved = (typeof window !== "undefined" && localStorage.getItem("nexnish-lang")) as Lang | null;
+    if (saved === "en" || saved === "bn") setLangState(saved);
+  }, []);
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = lang;
+    }
+  }, [lang]);
+
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    if (typeof window !== "undefined") localStorage.setItem("nexnish-lang", l);
+  };
+
+  const t = (k: TKey) => dict[k][lang];
+
+  return <I18nContext.Provider value={{ lang, setLang, t }}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n() {
+  const ctx = useContext(I18nContext);
+  if (!ctx) throw new Error("useI18n must be used within I18nProvider");
+  return ctx;
+}
