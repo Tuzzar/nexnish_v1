@@ -1,29 +1,43 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Hero } from "@/components/home/Hero";
+import { FeaturedProducts } from "@/components/home/FeaturedProducts";
+import { FeaturedServices } from "@/components/home/FeaturedServices";
+import { PopularTools } from "@/components/home/PopularTools";
+import { LatestBlog } from "@/components/home/LatestBlog";
+import { Testimonials } from "@/components/home/Testimonials";
+import { CTABanner } from "@/components/home/CTABanner";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Your App" },
-      { name: "description", content: "Replace this with a one-sentence description of your app." },
-      { property: "og:title", content: "Your App" },
-      { property: "og:description", content: "Replace this with a one-sentence description of your app." },
+      { title: "NexNish — Digital Products, Services & Free Tools" },
+      {
+        name: "description",
+        content:
+          "Premium templates, prompts, and scripts. Expert web development services. Free tools for everyday use. NexNish helps you build, sell, and grow.",
+      },
+      { property: "og:title", content: "NexNish — Build · Sell · Grow" },
+      {
+        property: "og:description",
+        content: "Digital products, web services and free tools — all in one place.",
+      },
+      { property: "og:url", content: "/" },
     ],
+    links: [{ rel: "canonical", href: "/" }],
   }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <>
+      <Hero />
+      <FeaturedProducts />
+      <FeaturedServices />
+      <PopularTools />
+      <LatestBlog />
+      <Testimonials />
+      <CTABanner />
+    </>
   );
 }
