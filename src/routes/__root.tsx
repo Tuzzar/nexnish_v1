@@ -15,6 +15,7 @@ import { I18nProvider } from "../lib/i18n";
 import { ThemeProvider } from "../lib/theme";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
+import { Toaster } from "../components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -145,6 +146,7 @@ function RootComponent() {
             </main>
             <Footer />
           </div>
+          <Toaster />
         </I18nProvider>
       </ThemeProvider>
     </QueryClientProvider>
