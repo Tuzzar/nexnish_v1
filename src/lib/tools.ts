@@ -1,4 +1,4 @@
-import { Type, KeyRound, QrCode, Palette, ImageDown, Link as LinkIcon, type LucideIcon } from "lucide-react";
+import { Type, Repeat, QrCode, Palette, ImageDown, Link as LinkIcon, type LucideIcon } from "lucide-react";
 
 export type Tool = {
   slug: string;
@@ -17,11 +17,11 @@ export const TOOLS: Tool[] = [
     icon: Type,
   },
   {
-    slug: "password-generator",
-    to: "/tools/password-generator",
-    title: "Password Generator",
-    description: "Generate secure, customizable passwords instantly.",
-    icon: KeyRound,
+    slug: "image-converter",
+    to: "/tools/image-converter",
+    title: "Image Format Converter",
+    description: "Convert images between JPG, PNG, WebP and SVG — all in your browser.",
+    icon: Repeat,
   },
   {
     slug: "qr-generator",
