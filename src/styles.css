@@ -45,6 +45,8 @@
   --color-ring-offset-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-elevated: var(--surface-elevated);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
 
   --gradient-sunset: var(--gradient-sunset-val);
   --gradient-hero: var(--gradient-hero-val);
@@ -78,6 +80,8 @@
   --border: oklch(0.9 0.015 60);
   --input: oklch(0.92 0.015 60);
   --ring: oklch(0.72 0.18 50);
+  --success: oklch(0.7 0.16 145);
+  --success-foreground: oklch(0.12 0.02 145);
 
   --gradient-sunset-val: linear-gradient(135deg, oklch(0.72 0.18 50) 0%, oklch(0.78 0.16 65) 50%, oklch(0.7 0.2 35) 100%);
   --gradient-hero-val: radial-gradient(ellipse at top, oklch(0.72 0.18 50 / 0.18), transparent 60%), radial-gradient(ellipse at bottom right, oklch(0.78 0.16 65 / 0.12), transparent 60%);
@@ -109,6 +113,8 @@
   --border: oklch(1 0 0 / 8%);
   --input: oklch(1 0 0 / 10%);
   --ring: oklch(0.74 0.19 50);
+  --success: oklch(0.74 0.17 145);
+  --success-foreground: oklch(0.12 0.02 145);
 
   --gradient-sunset-val: linear-gradient(135deg, oklch(0.74 0.19 50) 0%, oklch(0.8 0.17 65) 50%, oklch(0.7 0.22 35) 100%);
   --gradient-hero-val: radial-gradient(ellipse 80% 50% at 50% -10%, oklch(0.74 0.19 50 / 0.25), transparent 60%), radial-gradient(ellipse 60% 40% at 80% 100%, oklch(0.8 0.17 65 / 0.15), transparent 60%);
@@ -165,3 +171,87 @@
 @utility shadow-elevated {
   box-shadow: var(--shadow-elevated);
 }
+
+/* Compressor-page utilities (ported from source design, themed sunset) */
+
+@utility bg-gradient-primary {
+  background-image: var(--gradient-sunset);
+}
+
+@utility bg-gradient-soft {
+  background-image:
+    radial-gradient(ellipse at top, oklch(from var(--primary) l c h / 0.08), transparent 60%),
+    radial-gradient(ellipse at bottom right, oklch(from var(--primary-glow) l c h / 0.06), transparent 60%);
+  background-color: var(--background);
+}
+
+@utility text-gradient {
+  background-image: var(--gradient-sunset);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility shadow-elegant {
+  box-shadow: 0 12px 30px -12px oklch(from var(--primary) l c h / 0.45);
+}
+
+@utility shadow-soft {
+  box-shadow: 0 4px 14px -6px oklch(0 0 0 / 0.18);
+}
+
+@utility shadow-card {
+  box-shadow: 0 6px 20px -10px oklch(0 0 0 / 0.25);
+}
+
+@utility glass {
+  background-color: oklch(from var(--background) l c h / 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+@utility bg-mesh {
+  background-image:
+    radial-gradient(at 20% 10%, oklch(from var(--primary) l c h / 0.18), transparent 50%),
+    radial-gradient(at 80% 0%, oklch(from var(--primary-glow) l c h / 0.16), transparent 50%),
+    radial-gradient(at 50% 100%, oklch(from var(--primary) l c h / 0.10), transparent 60%);
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, oklch(from var(--foreground) l c h / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(from var(--foreground) l c h / 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+@utility scrollbar-thin {
+  &::-webkit-scrollbar { height: 8px; width: 8px; }
+  &::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+}
+
+/* Animations */
+@keyframes nn-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nn-fade-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes nn-glow-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.7; }
+}
+@keyframes nn-gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@utility animate-fade-in { animation: nn-fade-in 0.4s ease-out both; }
+@utility animate-fade-in-up { animation: nn-fade-in-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@utility animate-glow-pulse { animation: nn-glow-pulse 3s ease-in-out infinite; }
+@utility animate-gradient-shift { animation: nn-gradient-shift 6s ease-in-out infinite; }
