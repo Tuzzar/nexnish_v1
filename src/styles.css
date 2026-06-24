@@ -229,8 +229,6 @@
 @utility scrollbar-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
-}
-@utility scrollbar-thin {
   &::-webkit-scrollbar { height: 8px; width: 8px; }
   &::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
 }
