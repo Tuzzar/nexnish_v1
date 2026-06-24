@@ -113,7 +113,6 @@ export function CompareSlider({
     <div className={cn("relative group", className)}>
       <div
         ref={containerRef}
-        onWheel={onWheel}
         onMouseDown={onImageMouseDown}
         className={cn(
           "relative aspect-video w-full select-none overflow-hidden rounded-xl bg-[radial-gradient(circle_at_center,var(--muted)_0%,var(--secondary)_100%)]",
