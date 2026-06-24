@@ -1,15 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { Calendar, Calculator, KeyRound, ImageDown, QrCode, Ruler } from "lucide-react";
 import { Section, SectionHeader } from "./Section";
+import { TOOLS as ALL_TOOLS } from "@/lib/tools";
 
-const TOOLS = [
-  { icon: Calendar, title: "Age Calculator", to: "/tools" },
-  { icon: Calculator, title: "EMI Calculator", to: "/tools" },
-  { icon: KeyRound, title: "Password Generator", to: "/tools" },
-  { icon: ImageDown, title: "Image Compressor", to: "/tools" },
-  { icon: QrCode, title: "QR Generator", to: "/tools" },
-  { icon: Ruler, title: "Unit Converter", to: "/tools" },
-];
+const TOOLS = ALL_TOOLS.map((t) => ({ icon: t.icon, title: t.title, to: t.to }));
 
 export function PopularTools() {
   return (
