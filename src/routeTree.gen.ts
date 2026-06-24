@@ -9,10 +9,23 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ToolsIndexRouteImport } from './routes/tools.index'
+import { Route as ToolsWordCounterRouteImport } from './routes/tools.word-counter'
+import { Route as ToolsSlugGeneratorRouteImport } from './routes/tools.slug-generator'
+import { Route as ToolsQrGeneratorRouteImport } from './routes/tools.qr-generator'
+import { Route as ToolsPasswordGeneratorRouteImport } from './routes/tools.password-generator'
+import { Route as ToolsImageCompressorRouteImport } from './routes/tools.image-compressor'
+import { Route as ToolsColorPaletteRouteImport } from './routes/tools.color-palette'
 
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -28,39 +41,138 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsIndexRoute = ToolsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsWordCounterRoute = ToolsWordCounterRouteImport.update({
+  id: '/word-counter',
+  path: '/word-counter',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsSlugGeneratorRoute = ToolsSlugGeneratorRouteImport.update({
+  id: '/slug-generator',
+  path: '/slug-generator',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsQrGeneratorRoute = ToolsQrGeneratorRouteImport.update({
+  id: '/qr-generator',
+  path: '/qr-generator',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsPasswordGeneratorRoute = ToolsPasswordGeneratorRouteImport.update({
+  id: '/password-generator',
+  path: '/password-generator',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsImageCompressorRoute = ToolsImageCompressorRouteImport.update({
+  id: '/image-compressor',
+  path: '/image-compressor',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsColorPaletteRoute = ToolsColorPaletteRouteImport.update({
+  id: '/color-palette',
+  path: '/color-palette',
+  getParentRoute: () => ToolsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
+  '/tools': typeof ToolsRouteWithChildren
+  '/tools/color-palette': typeof ToolsColorPaletteRoute
+  '/tools/image-compressor': typeof ToolsImageCompressorRoute
+  '/tools/password-generator': typeof ToolsPasswordGeneratorRoute
+  '/tools/qr-generator': typeof ToolsQrGeneratorRoute
+  '/tools/slug-generator': typeof ToolsSlugGeneratorRoute
+  '/tools/word-counter': typeof ToolsWordCounterRoute
+  '/tools/': typeof ToolsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
+  '/tools/color-palette': typeof ToolsColorPaletteRoute
+  '/tools/image-compressor': typeof ToolsImageCompressorRoute
+  '/tools/password-generator': typeof ToolsPasswordGeneratorRoute
+  '/tools/qr-generator': typeof ToolsQrGeneratorRoute
+  '/tools/slug-generator': typeof ToolsSlugGeneratorRoute
+  '/tools/word-counter': typeof ToolsWordCounterRoute
+  '/tools': typeof ToolsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
+  '/tools': typeof ToolsRouteWithChildren
+  '/tools/color-palette': typeof ToolsColorPaletteRoute
+  '/tools/image-compressor': typeof ToolsImageCompressorRoute
+  '/tools/password-generator': typeof ToolsPasswordGeneratorRoute
+  '/tools/qr-generator': typeof ToolsQrGeneratorRoute
+  '/tools/slug-generator': typeof ToolsSlugGeneratorRoute
+  '/tools/word-counter': typeof ToolsWordCounterRoute
+  '/tools/': typeof ToolsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/contact'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/contact'
+    | '/tools'
+    | '/tools/color-palette'
+    | '/tools/image-compressor'
+    | '/tools/password-generator'
+    | '/tools/qr-generator'
+    | '/tools/slug-generator'
+    | '/tools/word-counter'
+    | '/tools/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/contact'
-  id: '__root__' | '/' | '/about' | '/contact'
+  to:
+    | '/'
+    | '/about'
+    | '/contact'
+    | '/tools/color-palette'
+    | '/tools/image-compressor'
+    | '/tools/password-generator'
+    | '/tools/qr-generator'
+    | '/tools/slug-generator'
+    | '/tools/word-counter'
+    | '/tools'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/contact'
+    | '/tools'
+    | '/tools/color-palette'
+    | '/tools/image-compressor'
+    | '/tools/password-generator'
+    | '/tools/qr-generator'
+    | '/tools/slug-generator'
+    | '/tools/word-counter'
+    | '/tools/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   ContactRoute: typeof ContactRoute
+  ToolsRoute: typeof ToolsRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -82,13 +194,85 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/': {
+      id: '/tools/'
+      path: '/'
+      fullPath: '/tools/'
+      preLoaderRoute: typeof ToolsIndexRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/word-counter': {
+      id: '/tools/word-counter'
+      path: '/word-counter'
+      fullPath: '/tools/word-counter'
+      preLoaderRoute: typeof ToolsWordCounterRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/slug-generator': {
+      id: '/tools/slug-generator'
+      path: '/slug-generator'
+      fullPath: '/tools/slug-generator'
+      preLoaderRoute: typeof ToolsSlugGeneratorRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/qr-generator': {
+      id: '/tools/qr-generator'
+      path: '/qr-generator'
+      fullPath: '/tools/qr-generator'
+      preLoaderRoute: typeof ToolsQrGeneratorRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/password-generator': {
+      id: '/tools/password-generator'
+      path: '/password-generator'
+      fullPath: '/tools/password-generator'
+      preLoaderRoute: typeof ToolsPasswordGeneratorRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/image-compressor': {
+      id: '/tools/image-compressor'
+      path: '/image-compressor'
+      fullPath: '/tools/image-compressor'
+      preLoaderRoute: typeof ToolsImageCompressorRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/color-palette': {
+      id: '/tools/color-palette'
+      path: '/color-palette'
+      fullPath: '/tools/color-palette'
+      preLoaderRoute: typeof ToolsColorPaletteRouteImport
+      parentRoute: typeof ToolsRoute
+    }
   }
 }
+
+interface ToolsRouteChildren {
+  ToolsColorPaletteRoute: typeof ToolsColorPaletteRoute
+  ToolsImageCompressorRoute: typeof ToolsImageCompressorRoute
+  ToolsPasswordGeneratorRoute: typeof ToolsPasswordGeneratorRoute
+  ToolsQrGeneratorRoute: typeof ToolsQrGeneratorRoute
+  ToolsSlugGeneratorRoute: typeof ToolsSlugGeneratorRoute
+  ToolsWordCounterRoute: typeof ToolsWordCounterRoute
+  ToolsIndexRoute: typeof ToolsIndexRoute
+}
+
+const ToolsRouteChildren: ToolsRouteChildren = {
+  ToolsColorPaletteRoute: ToolsColorPaletteRoute,
+  ToolsImageCompressorRoute: ToolsImageCompressorRoute,
+  ToolsPasswordGeneratorRoute: ToolsPasswordGeneratorRoute,
+  ToolsQrGeneratorRoute: ToolsQrGeneratorRoute,
+  ToolsSlugGeneratorRoute: ToolsSlugGeneratorRoute,
+  ToolsWordCounterRoute: ToolsWordCounterRoute,
+  ToolsIndexRoute: ToolsIndexRoute,
+}
+
+const ToolsRouteWithChildren = ToolsRoute._addFileChildren(ToolsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ContactRoute: ContactRoute,
+  ToolsRoute: ToolsRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
