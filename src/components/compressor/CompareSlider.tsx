@@ -110,12 +110,12 @@ export function CompareSlider({
         onWheel={onWheel}
         onMouseDown={onImageMouseDown}
         className={cn(
-          "relative aspect-video w-full select-none overflow-hidden rounded-xl bg-[radial-gradient(circle_at_center,hsl(var(--muted))_0%,hsl(var(--secondary))_100%)]",
+          "relative aspect-video w-full select-none overflow-hidden rounded-xl bg-[radial-gradient(circle_at_center,var(--muted)_0%,var(--secondary)_100%)]",
           zoom > 1 ? "cursor-grab active:cursor-grabbing" : ""
         )}
         style={{
           backgroundImage:
-            "linear-gradient(45deg, hsl(var(--muted)) 25%, transparent 25%), linear-gradient(-45deg, hsl(var(--muted)) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, hsl(var(--muted)) 75%), linear-gradient(-45deg, transparent 75%, hsl(var(--muted)) 75%)",
+            "linear-gradient(45deg, var(--muted) 25%, transparent 25%), linear-gradient(-45deg, var(--muted) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--muted) 75%), linear-gradient(-45deg, transparent 75%, var(--muted) 75%)",
           backgroundSize: "20px 20px",
           backgroundPosition: "0 0, 0 10px, 10px -10px, -10px 0px",
         }}
