@@ -77,16 +77,22 @@ export function CompareSlider({
     window.addEventListener("mouseup", onUp);
   };
 
-  const onWheel = (e: React.WheelEvent) => {
-    if (!e.ctrlKey && !e.metaKey && Math.abs(e.deltaY) < 30) return;
-    e.preventDefault();
-    setZoom((z) => {
-      const next = e.deltaY < 0 ? z + ZOOM_STEP : z - ZOOM_STEP;
-      const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, next));
-      if (clamped <= 1) setPan({ x: 0, y: 0 });
-      return clamped;
-    });
-  };
+  // Attach non-passive wheel listener so preventDefault actually stops page scroll
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const handler = (e: WheelEvent) => {
+      e.preventDefault();
+      setZoom((z) => {
+        const next = e.deltaY < 0 ? z + ZOOM_STEP : z - ZOOM_STEP;
+        const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, next));
+        if (clamped <= 1) setPan({ x: 0, y: 0 });
+        return clamped;
+      });
+    };
+    el.addEventListener("wheel", handler, { passive: false });
+    return () => el.removeEventListener("wheel", handler);
+  }, []);
 
   const zoomIn = () => setZoom((z) => Math.min(MAX_ZOOM, z + ZOOM_STEP));
   const zoomOut = () =>
@@ -107,7 +113,6 @@ export function CompareSlider({
     <div className={cn("relative group", className)}>
       <div
         ref={containerRef}
-        onWheel={onWheel}
         onMouseDown={onImageMouseDown}
         className={cn(
           "relative aspect-video w-full select-none overflow-hidden rounded-xl bg-[radial-gradient(circle_at_center,var(--muted)_0%,var(--secondary)_100%)]",
