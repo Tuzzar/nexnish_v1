@@ -7,6 +7,7 @@ import { useI18n, type TKey } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 
 const NAV: { key: TKey; to: string }[] = [
+  { key: "nav.home", to: "/" },
   { key: "nav.products", to: "/products" },
   { key: "nav.services", to: "/services" },
   { key: "nav.tools", to: "/tools" },
@@ -33,6 +34,7 @@ export function Header() {
               to={item.to}
               className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               activeProps={{ className: "text-foreground" }}
+              activeOptions={{ exact: item.to === "/" }}
             >
               {t(item.key)}
             </Link>
