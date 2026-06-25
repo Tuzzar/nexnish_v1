@@ -90,6 +90,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "NexNish" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:title", content: "NexNish — Digital Products, Services & Tools" },
+      { name: "twitter:title", content: "NexNish — Digital Products, Services & Tools" },
+      { name: "description", content: "Nexnish is a web application that simplifies project creation and management." },
+      { property: "og:description", content: "Nexnish is a web application that simplifies project creation and management." },
+      { name: "twitter:description", content: "Nexnish is a web application that simplifies project creation and management." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/043c61c5-169a-4c3b-aed4-e8af94feda72/id-preview-790743d9--3d176286-65c7-4e56-a2f0-253d927ffb72.lovable.app-1782390694214.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/043c61c5-169a-4c3b-aed4-e8af94feda72/id-preview-790743d9--3d176286-65c7-4e56-a2f0-253d927ffb72.lovable.app-1782390694214.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
