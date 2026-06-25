@@ -10,11 +10,11 @@ export type Tool = {
 
 export const TOOLS: Tool[] = [
   {
-    slug: "word-counter",
-    to: "/tools/word-counter",
-    title: "Word & Character Counter",
-    description: "Count words, characters, sentences and reading time in any text.",
-    icon: Type,
+    slug: "image-compressor",
+    to: "/tools/image-compressor",
+    title: "Image Compressor",
+    description: "Compress images right in your browser — no upload required.",
+    icon: ImageDown,
   },
   {
     slug: "image-converter",
@@ -22,6 +22,20 @@ export const TOOLS: Tool[] = [
     title: "Image Format Converter",
     description: "Convert images between JPG, PNG, WebP and SVG — all in your browser.",
     icon: Repeat,
+  },
+  {
+    slug: "bg-remover",
+    to: "/tools/bg-remover",
+    title: "Background Remover",
+    description: "Remove image backgrounds instantly in your browser — no signup.",
+    icon: Scissors,
+  },
+  {
+    slug: "word-counter",
+    to: "/tools/word-counter",
+    title: "Word & Character Counter",
+    description: "Count words, characters, sentences and reading time in any text.",
+    icon: Type,
   },
   {
     slug: "qr-generator",
@@ -38,24 +52,11 @@ export const TOOLS: Tool[] = [
     icon: Palette,
   },
   {
-    slug: "image-compressor",
-    to: "/tools/image-compressor",
-    title: "Image Compressor",
-    description: "Compress images right in your browser — no upload required.",
-    icon: ImageDown,
-  },
-  {
     slug: "slug-generator",
     to: "/tools/slug-generator",
     title: "Slug Generator",
     description: "Convert titles into clean URL slugs (supports Bangla).",
     icon: LinkIcon,
   },
-  {
-    slug: "bg-remover",
-    to: "/tools/bg-remover",
-    title: "Background Remover",
-    description: "Remove image backgrounds instantly in your browser — no signup.",
-    icon: Scissors,
-  },
 ];
+
