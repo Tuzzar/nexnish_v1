@@ -51,4 +51,11 @@ export const TOOLS: Tool[] = [
     description: "Convert titles into clean URL slugs (supports Bangla).",
     icon: LinkIcon,
   },
+  {
+    slug: "bg-remover",
+    to: "/tools/bg-remover",
+    title: "Background Remover",
+    description: "Remove image backgrounds instantly in your browser — no signup.",
+    icon: Scissors,
+  },
 ];
