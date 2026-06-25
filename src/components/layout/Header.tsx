@@ -7,6 +7,7 @@ import { useI18n, type TKey } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 
 const NAV: { key: TKey; to: string }[] = [
+  { key: "nav.home", to: "/" },
   { key: "nav.products", to: "/products" },
   { key: "nav.services", to: "/services" },
   { key: "nav.tools", to: "/tools" },
