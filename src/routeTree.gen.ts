@@ -23,6 +23,7 @@ import { Route as ToolsSlugGeneratorRouteImport } from './routes/tools.slug-gene
 import { Route as ToolsQrGeneratorRouteImport } from './routes/tools.qr-generator'
 import { Route as ToolsImageConverterRouteImport } from './routes/tools.image-converter'
 import { Route as ToolsImageCompressorRouteImport } from './routes/tools.image-compressor'
+import { Route as ToolsCourierCheckRouteImport } from './routes/tools.courier-check'
 import { Route as ToolsColorPaletteRouteImport } from './routes/tools.color-palette'
 import { Route as ToolsBgRemoverRouteImport } from './routes/tools.bg-remover'
 
@@ -96,6 +97,11 @@ const ToolsImageCompressorRoute = ToolsImageCompressorRouteImport.update({
   path: '/image-compressor',
   getParentRoute: () => ToolsRoute,
 } as any)
+const ToolsCourierCheckRoute = ToolsCourierCheckRouteImport.update({
+  id: '/courier-check',
+  path: '/courier-check',
+  getParentRoute: () => ToolsRoute,
+} as any)
 const ToolsColorPaletteRoute = ToolsColorPaletteRouteImport.update({
   id: '/color-palette',
   path: '/color-palette',
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/tools': typeof ToolsRouteWithChildren
   '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
+  '/tools/courier-check': typeof ToolsCourierCheckRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
   '/tools/image-converter': typeof ToolsImageConverterRoute
   '/tools/qr-generator': typeof ToolsQrGeneratorRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/services': typeof ServicesRoute
   '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
+  '/tools/courier-check': typeof ToolsCourierCheckRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
   '/tools/image-converter': typeof ToolsImageConverterRoute
   '/tools/qr-generator': typeof ToolsQrGeneratorRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/tools': typeof ToolsRouteWithChildren
   '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
+  '/tools/courier-check': typeof ToolsCourierCheckRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
   '/tools/image-converter': typeof ToolsImageConverterRoute
   '/tools/qr-generator': typeof ToolsQrGeneratorRoute
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/tools/bg-remover'
     | '/tools/color-palette'
+    | '/tools/courier-check'
     | '/tools/image-compressor'
     | '/tools/image-converter'
     | '/tools/qr-generator'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/tools/bg-remover'
     | '/tools/color-palette'
+    | '/tools/courier-check'
     | '/tools/image-compressor'
     | '/tools/image-converter'
     | '/tools/qr-generator'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/tools/bg-remover'
     | '/tools/color-palette'
+    | '/tools/courier-check'
     | '/tools/image-compressor'
     | '/tools/image-converter'
     | '/tools/qr-generator'
@@ -328,6 +340,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsImageCompressorRouteImport
       parentRoute: typeof ToolsRoute
     }
+    '/tools/courier-check': {
+      id: '/tools/courier-check'
+      path: '/courier-check'
+      fullPath: '/tools/courier-check'
+      preLoaderRoute: typeof ToolsCourierCheckRouteImport
+      parentRoute: typeof ToolsRoute
+    }
     '/tools/color-palette': {
       id: '/tools/color-palette'
       path: '/color-palette'
@@ -348,6 +367,7 @@ declare module '@tanstack/react-router' {
 interface ToolsRouteChildren {
   ToolsBgRemoverRoute: typeof ToolsBgRemoverRoute
   ToolsColorPaletteRoute: typeof ToolsColorPaletteRoute
+  ToolsCourierCheckRoute: typeof ToolsCourierCheckRoute
   ToolsImageCompressorRoute: typeof ToolsImageCompressorRoute
   ToolsImageConverterRoute: typeof ToolsImageConverterRoute
   ToolsQrGeneratorRoute: typeof ToolsQrGeneratorRoute
@@ -359,6 +379,7 @@ interface ToolsRouteChildren {
 const ToolsRouteChildren: ToolsRouteChildren = {
   ToolsBgRemoverRoute: ToolsBgRemoverRoute,
   ToolsColorPaletteRoute: ToolsColorPaletteRoute,
+  ToolsCourierCheckRoute: ToolsCourierCheckRoute,
   ToolsImageCompressorRoute: ToolsImageCompressorRoute,
   ToolsImageConverterRoute: ToolsImageConverterRoute,
   ToolsQrGeneratorRoute: ToolsQrGeneratorRoute,
@@ -382,13 +403,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

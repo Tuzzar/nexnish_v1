@@ -1,67 +1,75 @@
-# Image Format Converter — Plan
+# Courier Fraud Check Tool — Plan
 
-Password Generator ke shoriye notun tool: **Image Format Converter**. User image upload korbe, then convert korbe JPG / PNG / WEBP / SVG e. Sob kichu browser-er bhitorei hobe (privacy-friendly, no upload).
+Bangladesh e jei type tool tumi chao (jemon BDCourier / CourierCheck), seta basically ekta phone number nibe ar Pathao, Steadfast, RedX, Paperfly, Sundarban, eCourier ityadi courier theke oi number er **total parcel, successful, cancelled, success rate** dekhabe. Eta diye fraud/risky customer judge kora jay.
 
-## Route & Navigation
-- Notun route: `src/routes/tools.image-converter.tsx` → `/tools/image-converter`
-- `src/lib/tools.ts` update — password-generator entry remove, image-converter add (icon: `Repeat` / `FileImage`)
-- `src/routes/tools.password-generator.tsx` delete (file ta sorabo)
-- `src/routes/tools.index.tsx` auto update hobe (TOOLS array theke render hoy)
-- `PopularTools.tsx` o auto update hobe
+## Important — Data kothay theke asbe?
 
-## Features (Phase 1 — ekhon banabo)
-- Drag-and-drop + click upload (existing `Dropzone` reuse korbo)
-- Multi-image support (bulk convert)
-- Target format select: **JPG, PNG, WEBP**
-- Per-image preview + size before/after
-- Quality slider (JPG/WEBP er jonno)
-- Background color picker (PNG → JPG conversion er somoy transparent area fill)
-- Individual download + "Download All as ZIP"
-- Existing sunset orange theme + Dropzone/ThumbnailStrip reuse
+Eta **third-party API** charey kaj korbe na. Courier company gula direct public API dey na — tai sobai **BDCourier / CourierCheck / Courier Analytics** type aggregator API use kore. Sob gula **paid API** (monthly subscription / per-check credit).
 
-## SVG Handling (special case)
-SVG vector, raster (jpg/png/webp) theke alada:
-- **Raster → SVG**: true vector trace browser e impractical. Amra image ke SVG e embed kore debo (base64 `<image>` tag e wrap kora SVG). User pabe valid `.svg` file, but bhitore raster data thakbe. Plan e clearly note kora hobe UI te.
-- **SVG → Raster (jpg/png/webp)**: SVG ke `<img>` e load kore canvas e draw kore export — full support.
+Tomar 3 ta option:
 
-## Technical Approach
-- **Canvas API** diye conversion: `Image` load → `canvas.drawImage` → `canvas.toBlob(type, quality)`
-- Koi extra dependency lagbe na (jszip already installed)
-- File structure:
-  ```
-  src/routes/tools.image-converter.tsx       (main page)
-  src/components/converter/
-    ├─ FormatPicker.tsx                       (format select buttons)
-    └─ converter.ts                           (convert utility function)
-  ```
-- Reuse: `Dropzone`, `ThumbnailStrip`, `formatBytes`, `ToolShell` pattern
+**Option A — BDCourier API (recommended)**
+- https://bdcourier.com — most popular, sob major courier cover kore
+- Tumi tader ekta paid account nibe, API key pabe
+- Amra Lovable Cloud secret hisebe `BDCOURIER_API_KEY` store korbo
+- Server function theke call hobe (key browser e expose hobe na)
 
-## UI Layout
-Image Compressor er moto pattern follow korbo:
-1. Hero section (title + subtitle + privacy badge)
-2. Dropzone (jodi kono image na thake)
-3. Workspace (image thakle):
-   - Format picker (JPG / PNG / WEBP / SVG buttons)
-   - Quality slider (conditional)
-   - Background color (PNG→JPG conversion er somoy)
-   - Thumbnail strip
-   - Preview + per-image download
-   - Bulk download ZIP button
-4. Features section (Instant / Private / All Formats)
+**Option B — Demo / Mock mode**
+- Akhon API na niye fake/random data diye UI banai
+- Real launch er age tumi API key dile switch kore dibo
+- Visitor ke "Demo data" banner dekhabo
 
-## Files to Change
-- ✏️ `src/lib/tools.ts` — swap entry
-- 🗑️ `src/routes/tools.password-generator.tsx` — delete
-- ✨ `src/routes/tools.image-converter.tsx` — new
-- ✨ `src/components/converter/FormatPicker.tsx` — new
-- ✨ `src/components/converter/converter.ts` — new
+**Option C — Multiple API support**
+- BDCourier + Courier Analytics + BDCourierCheck — jeta key debe seita use hobe
+- Future-proof but ektu beshi kaj
 
-## Out of Scope (future)
-- True SVG vectorization (potrace ityadi)
-- HEIC, AVIF, TIFF, BMP, GIF input
-- Resize / crop
-- EXIF metadata stripping option
+## Tool er Flow
 
----
+```text
+[ Phone input: 01XXXXXXXXX ]  →  [ Check Now ]
+        ↓
+   Server function (key hidden)
+        ↓
+┌─────────────────────────────────────────┐
+│  Summary card                           │
+│  Total: 42 | Success: 35 | Cancel: 7    │
+│  Success rate: 83%   Risk: LOW 🟢       │
+├─────────────────────────────────────────┤
+│  Per-courier breakdown                  │
+│  Pathao    | 12 total | 11 ok | 92%    │
+│  Steadfast | 18 total | 14 ok | 78%    │
+│  RedX      |  8 total |  7 ok | 87%    │
+│  Paperfly  |  4 total |  3 ok | 75%    │
+└─────────────────────────────────────────┘
+```
 
-Plan approve korle ami implement kore debo. Kichu change korte chao?
+## Risk Logic (frontend)
+- success rate ≥ 80% → **LOW** (green)
+- 50–79% → **MEDIUM** (yellow)
+- < 50% → **HIGH** (red)
+- 0 parcel → **UNKNOWN** (gray)
+
+## Files
+
+```text
+src/routes/tools.courier-check.tsx     # main page (phone form + result)
+src/components/courier/CourierResult.tsx
+src/components/courier/RiskBadge.tsx
+src/lib/courier-check.functions.ts     # createServerFn → BDCourier API
+src/lib/tools.ts                       # add new tool entry (icon: ShieldCheck)
+```
+
+## Tech details
+- TanStack `createServerFn` (POST) — phone validate (Zod, 11 digit, `01` prefix)
+- `process.env.BDCOURIER_API_KEY` server-side e read
+- Rate limit / abuse er jonno akhon kichu na, future e add kora jabe
+- Bangla + English UI text i18n e add hobe
+- Mobile-first responsive card layout, sunset theme
+
+## Question
+Tumi kon option choose korba?
+1. **Option A** — BDCourier paid API (real data, tomar API key lagbe)
+2. **Option B** — Demo mode akhon, later API connect (recommended for now)
+3. **Option C** — Multi-provider support
+
+Janao, oi onujayi build shuru kori.
