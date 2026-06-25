@@ -1,4 +1,4 @@
-import { Type, Repeat, QrCode, Palette, ImageDown, Link as LinkIcon, type LucideIcon } from "lucide-react";
+import { Type, Repeat, QrCode, Palette, ImageDown, Link as LinkIcon, Scissors, type LucideIcon } from "lucide-react";
 
 export type Tool = {
   slug: string;
