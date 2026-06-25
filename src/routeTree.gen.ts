@@ -20,6 +20,7 @@ import { Route as ToolsQrGeneratorRouteImport } from './routes/tools.qr-generato
 import { Route as ToolsImageConverterRouteImport } from './routes/tools.image-converter'
 import { Route as ToolsImageCompressorRouteImport } from './routes/tools.image-compressor'
 import { Route as ToolsColorPaletteRouteImport } from './routes/tools.color-palette'
+import { Route as ToolsBgRemoverRouteImport } from './routes/tools.bg-remover'
 
 const ToolsRoute = ToolsRouteImport.update({
   id: '/tools',
@@ -76,12 +77,18 @@ const ToolsColorPaletteRoute = ToolsColorPaletteRouteImport.update({
   path: '/color-palette',
   getParentRoute: () => ToolsRoute,
 } as any)
+const ToolsBgRemoverRoute = ToolsBgRemoverRouteImport.update({
+  id: '/bg-remover',
+  path: '/bg-remover',
+  getParentRoute: () => ToolsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/tools': typeof ToolsRouteWithChildren
+  '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
   '/tools/image-converter': typeof ToolsImageConverterRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
+  '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
   '/tools/image-converter': typeof ToolsImageConverterRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/tools': typeof ToolsRouteWithChildren
+  '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
   '/tools/image-converter': typeof ToolsImageConverterRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/tools'
+    | '/tools/bg-remover'
     | '/tools/color-palette'
     | '/tools/image-compressor'
     | '/tools/image-converter'
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/contact'
+    | '/tools/bg-remover'
     | '/tools/color-palette'
     | '/tools/image-compressor'
     | '/tools/image-converter'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/tools'
+    | '/tools/bg-remover'
     | '/tools/color-palette'
     | '/tools/image-compressor'
     | '/tools/image-converter'
@@ -243,10 +255,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsColorPaletteRouteImport
       parentRoute: typeof ToolsRoute
     }
+    '/tools/bg-remover': {
+      id: '/tools/bg-remover'
+      path: '/bg-remover'
+      fullPath: '/tools/bg-remover'
+      preLoaderRoute: typeof ToolsBgRemoverRouteImport
+      parentRoute: typeof ToolsRoute
+    }
   }
 }
 
 interface ToolsRouteChildren {
+  ToolsBgRemoverRoute: typeof ToolsBgRemoverRoute
   ToolsColorPaletteRoute: typeof ToolsColorPaletteRoute
   ToolsImageCompressorRoute: typeof ToolsImageCompressorRoute
   ToolsImageConverterRoute: typeof ToolsImageConverterRoute
@@ -257,6 +277,7 @@ interface ToolsRouteChildren {
 }
 
 const ToolsRouteChildren: ToolsRouteChildren = {
+  ToolsBgRemoverRoute: ToolsBgRemoverRoute,
   ToolsColorPaletteRoute: ToolsColorPaletteRoute,
   ToolsImageCompressorRoute: ToolsImageCompressorRoute,
   ToolsImageConverterRoute: ToolsImageConverterRoute,

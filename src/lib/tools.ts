@@ -1,4 +1,4 @@
-import { Type, Repeat, QrCode, Palette, ImageDown, Link as LinkIcon, type LucideIcon } from "lucide-react";
+import { Type, Repeat, QrCode, Palette, ImageDown, Link as LinkIcon, Scissors, type LucideIcon } from "lucide-react";
 
 export type Tool = {
   slug: string;
@@ -50,5 +50,12 @@ export const TOOLS: Tool[] = [
     title: "Slug Generator",
     description: "Convert titles into clean URL slugs (supports Bangla).",
     icon: LinkIcon,
+  },
+  {
+    slug: "bg-remover",
+    to: "/tools/bg-remover",
+    title: "Background Remover",
+    description: "Remove image backgrounds instantly in your browser — no signup.",
+    icon: Scissors,
   },
 ];

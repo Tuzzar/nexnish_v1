@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 import { Section, SectionHeader } from "./Section";
 import { TOOLS as ALL_TOOLS } from "@/lib/tools";
 
-const TOOLS = ALL_TOOLS.map((t) => ({ icon: t.icon, title: t.title, to: t.to }));
+const TOOLS = ALL_TOOLS.slice(0, 6).map((t) => ({ icon: t.icon, title: t.title, to: t.to }));
 
 export function PopularTools() {
   return (
@@ -25,6 +26,15 @@ export function PopularTools() {
             <span className="text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary">→</span>
           </Link>
         ))}
+      </div>
+      <div className="mt-10 flex justify-center">
+        <Link
+          to="/tools"
+          className="group inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3 text-sm font-semibold text-foreground transition-all hover:border-primary/50 hover:shadow-elegant hover:-translate-y-0.5"
+        >
+          View all tools
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 text-primary" />
+        </Link>
       </div>
     </Section>
   );
