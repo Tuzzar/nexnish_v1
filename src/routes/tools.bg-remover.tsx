@@ -173,7 +173,17 @@ function BgRemoverPage() {
               <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-success" /> Free forever
             </span>
           </div>
+          <div className="mt-4 sm:mt-6 flex justify-center">
+            <div className="inline-flex items-start gap-2 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 sm:px-4 sm:py-2.5 text-left shadow-soft max-w-xl">
+              <Loader2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <p className="text-[11px] sm:text-xs text-foreground/90 leading-relaxed">
+                <span className="font-bold text-primary">Heads up:</span> the first image takes
+                ~30 seconds while the AI model loads. After that, every image is near-instant.
+              </p>
+            </div>
+          </div>
         </div>
+
 
         {items.length === 0 && (
           <div className="mx-auto mt-6 sm:mt-14 max-w-3xl animate-fade-in-up [animation-delay:150ms] [animation-fill-mode:backwards]">
