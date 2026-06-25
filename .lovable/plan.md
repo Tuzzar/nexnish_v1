@@ -1,75 +1,68 @@
-# Courier Fraud Check Tool — Plan
+# Courier Fraud Check — Real API Integration Plan
 
-Bangladesh e jei type tool tumi chao (jemon BDCourier / CourierCheck), seta basically ekta phone number nibe ar Pathao, Steadfast, RedX, Paperfly, Sundarban, eCourier ityadi courier theke oi number er **total parcel, successful, cancelled, success rate** dekhabe. Eta diye fraud/risky customer judge kora jay.
+Goal: Demo mode replace kore real merchant API diye BD courier fraud check. Tomar own API keys Lovable Cloud secrets e thakbe, server function diye CORS-bypass + key hide.
 
-## Important — Data kothay theke asbe?
-
-Eta **third-party API** charey kaj korbe na. Courier company gula direct public API dey na — tai sobai **BDCourier / CourierCheck / Courier Analytics** type aggregator API use kore. Sob gula **paid API** (monthly subscription / per-check credit).
-
-Tomar 3 ta option:
-
-**Option A — BDCourier API (recommended)**
-- https://bdcourier.com — most popular, sob major courier cover kore
-- Tumi tader ekta paid account nibe, API key pabe
-- Amra Lovable Cloud secret hisebe `BDCOURIER_API_KEY` store korbo
-- Server function theke call hobe (key browser e expose hobe na)
-
-**Option B — Demo / Mock mode**
-- Akhon API na niye fake/random data diye UI banai
-- Real launch er age tumi API key dile switch kore dibo
-- Visitor ke "Demo data" banner dekhabo
-
-**Option C — Multiple API support**
-- BDCourier + Courier Analytics + BDCourierCheck — jeta key debe seita use hobe
-- Future-proof but ektu beshi kaj
-
-## Tool er Flow
+## Architecture
 
 ```text
-[ Phone input: 01XXXXXXXXX ]  →  [ Check Now ]
-        ↓
-   Server function (key hidden)
-        ↓
-┌─────────────────────────────────────────┐
-│  Summary card                           │
-│  Total: 42 | Success: 35 | Cancel: 7    │
-│  Success rate: 83%   Risk: LOW 🟢       │
-├─────────────────────────────────────────┤
-│  Per-courier breakdown                  │
-│  Pathao    | 12 total | 11 ok | 92%    │
-│  Steadfast | 18 total | 14 ok | 78%    │
-│  RedX      |  8 total |  7 ok | 87%    │
-│  Paperfly  |  4 total |  3 ok | 75%    │
-└─────────────────────────────────────────┘
+Browser (tools/courier-check)
+   │  phone number
+   ▼
+createServerFn  checkCourierFraud({ phone })
+   │  Promise.allSettled — parallel calls
+   ├─► Pathao API     (Bearer token, auto-refresh)
+   ├─► Steadfast API  (Api-Key + Secret-Key headers)
+   ├─► RedX API       (API-ACCESS-TOKEN header)
+   ├─► Paperfly API   (api_key + secret_key)
+   ├─► Sundarban API  (token)
+   └─► eCourier API   (USER-ID + API-KEY + API-SECRET)
+   │
+   ▼
+Normalize → { courier, total, success, cancelled, successRate, riskLevel }
+   ▼
+UI: per-courier card + aggregate risk badge
 ```
 
-## Risk Logic (frontend)
-- success rate ≥ 80% → **LOW** (green)
-- 50–79% → **MEDIUM** (yellow)
-- < 50% → **HIGH** (red)
-- 0 parcel → **UNKNOWN** (gray)
+## Phases
 
-## Files
+### Phase 1 — Foundation (this turn)
+1. Enable Lovable Cloud (server functions + secret storage).
+2. File structure:
+   - `src/lib/courier/types.ts` — shared `CourierResult`, `CourierStats` types.
+   - `src/lib/courier/providers/{pathao,steadfast,redx}.server.ts` — provider fetchers.
+   - `src/lib/courier/check.functions.ts` — `checkCourierFraud` server fn, parallel fan-out.
+3. Wire `tools.courier-check.tsx` to call server fn via `useServerFn` + TanStack Query. Keep demo fallback when provider returns `unconfigured`.
+4. Risk rules (per courier): successRate ≥ 80% = low, 50–80% = medium, < 50% = high. Aggregate = worst of configured providers.
+5. Graceful degradation: missing key → card shows "Not configured" badge, doesn't break others. API error → "Unavailable" badge with retry.
 
-```text
-src/routes/tools.courier-check.tsx     # main page (phone form + result)
-src/components/courier/CourierResult.tsx
-src/components/courier/RiskBadge.tsx
-src/lib/courier-check.functions.ts     # createServerFn → BDCourier API
-src/lib/tools.ts                       # add new tool entry (icon: ShieldCheck)
-```
+### Phase 2 — Add Top 3 keys
+Add these secrets when you have them:
+- `PATHAO_CLIENT_ID`, `PATHAO_CLIENT_SECRET`, `PATHAO_USERNAME`, `PATHAO_PASSWORD` (OAuth password grant; cache access_token in-memory by expiry)
+- `STEADFAST_API_KEY`, `STEADFAST_SECRET_KEY`
+- `REDX_API_TOKEN`
 
-## Tech details
-- TanStack `createServerFn` (POST) — phone validate (Zod, 11 digit, `01` prefix)
-- `process.env.BDCOURIER_API_KEY` server-side e read
-- Rate limit / abuse er jonno akhon kichu na, future e add kora jabe
-- Bangla + English UI text i18n e add hobe
-- Mobile-first responsive card layout, sunset theme
+### Phase 3 — Remaining 3 couriers
+- `PAPERFLY_API_KEY`, `PAPERFLY_SECRET_KEY`
+- `SUNDARBAN_API_TOKEN`
+- `ECOURIER_USER_ID`, `ECOURIER_API_KEY`, `ECOURIER_API_SECRET`
 
-## Question
-Tumi kon option choose korba?
-1. **Option A** — BDCourier paid API (real data, tomar API key lagbe)
-2. **Option B** — Demo mode akhon, later API connect (recommended for now)
-3. **Option C** — Multi-provider support
+### Phase 4 — Polish
+- Server-side in-memory cache (5 min TTL per phone) to cut cost on repeat checks.
+- Basic rate limit: max 10 checks/min per IP (cookie-based counter).
+- Log only phone hash + outcome (never raw keys).
 
-Janao, oi onujayi build shuru kori.
+## Technical notes
+
+- Each provider file exports `async function check(phone): Promise<ProviderResult>` and reads its own `process.env.*` inside the function (Worker runtime injects env per request).
+- `checkCourierFraud` uses `Promise.allSettled` so one slow/broken provider doesn't block others. Per-provider timeout: 8s via `AbortController`.
+- Pathao token refresh: module-level `let cached: { token, expiresAt }`; refresh when `expiresAt - now < 60s`.
+- All providers normalized to `{ total_parcel, success_parcel, cancelled_parcel }` shape before scoring.
+- No PII logged. Phone validation: BD format `^(\+?88)?01[3-9]\d{8}$` before any provider call.
+
+## What I'll build now (this turn)
+1. Enable Cloud.
+2. Create types + Pathao/Steadfast/RedX provider scaffolds (returning `unconfigured` until keys added).
+3. Create `checkCourierFraud` server fn.
+4. Refactor `tools.courier-check.tsx` to call real fn; demo mode toggle stays as fallback.
+
+After this is live, give me the API keys (top 3 first) and I'll wire them via `add_secret` — instant activation, no code change needed.
