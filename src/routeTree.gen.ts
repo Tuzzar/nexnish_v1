@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ToolsRouteImport } from './routes/tools'
+import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AboutRouteImport } from './routes/about'
@@ -26,6 +27,11 @@ import { Route as ToolsBgRemoverRouteImport } from './routes/tools.bg-remover'
 const ToolsRoute = ToolsRouteImport.update({
   id: '/tools',
   path: '/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductsRoute = ProductsRouteImport.update({
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/products': typeof ProductsRoute
+  '/services': typeof ServicesRoute
   '/tools': typeof ToolsRouteWithChildren
   '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/products': typeof ProductsRoute
+  '/services': typeof ServicesRoute
   '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
@@ -124,6 +132,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/products': typeof ProductsRoute
+  '/services': typeof ServicesRoute
   '/tools': typeof ToolsRouteWithChildren
   '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/products'
+    | '/services'
     | '/tools'
     | '/tools/bg-remover'
     | '/tools/color-palette'
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/products'
+    | '/services'
     | '/tools/bg-remover'
     | '/tools/color-palette'
     | '/tools/image-compressor'
@@ -170,6 +181,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/products'
+    | '/services'
     | '/tools'
     | '/tools/bg-remover'
     | '/tools/color-palette'
@@ -186,6 +198,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   ContactRoute: typeof ContactRoute
   ProductsRoute: typeof ProductsRoute
+  ServicesRoute: typeof ServicesRoute
   ToolsRoute: typeof ToolsRouteWithChildren
 }
 
@@ -196,6 +209,13 @@ declare module '@tanstack/react-router' {
       path: '/tools'
       fullPath: '/tools'
       preLoaderRoute: typeof ToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/products': {
@@ -314,6 +334,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   ContactRoute: ContactRoute,
   ProductsRoute: ProductsRoute,
+  ServicesRoute: ServicesRoute,
   ToolsRoute: ToolsRouteWithChildren,
 }
 export const routeTree = rootRouteImport
