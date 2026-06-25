@@ -57,7 +57,10 @@ async function pathaoAccessToken(): Promise<string | null> {
       grant_type: "password",
     }),
   });
-  if (!res.ok) throw new Error(`Pathao auth ${res.status}`);
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`Pathao auth ${res.status}: ${body.slice(0, 200)}`);
+  }
   const data = (await res.json()) as { access_token: string; expires_in: number };
   pathaoToken = { token: data.access_token, exp: now + data.expires_in * 1000 };
   return pathaoToken.token;
