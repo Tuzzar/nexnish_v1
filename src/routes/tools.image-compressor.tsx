@@ -185,38 +185,38 @@ function ImageCompressorPage() {
       </div>
 
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-4 pt-14 pb-10 sm:px-6 sm:pt-20 sm:pb-16">
+      <section className="mx-auto max-w-6xl px-4 pt-6 pb-4 sm:px-6 sm:pt-20 sm:pb-16">
         <div className="mx-auto max-w-3xl text-center animate-fade-in-up">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/80 backdrop-blur px-3.5 py-1.5 text-xs font-semibold text-muted-foreground shadow-soft">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/80 backdrop-blur px-3 py-1 text-[11px] sm:px-3.5 sm:py-1.5 sm:text-xs font-semibold text-muted-foreground shadow-soft">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full rounded-full bg-success opacity-75 animate-ping" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
             </span>
             100% private · Runs in your browser
           </span>
-          <h1 className="mt-6 font-display text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-foreground leading-[1.05]">
+          <h1 className="mt-3 sm:mt-6 font-display text-3xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-foreground leading-[1.1] sm:leading-[1.05]">
             Compress images
             <br />
             <span className="text-gradient bg-[length:200%_auto] animate-gradient-shift">without losing quality</span>
           </h1>
-          <p className="mt-6 text-lg sm:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
+          <p className="mt-3 sm:mt-6 text-sm sm:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
             Reduce JPG, PNG, and WebP file sizes by up to 80%. Lightning fast, no uploads, no signup.
           </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+          <div className="mt-3 sm:mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 sm:gap-x-6 sm:gap-y-2 text-xs sm:text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
-              <Check className="h-4 w-4 text-success" /> No upload limits
+              <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-success" /> No upload limits
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Check className="h-4 w-4 text-success" /> Bulk download
+              <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-success" /> Bulk download
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Check className="h-4 w-4 text-success" /> Free forever
+              <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-success" /> Free forever
             </span>
           </div>
         </div>
 
         {items.length === 0 && (
-          <div className="mx-auto mt-14 max-w-3xl animate-fade-in-up [animation-delay:150ms] [animation-fill-mode:backwards]">
+          <div className="mx-auto mt-6 sm:mt-14 max-w-3xl animate-fade-in-up [animation-delay:150ms] [animation-fill-mode:backwards]">
             <Dropzone onFiles={handleFiles} />
           </div>
         )}
