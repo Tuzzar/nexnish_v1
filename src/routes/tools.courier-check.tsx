@@ -1,11 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Search, Phone, ShieldCheck, ShieldAlert, ShieldQuestion, Loader2, Info, Package, CheckCircle2, XCircle } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  Search, Phone, ShieldCheck, ShieldAlert, ShieldQuestion, Loader2, Info,
+  Package, CheckCircle2, XCircle, AlertTriangle,
+} from "lucide-react";
 import { ToolShell } from "@/components/tools/ToolShell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { checkCourierFraud } from "@/lib/courier/check.functions";
+import type { FraudCheckResult, ProviderResult } from "@/lib/courier/types";
 
 export const Route = createFileRoute("/tools/courier-check")({
   head: () => ({
@@ -14,45 +21,12 @@ export const Route = createFileRoute("/tools/courier-check")({
       {
         name: "description",
         content:
-          "Bangladesh courier fraud checker — check any phone number's parcel history across Pathao, Steadfast, RedX, Paperfly, Sundarban and more.",
+          "Bangladesh courier fraud checker — Pathao, Steadfast, RedX, Paperfly, Sundarban, eCourier theke real-time parcel history.",
       },
     ],
   }),
   component: CourierCheck,
 });
-
-type CourierStat = { name: string; total: number; success: number; cancelled: number };
-type CheckResult = {
-  phone: string;
-  couriers: CourierStat[];
-  total: number;
-  success: number;
-  cancelled: number;
-  rate: number;
-};
-
-const COURIERS = ["Pathao", "Steadfast", "RedX", "Paperfly", "Sundarban", "eCourier"];
-
-function hashStr(s: string) {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return h;
-}
-
-function mockCheck(phone: string): CheckResult {
-  const seed = hashStr(phone);
-  const couriers: CourierStat[] = COURIERS.map((name, i) => {
-    const r = (seed * (i + 7)) >>> 0;
-    const total = r % 20;
-    const success = total === 0 ? 0 : Math.max(0, total - ((r >> 3) % (total + 1)));
-    return { name, total, success, cancelled: total - success };
-  });
-  const total = couriers.reduce((a, c) => a + c.total, 0);
-  const success = couriers.reduce((a, c) => a + c.success, 0);
-  const cancelled = total - success;
-  const rate = total === 0 ? 0 : Math.round((success / total) * 100);
-  return { phone, couriers, total, success, cancelled, rate };
-}
 
 function riskOf(total: number, rate: number) {
   if (total === 0) return { label: "UNKNOWN", tone: "muted" as const, Icon: ShieldQuestion };
@@ -70,35 +44,39 @@ const toneClasses = {
 
 function CourierCheck() {
   const [phone, setPhone] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<CheckResult | null>(null);
+  const checkFn = useServerFn(checkCourierFraud);
 
-  const onCheck = async () => {
-    const clean = phone.replace(/\D/g, "");
+  const mutation = useMutation({
+    mutationFn: (clean: string) => checkFn({ data: { phone: clean } }),
+    onError: (e: Error) => toast.error(e.message || "Check failed"),
+  });
+
+  const onCheck = () => {
+    const clean = phone.replace(/\D/g, "").replace(/^88/, "");
     if (!/^01[3-9]\d{8}$/.test(clean)) {
       toast.error("Valid 11-digit BD number din (01XXXXXXXXX)");
       return;
     }
-    setLoading(true);
-    setResult(null);
-    await new Promise((r) => setTimeout(r, 700));
-    setResult(mockCheck(clean));
-    setLoading(false);
+    mutation.mutate(clean);
   };
 
+  const result: FraudCheckResult | undefined = mutation.data;
   const risk = result ? riskOf(result.total, result.rate) : null;
+  const loading = mutation.isPending;
 
   return (
     <ToolShell
       title="Courier Fraud Check (BD)"
-      description="Bangladesh er sob major courier (Pathao, Steadfast, RedX, Paperfly, Sundarban, eCourier) theke ekta phone number er parcel history check koro."
+      description="Bangladesh er sob major courier (Pathao, Steadfast, RedX, Paperfly, Sundarban, eCourier) theke phone number er parcel history check koro."
     >
-      <div className="mb-5 flex items-start gap-2 rounded-xl border border-primary/30 bg-primary/5 p-3 text-xs text-muted-foreground sm:text-sm">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-        <p>
-          <span className="font-semibold text-foreground">Demo mode:</span> akhon mock/sample data dekhabe. Real-time data er jonno BDCourier API connect kora hobe shoman shoman.
-        </p>
-      </div>
+      {result?.mode === "demo" && (
+        <div className="mb-5 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-300 sm:text-sm">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>
+            <span className="font-semibold">Demo mode:</span> kono courier API key configure kora nai, tai sample data dekhasse. API keys add korar pore live data ashbe.
+          </p>
+        </div>
+      )}
 
       <div className="space-y-3">
         <Label htmlFor="phone">Phone number</Label>
@@ -129,7 +107,6 @@ function CourierCheck() {
 
       {result && risk && (
         <div className="mt-8 space-y-6">
-          {/* Summary */}
           <div className={`rounded-2xl border p-5 ${toneClasses[risk.tone]}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -152,43 +129,74 @@ function CourierCheck() {
             </div>
           </div>
 
-          {/* Per-courier */}
           <div className="overflow-hidden rounded-2xl border border-border">
             <div className="border-b border-border bg-muted/30 px-4 py-3 text-sm font-semibold">
               Per-courier breakdown
             </div>
             <div className="divide-y divide-border">
-              {result.couriers.map((c) => {
-                const rate = c.total === 0 ? 0 : Math.round((c.success / c.total) * 100);
-                return (
-                  <div key={c.name} className="flex items-center gap-3 px-4 py-3 text-sm">
-                    <div className="w-24 shrink-0 font-medium">{c.name}</div>
-                    <div className="flex-1">
-                      <div className="h-2 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="h-full bg-[image:var(--gradient-sunset)]"
-                          style={{ width: `${rate}%` }}
-                        />
-                      </div>
-                    </div>
-                    <div className="w-44 shrink-0 text-right text-xs text-muted-foreground">
-                      <span className="text-foreground">{c.total}</span> parcel ·{" "}
-                      <span className="text-emerald-400">{c.success} ok</span> ·{" "}
-                      <span className="text-red-400">{c.cancelled} cancel</span>
-                    </div>
-                    <div className="w-12 shrink-0 text-right font-semibold">{rate}%</div>
-                  </div>
-                );
-              })}
+              {result.couriers.map((c) => (
+                <CourierRow key={c.name} c={c} />
+              ))}
             </div>
           </div>
 
           <p className="text-center text-xs text-muted-foreground">
-            Phone: <span className="font-mono text-foreground">{result.phone}</span> · Demo data
+            Phone: <span className="font-mono text-foreground">{result.phone}</span>
+            {result.mode === "demo" && " · demo"}
           </p>
         </div>
       )}
     </ToolShell>
+  );
+}
+
+function CourierRow({ c }: { c: ProviderResult }) {
+  const rate = c.total === 0 ? 0 : Math.round((c.success / c.total) * 100);
+
+  if (c.status === "unconfigured") {
+    return (
+      <div className="flex items-center gap-3 px-4 py-3 text-sm">
+        <div className="w-24 shrink-0 font-medium">{c.name}</div>
+        <div className="flex-1 text-xs text-muted-foreground">API key not configured</div>
+        <span className="rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+          Not setup
+        </span>
+      </div>
+    );
+  }
+
+  if (c.status === "error") {
+    return (
+      <div className="flex items-center gap-3 px-4 py-3 text-sm">
+        <div className="w-24 shrink-0 font-medium">{c.name}</div>
+        <div className="flex-1 text-xs text-amber-400">
+          <AlertTriangle className="inline h-3 w-3" /> {c.message ?? "Unavailable"}
+        </div>
+        <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-400">
+          Error
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-3 px-4 py-3 text-sm">
+      <div className="w-24 shrink-0 font-medium">{c.name}</div>
+      <div className="flex-1">
+        <div className="h-2 overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full bg-[image:var(--gradient-sunset)]"
+            style={{ width: `${rate}%` }}
+          />
+        </div>
+      </div>
+      <div className="w-44 shrink-0 text-right text-xs text-muted-foreground">
+        <span className="text-foreground">{c.total}</span> parcel ·{" "}
+        <span className="text-emerald-400">{c.success} ok</span> ·{" "}
+        <span className="text-red-400">{c.cancelled} cancel</span>
+      </div>
+      <div className="w-12 shrink-0 text-right font-semibold">{rate}%</div>
+    </div>
   );
 }
 
