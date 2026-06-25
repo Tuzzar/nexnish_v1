@@ -31,6 +31,13 @@ export const TOOLS: Tool[] = [
     icon: Scissors,
   },
   {
+    slug: "courier-check",
+    to: "/tools/courier-check",
+    title: "Courier Fraud Check (BD)",
+    description: "Check any BD phone number's parcel history across Pathao, Steadfast, RedX & more.",
+    icon: ShieldCheck,
+  },
+  {
     slug: "word-counter",
     to: "/tools/word-counter",
     title: "Word & Character Counter",
