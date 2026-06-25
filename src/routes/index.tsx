@@ -32,9 +32,9 @@ function Index() {
   return (
     <>
       <Hero />
+      <PopularTools />
       <FeaturedProducts />
       <FeaturedServices />
-      <PopularTools />
       <LatestBlog />
       <Testimonials />
       <CTABanner />
