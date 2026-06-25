@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import logoAsset from "@/assets/nexnish-logo-header.webp.asset.json";
+import logoAsset from "@/assets/nexnish-logo-v2.webp.asset.json";
 
 export function Logo({ className = "", size = 40 }: { className?: string; size?: number }) {
   return (
