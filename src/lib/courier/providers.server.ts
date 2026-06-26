@@ -36,6 +36,11 @@ function ok(
 // ---------- Pathao (OAuth password grant, token cached) ----------
 let pathaoToken: { token: string; exp: number } | null = null;
 
+const PATHAO_BASE =
+  process.env.PATHAO_ENV === "production"
+    ? "https://api-hermes.pathao.com"
+    : "https://courier-api-sandbox.pathao.com";
+
 async function pathaoAccessToken(): Promise<string | null> {
   const id = process.env.PATHAO_CLIENT_ID;
   const secret = process.env.PATHAO_CLIENT_SECRET;
@@ -46,7 +51,7 @@ async function pathaoAccessToken(): Promise<string | null> {
   const now = Date.now();
   if (pathaoToken && pathaoToken.exp - 60_000 > now) return pathaoToken.token;
 
-  const res = await fetch("https://api-hermes.pathao.com/aladdin/api/v1/issue-token", {
+  const res = await fetch(`${PATHAO_BASE}/aladdin/api/v1/issue-token`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
