@@ -1,26 +1,28 @@
 import { Link } from "@tanstack/react-router";
-import headerLogo from "@/assets/nexnish-logo-v2.webp";
-import footerLogo from "@/assets/nexnish-logo-footer.webp";
+import logoLight from "@/assets/brand/nexnish-logo-light.svg";
+import logoDark from "@/assets/brand/nexnish-logo-dark.svg";
+import { useTheme } from "@/lib/theme";
 
 export function Logo({
   className = "",
-  size = 40,
+  size = 44,
   variant = "header",
 }: {
   className?: string;
   size?: number;
   variant?: "header" | "footer";
 }) {
-  const src = variant === "footer" ? footerLogo : headerLogo;
+  const { theme } = useTheme();
+  const src = theme === "dark" ? logoDark : logoLight;
   return (
     <Link to="/" aria-label="NexNish home" className={`group inline-flex items-center ${className}`}>
       <img
         src={src}
         alt="NexNish"
-        className="w-auto transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_4px_18px_rgba(255,120,40,0.35)]"
+        className="w-auto transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_4px_18px_rgba(255,120,40,0.25)]"
         style={{ height: size }}
+        data-variant={variant}
       />
     </Link>
   );
 }
-
