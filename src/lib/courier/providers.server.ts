@@ -36,22 +36,25 @@ function ok(
 // ---------- Pathao (OAuth password grant, token cached) ----------
 let pathaoToken: { token: string; exp: number } | null = null;
 
-const PATHAO_BASE =
-  process.env.PATHAO_ENV === "production"
-    ? "https://api-hermes.pathao.com"
-    : "https://courier-api-sandbox.pathao.com";
+function getPathaoBase() {
+  const env = (process.env.PATHAO_ENV || "production").trim().toLowerCase();
+  return env === "sandbox" || env === "test" || env === "development"
+    ? "https://courier-api-sandbox.pathao.com"
+    : "https://api-hermes.pathao.com";
+}
 
 async function pathaoAccessToken(): Promise<string | null> {
-  const id = process.env.PATHAO_CLIENT_ID;
-  const secret = process.env.PATHAO_CLIENT_SECRET;
-  const username = process.env.PATHAO_USERNAME;
-  const password = process.env.PATHAO_PASSWORD;
+  const id = process.env.PATHAO_CLIENT_ID?.trim();
+  const secret = process.env.PATHAO_CLIENT_SECRET?.trim();
+  const username = process.env.PATHAO_USERNAME?.trim();
+  const password = process.env.PATHAO_PASSWORD?.trim();
   if (!id || !secret || !username || !password) return null;
 
   const now = Date.now();
   if (pathaoToken && pathaoToken.exp - 60_000 > now) return pathaoToken.token;
 
-  const res = await fetch(`${PATHAO_BASE}/aladdin/api/v1/issue-token`, {
+  const base = getPathaoBase();
+  const res = await fetch(`${base}/aladdin/api/v1/issue-token`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -64,7 +67,7 @@ async function pathaoAccessToken(): Promise<string | null> {
   });
   if (!res.ok) {
     const body = await res.text().catch(() => "");
-    throw new Error(`Pathao auth ${res.status}: ${body.slice(0, 200)}`);
+    throw new Error(`Pathao ${base.includes("sandbox") ? "sandbox" : "production"} auth ${res.status}: ${body.slice(0, 200)}`);
   }
   const data = (await res.json()) as { access_token: string; expires_in: number };
   pathaoToken = { token: data.access_token, exp: now + data.expires_in * 1000 };
@@ -75,8 +78,9 @@ async function checkPathao(phone: string): Promise<ProviderResult> {
   try {
     const token = await pathaoAccessToken();
     if (!token) return unconfigured("Pathao");
+    const base = getPathaoBase();
     const res = await withTimeout(
-      fetch(`${PATHAO_BASE}/aladdin/api/v1/user/info?phone=${phone}`, {
+      fetch(`${base}/aladdin/api/v1/user/info?phone=${phone}`, {
         headers: { Authorization: `Bearer ${token}` },
       }),
     );
