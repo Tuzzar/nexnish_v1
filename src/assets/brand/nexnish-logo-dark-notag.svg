@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" role="img" aria-label="NexNish"><title>NexNish</title>
+<defs>
+  <linearGradient id="og" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#FFB347"/>
+    <stop offset="55%" stop-color="#FF8A2B"/>
+    <stop offset="100%" stop-color="#F26A1F"/>
+  </linearGradient>
+  <linearGradient id="og2" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0%" stop-color="#FF7A1F"/>
+    <stop offset="100%" stop-color="#FFB347"/>
+  </linearGradient>
+</defs>
+<g transform="translate(8 8)"><g>
+  <path d="M14 16 Q14 12 18 12 L26 12 Q30 12 32 15 L54 49 L54 16 Q54 12 58 12 L62 12 Q66 12 66 16 L66 64 Q66 68 62 68 L54 68 Q50 68 48 65 L26 31 L26 64 Q26 68 22 68 L18 68 Q14 68 14 64 Z" fill="url(#og)"/>
+  <path d="M54 49 L54 58 L48 65 Q50 68 54 68 L62 68 Q66 68 66 64 L66 56 Z" fill="url(#og2)" opacity="0.55"/>
+</g>
+<g transform="translate(60 8)">
+  <path d="M8 0 L10 6 L16 8 L10 10 L8 16 L6 10 L0 8 L6 6 Z" fill="#FFC56B"/>
+</g></g>
+<text x="108" y="58" font-family="Space Grotesk, Inter, system-ui, sans-serif" font-size="44" font-weight="700" letter-spacing="-1" fill="#F8FAFC">Nex</text>
+<text x="188" y="58" font-family="Space Grotesk, Inter, system-ui, sans-serif" font-size="44" font-weight="700" letter-spacing="-1" fill="url(#og)">Nish</text>
+
+</svg>
