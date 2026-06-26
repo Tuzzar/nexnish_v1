@@ -43,6 +43,42 @@ function getPathaoBase() {
     : "https://api-hermes.pathao.com";
 }
 
+function getPathaoFallbackBase(primary: string) {
+  return primary.includes("sandbox")
+    ? "https://api-hermes.pathao.com"
+    : "https://courier-api-sandbox.pathao.com";
+}
+
+async function requestPathaoToken(base: string, credentials: {
+  id: string;
+  secret: string;
+  username: string;
+  password: string;
+}) {
+  const res = await fetch(`${base}/aladdin/api/v1/issue-token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      client_id: credentials.id,
+      client_secret: credentials.secret,
+      username: credentials.username,
+      password: credentials.password,
+      grant_type: "password",
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    return {
+      ok: false as const,
+      error: `Pathao ${base.includes("sandbox") ? "sandbox" : "production"} auth ${res.status}: ${body.slice(0, 180)}`,
+    };
+  }
+
+  const data = (await res.json()) as { access_token: string; expires_in: number };
+  return { ok: true as const, data };
+}
+
 async function pathaoAccessToken(): Promise<string | null> {
   const id = process.env.PATHAO_CLIENT_ID?.trim();
   const secret = process.env.PATHAO_CLIENT_SECRET?.trim();
@@ -53,23 +89,20 @@ async function pathaoAccessToken(): Promise<string | null> {
   const now = Date.now();
   if (pathaoToken && pathaoToken.exp - 60_000 > now) return pathaoToken.token;
 
-  const base = getPathaoBase();
-  const res = await fetch(`${base}/aladdin/api/v1/issue-token`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      client_id: id,
-      client_secret: secret,
-      username,
-      password,
-      grant_type: "password",
-    }),
-  });
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(`Pathao ${base.includes("sandbox") ? "sandbox" : "production"} auth ${res.status}: ${body.slice(0, 200)}`);
+  const credentials = { id, secret, username, password };
+  const primaryBase = getPathaoBase();
+  const primary = await requestPathaoToken(primaryBase, credentials);
+  const tokenResponse = primary.ok
+    ? primary
+    : await requestPathaoToken(getPathaoFallbackBase(primaryBase), credentials);
+
+  if (!tokenResponse.ok) {
+    throw new Error(
+      `${primary.error} | ${tokenResponse.error}. Pathao API username/password/client info match korche na. Secure form diye credentials abar update korte hobe.`,
+    );
   }
-  const data = (await res.json()) as { access_token: string; expires_in: number };
+
+  const data = tokenResponse.data;
   pathaoToken = { token: data.access_token, exp: now + data.expires_in * 1000 };
   return pathaoToken.token;
 }
