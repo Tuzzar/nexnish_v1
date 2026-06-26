@@ -48,7 +48,17 @@ export function Footer() {
       <div className="border-t border-border/60">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-center text-xs text-muted-foreground sm:flex-row sm:text-left sm:px-6 lg:px-8">
           <p>© {new Date().getFullYear()} NexNish. {t("footer.rights")}</p>
-          <p>Made with care · Built on Lovable</p>
+          <p>
+            Design and developed buy{" "}
+            <a
+              href="https://ibrahimkholilullah.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-foreground transition-colors hover:text-primary"
+            >
+              Ibrahim Kholilullah
+            </a>
+          </p>
         </div>
       </div>
     </footer>
