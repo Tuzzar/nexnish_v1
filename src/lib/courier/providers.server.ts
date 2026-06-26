@@ -76,7 +76,7 @@ async function checkPathao(phone: string): Promise<ProviderResult> {
     const token = await pathaoAccessToken();
     if (!token) return unconfigured("Pathao");
     const res = await withTimeout(
-      fetch(`https://api-hermes.pathao.com/aladdin/api/v1/user/info?phone=${phone}`, {
+      fetch(`${PATHAO_BASE}/aladdin/api/v1/user/info?phone=${phone}`, {
         headers: { Authorization: `Bearer ${token}` },
       }),
     );
