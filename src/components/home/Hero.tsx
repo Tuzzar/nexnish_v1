@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
+import { AnimatedCounter } from "@/components/util/AnimatedCounter";
 
 export function Hero() {
   const { t } = useI18n();
@@ -46,13 +47,13 @@ export function Hero() {
           </div>
 
           <div className="mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs uppercase tracking-widest text-muted-foreground/70 animate-fade-in" style={{ animationDelay: "400ms" }}>
-            <span>50+ Products</span>
+            <span><AnimatedCounter value="50+" /> Products</span>
             <span className="h-1 w-1 rounded-full bg-muted-foreground/40" />
-            <span>200+ Clients</span>
+            <span><AnimatedCounter value="200+" /> Clients</span>
             <span className="h-1 w-1 rounded-full bg-muted-foreground/40" />
-            <span>6 Free Tools</span>
+            <span><AnimatedCounter value="6" /> Free Tools</span>
             <span className="h-1 w-1 rounded-full bg-muted-foreground/40" />
-            <span>4.9★ Rated</span>
+            <span><AnimatedCounter value="4.9" />★ Rated</span>
           </div>
         </div>
       </div>
