@@ -20,6 +20,7 @@ import { SplashLoader } from "../components/brand/SplashLoader";
 import { RouteProgress } from "../components/layout/RouteProgress";
 import { ScrollToTop } from "../components/layout/ScrollToTop";
 import { PageTransition } from "../components/layout/PageTransition";
+import { MobileStickyCTA } from "../components/layout/MobileStickyCTA";
 
 function NotFoundComponent() {
   return (
@@ -192,6 +193,7 @@ function RootComponent() {
             <Footer />
           </div>
           <ScrollToTop />
+          <MobileStickyCTA />
           <Toaster />
         </I18nProvider>
       </ThemeProvider>
