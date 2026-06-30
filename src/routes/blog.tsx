@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { BLOG_POSTS, BLOG_CATEGORIES, formatBlogDate, type BlogCategory } from "@/lib/blog";
 import { ArrowUpRight, Calendar, Clock, Mail, PenLine, Search, User } from "lucide-react";
+import { breadcrumbLd, articleLd, jsonLdScript } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/blog")({
   head: () => ({
@@ -17,6 +18,27 @@ export const Route = createFileRoute("/blog")({
         property: "og:description",
         content: "Tech, business, marketing and AI — written by builders, for builders.",
       },
+      { property: "og:url", content: "https://nexnish.lovable.app/blog" },
+    ],
+    links: [{ rel: "canonical", href: "https://nexnish.lovable.app/blog" }],
+    scripts: [
+      jsonLdScript(
+        breadcrumbLd([
+          { name: "Home", path: "/" },
+          { name: "Blog", path: "/blog" },
+        ]),
+      ),
+      ...BLOG_POSTS.map((p) =>
+        jsonLdScript(
+          articleLd({
+            title: p.title,
+            description: p.excerpt,
+            slug: p.slug,
+            author: p.author,
+            datePublished: p.date,
+          }),
+        ),
+      ),
     ],
   }),
   component: BlogPage,
