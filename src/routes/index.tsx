@@ -29,7 +29,8 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-import { Reveal } from "@/components/util/Reveal";
+
+
 
 function Index() {
   return (
