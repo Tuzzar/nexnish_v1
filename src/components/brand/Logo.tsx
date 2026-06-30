@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
+// @ts-expect-error - vite-imagetools query
 import logoLight from "@/assets/brand/nexnish-logo-light.webp?as=picture&format=avif;webp";
+// @ts-expect-error - vite-imagetools query
 import logoDark from "@/assets/brand/nexnish-logo-dark.webp?as=picture&format=avif;webp";
 import { useTheme } from "@/lib/theme";
 
