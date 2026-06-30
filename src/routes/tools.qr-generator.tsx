@@ -6,6 +6,7 @@ import { ToolShell } from "@/components/tools/ToolShell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { celebrate } from "@/lib/celebrate";
 
 export const Route = createFileRoute("/tools/qr-generator")({
   head: () => ({
