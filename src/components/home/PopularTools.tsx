@@ -14,16 +14,16 @@ export function PopularTools() {
           <Link
             key={t.title}
             to={t.to}
-            className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elevated"
+            className="card-sweep group flex items-center gap-4 rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elevated"
           >
-            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-accent text-primary transition-colors group-hover:bg-[image:var(--gradient-sunset)] group-hover:text-primary-foreground">
+            <div className="relative z-[2] grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-accent text-primary transition-colors group-hover:bg-[image:var(--gradient-sunset)] group-hover:text-primary-foreground">
               <t.icon className="h-5 w-5" />
             </div>
-            <div className="flex-1">
+            <div className="relative z-[2] flex-1">
               <p className="font-display text-base font-semibold">{t.title}</p>
               <p className="text-xs text-muted-foreground">Free · No signup</p>
             </div>
-            <span className="text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary">→</span>
+            <span className="relative z-[2] text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary">→</span>
           </Link>
         ))}
       </div>
