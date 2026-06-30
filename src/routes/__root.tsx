@@ -193,6 +193,7 @@ function RootComponent() {
             <Footer />
           </div>
           <ScrollToTop />
+          <MobileStickyCTA />
           <Toaster />
         </I18nProvider>
       </ThemeProvider>
