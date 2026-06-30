@@ -16,14 +16,14 @@ export function FeaturedProducts() {
         {PRODUCTS.map((p) => (
           <article
             key={p.title}
-            className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elevated"
+            className="card-sweep group relative overflow-hidden rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elevated"
           >
-            <div className={`mb-5 grid h-32 place-items-center rounded-xl bg-gradient-to-br ${p.color}`}>
-              <p.icon className="h-10 w-10 text-foreground/70" />
+            <div className={`relative z-[2] mb-5 grid h-32 place-items-center rounded-xl bg-gradient-to-br ${p.color}`}>
+              <p.icon className="h-10 w-10 text-foreground/70 transition-transform duration-500 group-hover:scale-110" />
             </div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{p.category}</p>
-            <h3 className="mt-1 font-display text-lg font-semibold">{p.title}</h3>
-            <div className="mt-4 flex items-center justify-between">
+            <p className="relative z-[2] text-xs font-semibold uppercase tracking-wider text-muted-foreground">{p.category}</p>
+            <h3 className="relative z-[2] mt-1 font-display text-lg font-semibold">{p.title}</h3>
+            <div className="relative z-[2] mt-4 flex items-center justify-between">
               <span className="gradient-text font-display text-xl font-bold">{p.price}</span>
               <span className="text-xs text-muted-foreground group-hover:text-primary">View →</span>
             </div>
