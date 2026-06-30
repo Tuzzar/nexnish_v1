@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PORTFOLIO, PORTFOLIO_CATEGORIES, type PortfolioCategory } from "@/lib/portfolio";
 import { Briefcase, ExternalLink, Sparkles, TrendingUp, Star, Quote } from "lucide-react";
+import { AnimatedCounter } from "@/components/util/AnimatedCounter";
 
 export const Route = createFileRoute("/portfolio")({
   head: () => ({
@@ -69,7 +70,9 @@ function PortfolioPage() {
             key={s.label}
             className="rounded-2xl border border-border bg-card/60 p-4 text-center"
           >
-            <div className="gradient-text font-display text-2xl font-bold">{s.value}</div>
+            <div className="gradient-text font-display text-2xl font-bold">
+              <AnimatedCounter value={s.value} />
+            </div>
             <div className="mt-1 text-xs text-muted-foreground">{s.label}</div>
           </div>
         ))}
