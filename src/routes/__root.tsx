@@ -137,6 +137,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/webp", href: "/favicon.webp" },
       { rel: "apple-touch-icon", href: "/favicon.webp" },
+      { rel: "preload", as: "image", href: logoDarkPreload, type: "image/webp", fetchPriority: "high" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
