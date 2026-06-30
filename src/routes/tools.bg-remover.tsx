@@ -134,6 +134,7 @@ function BgRemoverPage() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    celebrate("Downloaded!", replaceExt(item.name, "png"));
   };
 
   const selected = items.find((i) => i.id === selectedId) ?? items[0];
