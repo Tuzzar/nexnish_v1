@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { BLOG_POSTS, BLOG_CATEGORIES, formatBlogDate, type BlogCategory } from "@/lib/blog";
-import { ArrowUpRight, Calendar, Clock, Mail, PenLine, Search, User } from "lucide-react";
+import { ArrowUpRight, Calendar, Clock, Mail, PenLine, Rss, Search, User } from "lucide-react";
 import { breadcrumbLd, articleLd, jsonLdScript } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/blog")({
@@ -79,6 +79,16 @@ function BlogPage() {
           Tutorials, deep-dives and honest reviews on tech, business, marketing and AI — written by the
           NexNish team.
         </p>
+        <div className="mt-5 flex justify-center">
+          <a
+            href="/rss.xml"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+          >
+            <Rss className="h-3.5 w-3.5" /> Subscribe via RSS
+          </a>
+        </div>
       </header>
 
       {/* Featured */}
