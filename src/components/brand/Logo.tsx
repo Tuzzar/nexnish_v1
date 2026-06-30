@@ -1,7 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import logoLight from "@/assets/brand/nexnish-logo-light.webp";
-import logoDark from "@/assets/brand/nexnish-logo-dark.webp";
+import logoLight from "@/assets/brand/nexnish-logo-light.webp?as=picture&format=avif;webp";
+import logoDark from "@/assets/brand/nexnish-logo-dark.webp?as=picture&format=avif;webp";
 import { useTheme } from "@/lib/theme";
+
+type Picture = {
+  sources: Record<string, string>;
+  img: { src: string; w: number; h: number };
+};
 
 export function Logo({
   className = "",
@@ -13,7 +18,7 @@ export function Logo({
   variant?: "header" | "footer";
 }) {
   const { theme } = useTheme();
-  const src = theme === "dark" ? logoDark : logoLight;
+  const pic = (theme === "dark" ? logoDark : logoLight) as unknown as Picture;
   const sizeClass =
     size === undefined
       ? variant === "footer"
@@ -22,13 +27,23 @@ export function Logo({
       : undefined;
   return (
     <Link to="/" aria-label="NexNish home" className={`group inline-flex items-center ${className}`}>
-      <img
-        src={src}
-        alt="NexNish"
-        className={`w-auto transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_4px_18px_rgba(255,120,40,0.25)] ${sizeClass ?? ""}`}
-        style={size !== undefined ? { height: size } : undefined}
-        data-variant={variant}
-      />
+      <picture>
+        {Object.entries(pic.sources).map(([type, srcset]) => (
+          <source key={type} type={`image/${type}`} srcSet={srcset} />
+        ))}
+        <img
+          src={pic.img.src}
+          width={pic.img.w}
+          height={pic.img.h}
+          alt="NexNish"
+          decoding="async"
+          fetchPriority={variant === "header" ? "high" : "low"}
+          loading={variant === "header" ? "eager" : "lazy"}
+          className={`w-auto transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_4px_18px_rgba(255,120,40,0.25)] ${sizeClass ?? ""}`}
+          style={size !== undefined ? { height: size } : undefined}
+          data-variant={variant}
+        />
+      </picture>
     </Link>
   );
 }
