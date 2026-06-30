@@ -8,6 +8,7 @@ import { ThumbnailStrip } from "@/components/compressor/ThumbnailStrip";
 import { SelectedPreview } from "@/components/compressor/SelectedPreview";
 import type { CompressedItem } from "@/components/compressor/types";
 import { formatBytes, reductionPercent } from "@/lib/format";
+import { celebrate } from "@/lib/celebrate";
 
 export const Route = createFileRoute("/tools/image-compressor")({
   head: () => ({
