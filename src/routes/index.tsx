@@ -28,16 +28,18 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+import { Reveal } from "@/components/util/Reveal";
+
 function Index() {
   return (
     <>
       <Hero />
-      <PopularTools />
-      <FeaturedProducts />
-      <FeaturedServices />
-      <LatestBlog />
-      <Testimonials />
-      <CTABanner />
+      <Reveal><PopularTools /></Reveal>
+      <Reveal><FeaturedProducts /></Reveal>
+      <Reveal><FeaturedServices /></Reveal>
+      <Reveal><LatestBlog /></Reveal>
+      <Reveal><Testimonials /></Reveal>
+      <Reveal><CTABanner /></Reveal>
     </>
   );
 }
