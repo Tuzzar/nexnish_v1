@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import JSZip from "jszip";
+
 import { Check, Download, Lock, Plus, Sparkles, Trash2, Zap } from "lucide-react";
 import { ConverterDropzone } from "@/components/converter/ConverterDropzone";
 import { celebrate } from "@/lib/celebrate";
@@ -153,6 +153,7 @@ function ImageConverterPage() {
   const handleDownloadAll = async () => {
     const ready = items.filter((i) => i.outputBlob);
     if (ready.length === 0) return;
+    const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
     ready.forEach((i) => zip.file(i.name, i.outputBlob!));
     const content = await zip.generateAsync({ type: "blob" });
