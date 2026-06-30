@@ -16,6 +16,10 @@ import { ThemeProvider } from "../lib/theme";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
 import { Toaster } from "../components/ui/sonner";
+import { SplashLoader } from "../components/brand/SplashLoader";
+import { RouteProgress } from "../components/layout/RouteProgress";
+import { ScrollToTop } from "../components/layout/ScrollToTop";
+import { PageTransition } from "../components/layout/PageTransition";
 
 function NotFoundComponent() {
   return (
