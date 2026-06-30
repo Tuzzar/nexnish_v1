@@ -68,6 +68,7 @@ function BgRemoverPage() {
             : p,
         ),
       );
+      celebrate("Background removed!", item.name);
     } catch (err) {
       console.error(err);
       setItems((prev) =>
