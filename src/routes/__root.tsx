@@ -152,13 +152,18 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <I18nProvider>
+          <SplashLoader />
+          <RouteProgress />
           <div className="flex min-h-screen flex-col">
             <Header />
             <main className="flex-1">
-              <Outlet />
+              <PageTransition>
+                <Outlet />
+              </PageTransition>
             </main>
             <Footer />
           </div>
+          <ScrollToTop />
           <Toaster />
         </I18nProvider>
       </ThemeProvider>
