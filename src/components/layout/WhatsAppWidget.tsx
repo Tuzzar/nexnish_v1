@@ -95,10 +95,10 @@ export function WhatsAppWidget() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label="Chat on WhatsApp"
-        className="group fixed bottom-5 right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-elevated transition-transform hover:scale-110 sm:right-5"
+        className="group fixed bottom-5 right-4 z-40 grid h-12 w-12 place-items-center rounded-full bg-[#128C7E] text-white shadow-elevated transition-transform hover:scale-110 sm:right-5"
       >
-        <span className="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-30" />
-        {open ? <X className="relative h-6 w-6" /> : <WhatsAppIcon className="relative h-6 w-6" />}
+        <span className="absolute inset-0 animate-ping rounded-full bg-[#128C7E] opacity-30" />
+        {open ? <X className="relative h-6 w-6" strokeWidth={2.5} /> : <WhatsAppIcon className="relative h-7 w-7" />}
       </button>
     </>
   );
