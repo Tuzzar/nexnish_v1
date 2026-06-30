@@ -193,9 +193,9 @@ function RootComponent() {
             </main>
             <Footer />
           </div>
-          <ScrollToTop />
           <MobileStickyCTA />
           <CommandPalette />
+          <WhatsAppWidget />
           <Toaster />
         </I18nProvider>
       </ThemeProvider>
