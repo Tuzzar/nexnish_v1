@@ -27,6 +27,29 @@ export const Route = createFileRoute("/contact")({
 function ContactPage() {
   const { t } = useI18n();
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const payload = {
+      name: String(data.get("name") || "").trim(),
+      email: String(data.get("email") || "").trim(),
+      message: String(data.get("message") || "").trim(),
+    };
+    if (!payload.name || !payload.email || !payload.message) return;
+    setSubmitting(true);
+    const { error } = await supabase.from("contact_submissions").insert(payload);
+    setSubmitting(false);
+    if (error) {
+      toast.error("Could not send. Please try again.");
+      return;
+    }
+    setSent(true);
+    form.reset();
+    toast.success("Message sent — we'll reply soon!");
+  };
 
   return (
     <section className="relative overflow-hidden bg-hero-glow">
@@ -61,36 +84,34 @@ function ContactPage() {
           </div>
 
           <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setSent(true);
-            }}
+            onSubmit={onSubmit}
             className="rounded-2xl border border-border bg-card p-6 sm:p-8 lg:col-span-3"
           >
             <div className="grid gap-5">
               <div className="grid gap-2">
                 <Label htmlFor="name">{t("contact.name")}</Label>
-                <Input id="name" required placeholder="Jane Doe" />
+                <Input id="name" name="name" required placeholder="Jane Doe" />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="email">{t("contact.email")}</Label>
-                <Input id="email" type="email" required placeholder="jane@company.com" />
+                <Input id="email" name="email" type="email" required placeholder="jane@company.com" />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="message">{t("contact.message")}</Label>
-                <Textarea id="message" required rows={5} placeholder="Tell us about your project…" />
+                <Textarea id="message" name="message" required rows={5} placeholder="Tell us about your project…" />
               </div>
               <Button
                 type="submit"
                 size="lg"
+                disabled={submitting}
                 className="bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow hover:opacity-90"
               >
-                <Send className="h-4 w-4" />
-                {t("cta.send")}
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                {submitting ? "Sending..." : t("cta.send")}
               </Button>
               {sent && (
                 <p className="rounded-md bg-primary/10 px-4 py-3 text-sm text-primary">
-                  Thanks — we'll get back to you soon. (Demo form, not wired to backend yet.)
+                  Thanks — we received your message and will get back to you soon.
                 </p>
               )}
             </div>
@@ -100,3 +121,4 @@ function ContactPage() {
     </section>
   );
 }
+
