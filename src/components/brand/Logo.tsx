@@ -5,7 +5,7 @@ import { useTheme } from "@/lib/theme";
 
 export function Logo({
   className = "",
-  size = 44,
+  size,
   variant = "header",
 }: {
   className?: string;
@@ -14,13 +14,19 @@ export function Logo({
 }) {
   const { theme } = useTheme();
   const src = theme === "dark" ? logoDark : logoLight;
+  const sizeClass =
+    size === undefined
+      ? variant === "footer"
+        ? "h-9 sm:h-10"
+        : "h-7 sm:h-9"
+      : undefined;
   return (
     <Link to="/" aria-label="NexNish home" className={`group inline-flex items-center ${className}`}>
       <img
         src={src}
         alt="NexNish"
-        className="w-auto transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_4px_18px_rgba(255,120,40,0.25)]"
-        style={{ height: size }}
+        className={`w-auto transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_4px_18px_rgba(255,120,40,0.25)] ${sizeClass ?? ""}`}
+        style={size !== undefined ? { height: size } : undefined}
         data-variant={variant}
       />
     </Link>
