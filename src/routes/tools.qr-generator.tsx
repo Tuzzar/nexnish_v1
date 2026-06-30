@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import QRCode from "qrcode";
+
 import { Download } from "lucide-react";
 import { ToolShell } from "@/components/tools/ToolShell";
 import { Input } from "@/components/ui/input";
@@ -28,9 +28,15 @@ function QrGen() {
       setDataUrl("");
       return;
     }
-    QRCode.toDataURL(text, { width: 512, margin: 2, color: { dark: "#0b0b0e", light: "#ffffff" } })
-      .then(setDataUrl)
-      .catch(() => setDataUrl(""));
+    let cancelled = false;
+    import("qrcode").then(({ default: QRCode }) =>
+      QRCode.toDataURL(text, { width: 512, margin: 2, color: { dark: "#0b0b0e", light: "#ffffff" } })
+        .then((url) => !cancelled && setDataUrl(url))
+        .catch(() => !cancelled && setDataUrl("")),
+    );
+    return () => {
+      cancelled = true;
+    };
   }, [text]);
 
   const download = () => {
