@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Download, Loader2, Scissors, Trash2, Upload, ImageIcon } from "lucide-react";
+import { celebrate } from "@/lib/celebrate";
 import { formatBytes } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -68,6 +69,7 @@ function BgRemoverPage() {
             : p,
         ),
       );
+      celebrate("Background removed!", item.name);
     } catch (err) {
       console.error(err);
       setItems((prev) =>
@@ -132,6 +134,7 @@ function BgRemoverPage() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    celebrate("Downloaded!", replaceExt(item.name, "png"));
   };
 
   const selected = items.find((i) => i.id === selectedId) ?? items[0];

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import { Check, Download, Lock, Plus, Sparkles, Trash2, Zap } from "lucide-react";
 import { ConverterDropzone } from "@/components/converter/ConverterDropzone";
+import { celebrate } from "@/lib/celebrate";
 import { FormatPicker } from "@/components/converter/FormatPicker";
 import {
   ACCEPT_ATTR,
@@ -146,6 +147,7 @@ function ImageConverterPage() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    celebrate("Downloaded!", item.name);
   };
 
   const handleDownloadAll = async () => {
@@ -161,6 +163,7 @@ function ImageConverterPage() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    celebrate(`Converted ${ready.length} image${ready.length > 1 ? "s" : ""}!`, `Saved as ${FORMAT_EXT[format].toUpperCase()}`);
   };
 
   const totals = useMemo(() => {
