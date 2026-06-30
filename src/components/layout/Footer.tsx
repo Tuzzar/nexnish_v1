@@ -9,7 +9,7 @@ export function Footer() {
     <footer className="border-t border-border/60 bg-surface/50">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-10 sm:gap-10 sm:px-6 sm:py-14 md:grid-cols-4 lg:px-8">
         <div className="col-span-2 md:col-span-2">
-          <Logo variant="footer" size={48} />
+          <Logo variant="footer" />
           <p className="mt-4 max-w-sm text-sm text-muted-foreground">{t("footer.tagline")}</p>
           <div className="mt-5 flex flex-wrap gap-2">
             {[
