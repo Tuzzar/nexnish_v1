@@ -152,7 +152,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "NexNish",
+          url: "https://nexnish.lovable.app",
           description: "Digital products, web services and free tools.",
+          logo: "https://nexnish.lovable.app/favicon.webp",
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "NexNish",
+          url: "https://nexnish.lovable.app",
         }),
       },
     ],

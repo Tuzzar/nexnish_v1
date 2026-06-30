@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Target, Heart, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
+import { breadcrumbLd, jsonLdScript } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -10,9 +11,17 @@ export const Route = createFileRoute("/about")({
       { name: "description", content: "We're a small, focused studio building digital products, web experiences, and useful tools." },
       { property: "og:title", content: "About — NexNish" },
       { property: "og:description", content: "Meet the team behind NexNish." },
-      { property: "og:url", content: "/about" },
+      { property: "og:url", content: "https://nexnish.lovable.app/about" },
     ],
-    links: [{ rel: "canonical", href: "/about" }],
+    links: [{ rel: "canonical", href: "https://nexnish.lovable.app/about" }],
+    scripts: [
+      jsonLdScript(
+        breadcrumbLd([
+          { name: "Home", path: "/" },
+          { name: "About", path: "/about" },
+        ]),
+      ),
+    ],
   }),
   component: AboutPage,
 });

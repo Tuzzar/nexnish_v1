@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TOOLS } from "@/lib/tools";
+import { breadcrumbLd, itemListLd, jsonLdScript } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/tools/")({
   head: () => ({
@@ -15,6 +16,22 @@ export const Route = createFileRoute("/tools/")({
         property: "og:description",
         content: "A growing collection of free tools — no signup, no tracking.",
       },
+      { property: "og:url", content: "https://nexnish.lovable.app/tools" },
+    ],
+    links: [{ rel: "canonical", href: "https://nexnish.lovable.app/tools" }],
+    scripts: [
+      jsonLdScript(
+        breadcrumbLd([
+          { name: "Home", path: "/" },
+          { name: "Tools", path: "/tools" },
+        ]),
+      ),
+      jsonLdScript(
+        itemListLd(
+          "NexNish Free Tools",
+          TOOLS.map((t) => `/tools/${t.slug}`),
+        ),
+      ),
     ],
   }),
   component: ToolsIndex,

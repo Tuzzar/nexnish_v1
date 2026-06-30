@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
+import { breadcrumbLd, jsonLdScript } from "@/lib/seo/jsonld";
 
 
 export const Route = createFileRoute("/contact")({
@@ -17,9 +18,17 @@ export const Route = createFileRoute("/contact")({
       { name: "description", content: "Get in touch with NexNish. We usually reply within a day." },
       { property: "og:title", content: "Contact — NexNish" },
       { property: "og:description", content: "Tell us about your project." },
-      { property: "og:url", content: "/contact" },
+      { property: "og:url", content: "https://nexnish.lovable.app/contact" },
     ],
-    links: [{ rel: "canonical", href: "/contact" }],
+    links: [{ rel: "canonical", href: "https://nexnish.lovable.app/contact" }],
+    scripts: [
+      jsonLdScript(
+        breadcrumbLd([
+          { name: "Home", path: "/" },
+          { name: "Contact", path: "/contact" },
+        ]),
+      ),
+    ],
   }),
   component: ContactPage,
 });

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PRODUCTS, PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/products";
 import { ShoppingBag, Sparkles, ShieldCheck, Download } from "lucide-react";
+import { breadcrumbLd, productLd, jsonLdScript } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/products")({
   head: () => ({
@@ -17,6 +18,26 @@ export const Route = createFileRoute("/products")({
         property: "og:description",
         content: "Templates, e-books, AI prompts and ready-made scripts — instant download.",
       },
+      { property: "og:url", content: "https://nexnish.lovable.app/products" },
+    ],
+    links: [{ rel: "canonical", href: "https://nexnish.lovable.app/products" }],
+    scripts: [
+      jsonLdScript(
+        breadcrumbLd([
+          { name: "Home", path: "/" },
+          { name: "Products", path: "/products" },
+        ]),
+      ),
+      ...PRODUCTS.map((p) =>
+        jsonLdScript(
+          productLd({
+            name: p.title,
+            description: p.description,
+            price: p.price,
+            currency: "USD",
+          }),
+        ),
+      ),
     ],
   }),
   component: ProductsPage,
