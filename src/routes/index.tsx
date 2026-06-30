@@ -6,6 +6,7 @@ import { PopularTools } from "@/components/home/PopularTools";
 import { LatestBlog } from "@/components/home/LatestBlog";
 import { Testimonials } from "@/components/home/Testimonials";
 import { CTABanner } from "@/components/home/CTABanner";
+import { Reveal } from "@/components/util/Reveal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
