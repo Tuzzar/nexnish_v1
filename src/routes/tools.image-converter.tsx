@@ -162,6 +162,7 @@ function ImageConverterPage() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    celebrate(`Converted ${ready.length} image${ready.length > 1 ? "s" : ""}!`, `Saved as ${FORMAT_EXT[format].toUpperCase()}`);
   };
 
   const totals = useMemo(() => {
