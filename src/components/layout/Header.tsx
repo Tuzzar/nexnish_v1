@@ -55,10 +55,11 @@ export function Header() {
           </button>
           <button
             onClick={toggle}
-            className="grid h-9 w-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="group relative grid h-9 w-9 place-items-center overflow-hidden rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             aria-label="Toggle theme"
           >
-            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            <Sun className={`h-4 w-4 transition-all duration-500 ${theme === "dark" ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"}`} />
+            <Moon className={`absolute h-4 w-4 transition-all duration-500 ${theme === "dark" ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"}`} />
           </button>
           <Button asChild size="sm" className="ml-1 hidden bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow hover:opacity-90 sm:inline-flex">
             <Link to="/contact">{t("cta.getStarted")}</Link>
