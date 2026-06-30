@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { BLOG_POSTS, BLOG_CATEGORIES, formatBlogDate, type BlogCategory } from "@/lib/blog";
-import { ArrowUpRight, Calendar, Clock, Mail, PenLine, Search, User } from "lucide-react";
+import { ArrowUpRight, Calendar, Clock, Mail, PenLine, Rss, Search, User } from "lucide-react";
 import { breadcrumbLd, articleLd, jsonLdScript } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/blog")({
