@@ -37,9 +37,6 @@ function QrGen() {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    void QRCode_unused_placeholder;
-      .catch(() => setDataUrl(""));
   }, [text]);
 
   const download = () => {
