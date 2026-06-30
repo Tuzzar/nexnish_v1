@@ -142,6 +142,8 @@ function ImageCompressorPage() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const saved = reductionPercent(item.originalSize, item.compressedSize ?? item.originalSize);
+    celebrate("Downloaded!", `${saved}% smaller`);
   };
 
   const handleDownloadAll = async () => {
@@ -157,6 +159,7 @@ function ImageCompressorPage() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    celebrate(`Compressed ${ready.length} image${ready.length > 1 ? "s" : ""}!`);
   };
 
   const totals = useMemo(() => {
