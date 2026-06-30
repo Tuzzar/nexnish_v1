@@ -147,6 +147,7 @@ function ImageConverterPage() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    celebrate("Downloaded!", item.name);
   };
 
   const handleDownloadAll = async () => {
