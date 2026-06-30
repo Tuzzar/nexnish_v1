@@ -39,6 +39,7 @@ function QrGen() {
     a.href = dataUrl;
     a.download = "nexnish-qr.png";
     a.click();
+    celebrate("QR code downloaded!");
   };
 
   return (
