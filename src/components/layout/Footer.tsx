@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { Github, Twitter, Linkedin, Mail } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { useI18n } from "@/lib/i18n";
+import { NewsletterForm } from "@/components/layout/NewsletterForm";
+
 
 export function Footer() {
   const { t } = useI18n();
@@ -11,6 +13,10 @@ export function Footer() {
         <div className="col-span-2 md:col-span-2">
           <Logo variant="footer" />
           <p className="mt-4 max-w-sm text-sm text-muted-foreground">{t("footer.tagline")}</p>
+          <div className="mt-5">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Get updates</p>
+            <NewsletterForm />
+          </div>
           <div className="mt-5 flex flex-wrap gap-2">
             {[
               { Icon: Twitter, href: "#" },
@@ -24,6 +30,7 @@ export function Footer() {
             ))}
           </div>
         </div>
+
 
         <div className="min-w-0">
           <h4 className="text-sm font-semibold">{t("footer.explore")}</h4>
