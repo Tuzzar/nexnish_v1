@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import logoLight from "@/assets/brand/nexnish-logo-light.svg";
-import logoDark from "@/assets/brand/nexnish-logo-dark.svg";
+import logoLight from "@/assets/brand/nexnish-logo-light.webp";
+import logoDark from "@/assets/brand/nexnish-logo-dark.webp";
 import { useTheme } from "@/lib/theme";
 
 export function Logo({
