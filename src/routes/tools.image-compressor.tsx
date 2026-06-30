@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import imageCompression from "browser-image-compression";
-import JSZip from "jszip";
+import type imageCompressionType from "browser-image-compression";
 import { Download, Lock, Plus, Sparkles, Zap, Check } from "lucide-react";
 import { Dropzone } from "@/components/compressor/Dropzone";
 import { ThumbnailStrip } from "@/components/compressor/ThumbnailStrip";
@@ -47,6 +46,7 @@ function ImageCompressorPage() {
 
   const compressOne = useCallback(async (item: CompressedItem, q: number) => {
     try {
+      const { default: imageCompression } = (await import("browser-image-compression")) as { default: typeof imageCompressionType };
       const blob = await imageCompression(item.originalFile, qualityToOptions(q));
       const url = URL.createObjectURL(blob);
       setItems((prev) =>
@@ -149,6 +149,7 @@ function ImageCompressorPage() {
   const handleDownloadAll = async () => {
     const ready = items.filter((i) => i.compressedBlob);
     if (ready.length === 0) return;
+    const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
     ready.forEach((i) => zip.file(i.name || i.originalFile.name, i.compressedBlob!));
     const content = await zip.generateAsync({ type: "blob" });
