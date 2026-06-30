@@ -21,6 +21,7 @@ import { RouteProgress } from "../components/layout/RouteProgress";
 import { ScrollToTop } from "../components/layout/ScrollToTop";
 import { PageTransition } from "../components/layout/PageTransition";
 import { MobileStickyCTA } from "../components/layout/MobileStickyCTA";
+import { CommandPalette } from "../components/layout/CommandPalette";
 
 function NotFoundComponent() {
   return (
@@ -194,6 +195,7 @@ function RootComponent() {
           </div>
           <ScrollToTop />
           <MobileStickyCTA />
+          <CommandPalette />
           <Toaster />
         </I18nProvider>
       </ThemeProvider>
