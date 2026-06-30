@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, Moon, Sun, X, Languages } from "lucide-react";
+import { Menu, Moon, Sun, X, Languages, Search } from "lucide-react";
 import { useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
+import { CommandPaletteTrigger } from "@/components/layout/CommandPalette";
+
 
 const NAV: { key: TKey; to: string }[] = [
   { key: "nav.home", to: "/" },
@@ -45,6 +47,14 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-1">
+          <CommandPaletteTrigger />
+          <button
+            onClick={() => (window as unknown as { openCommandPalette?: () => void }).openCommandPalette?.()}
+            className="grid h-9 w-9 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground md:hidden"
+            aria-label="Search"
+          >
+            <Search className="h-4 w-4" />
+          </button>
           <button
             onClick={() => setLang(lang === "en" ? "bn" : "en")}
             className="hidden h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:inline-flex"
