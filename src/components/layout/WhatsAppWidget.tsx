@@ -43,7 +43,7 @@ export function WhatsAppWidget() {
           <div className="flex items-center justify-between rounded-t-2xl bg-[#25D366] px-4 py-3 text-white">
             <div className="flex items-center gap-2">
               <div className="grid h-8 w-8 place-items-center rounded-full bg-white/20">
-                <MessageCircle className="h-4 w-4" />
+                <WhatsAppIcon className="h-4 w-4" />
               </div>
               <div>
                 <p className="text-sm font-semibold leading-tight">NexNish Support</p>
@@ -98,7 +98,7 @@ export function WhatsAppWidget() {
         className="group fixed bottom-5 right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-elevated transition-transform hover:scale-110 sm:right-5"
       >
         <span className="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-30" />
-        {open ? <X className="relative h-6 w-6" /> : <MessageCircle className="relative h-6 w-6" />}
+        {open ? <X className="relative h-6 w-6" /> : <WhatsAppIcon className="relative h-6 w-6" />}
       </button>
     </>
   );
