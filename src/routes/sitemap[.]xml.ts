@@ -40,7 +40,25 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const urls = entries.map((e) =>
+        // Fetch published blog post slugs
+        const { createClient } = await import("@supabase/supabase-js");
+        const supabase = createClient(
+          process.env.SUPABASE_URL!,
+          process.env.SUPABASE_PUBLISHABLE_KEY!,
+          { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
+        );
+        const { data: postRows } = await supabase
+          .from("blog_posts")
+          .select("slug")
+          .eq("published", true);
+        const blogEntries: SitemapEntry[] = (postRows ?? []).map((p) => ({
+          path: `/blog/${p.slug}`,
+          changefreq: "monthly",
+          priority: "0.6",
+        }));
+
+        const all = [...entries, ...blogEntries];
+        const urls = all.map((e) =>
           [
             `  <url>`,
             `    <loc>${BASE_URL}${e.path}</loc>`,

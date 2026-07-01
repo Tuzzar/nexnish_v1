@@ -60,7 +60,7 @@ export const Route = createFileRoute("/rss.xml")({
           `    <link>${BASE_URL}/blog</link>`,
           `    <description>${escapeXml(SITE_DESC)}</description>`,
           `    <language>en-us</language>`,
-          `    <lastBuildDate>${lastBuild}</lastBuild Date>`.replace("Build Date", "BuildDate"),
+          `    <lastBuildDate>${lastBuild}</lastBuildDate>`,
           `    <atom:link href="${BASE_URL}/rss.xml" rel="self" type="application/rss+xml" />`,
           ...items,
           `  </channel>`,
