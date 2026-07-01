@@ -1,90 +1,75 @@
-# NexNish — Polish & Performance Plan
+## F4 — Review Submission Flow
 
-Goal: make the site *feel* premium (motion, identity, page transitions) and *be* faster (LCP, bundle, images). Shipped in 4 small phases so each one is independently visible.
+Goal: let real visitors submit reviews of NexNish, moderate them from admin, and show approved reviews on the homepage Testimonials section (and a dedicated `/reviews` page).
 
----
-
-## Phase 1 — Iconic Branded Loader
-
-A loader users will actually wait to watch.
-
-- **Splash loader** (first visit only): full-screen, dark gradient bg, the NexNish "N" mark drawing itself via SVG `stroke-dasharray` animation, orange glow pulse behind it, "BUILD · SELL · GROW" letters fading in one by one. Auto-dismiss when fonts + hero image ready, max 1.2s ceiling.
-- **Route loader** (between pages): slim 2px sunset-gradient progress bar pinned to top of viewport (NProgress-style, but custom & token-driven). Driven by TanStack Router's `isLoading` / pending state — no extra deps.
-- **Inline loaders**: replace generic spinners in tools (bg-remover, courier-check, etc.) with a small spinning "N" mark variant for brand consistency.
-
-Files: `src/components/brand/SplashLoader.tsx`, `src/components/layout/RouteProgress.tsx`, `src/components/brand/Spinner.tsx`. Wired in `__root.tsx`.
-
----
-
-## Phase 2 — Page Transitions & Micro-Animations
-
-- **Page transitions**: wrap `<Outlet />` in `__root.tsx` with a Motion `AnimatePresence` keyed by `location.pathname`. Fade + 8px upward slide, 250ms, easing `[0.22, 1, 0.36, 1]`. Respects `prefers-reduced-motion`.
-- **Scroll-reveal**: section-level fade-up on enter using `IntersectionObserver` (one tiny custom hook `useReveal`). Apply to Hero sub-elements, tool cards, product cards, testimonials, blog cards. Staggered children (60ms gap).
-- **Hover polish**:
-  - Tool/product/service cards: lift + sunset border-glow on hover, image zoom 1.03.
-  - Buttons: subtle gradient sweep on primary CTAs.
-  - Header links: animated underline (already partly there — extend to mobile drawer).
-- **Hero**: animated gradient orb behind headline (slow rotate + scale breathing), typed/word-shuffle effect on the rotating tagline word.
-- **Number counters**: portfolio/testimonials stats count up on scroll.
-
-Dep: install `motion` (lightweight, modern Framer Motion successor). ~20KB gz.
-
----
-
-## Phase 3 — Performance
-
-Concrete, measurable wins:
-
-1. **Image pipeline**
-   - All `/src/assets/*.png|jpg` → WebP/AVIF via `vite-imagetools` (build-time, zero runtime cost).
-   - Add `width`/`height` attrs on every `<img>` to kill CLS.
-   - `loading="lazy"` + `decoding="async"` on everything below the fold; `fetchpriority="high"` + preload on the hero/LCP image.
-2. **Route-level code splitting**
-   - Tools are already file-routed (auto-split). Lazy-load heavy tool deps (`@imgly/background-removal`, `qrcode`, image compressor lib) inside the tool component, not at module top — keeps home bundle small.
-3. **Font loading**
-   - Add `font-display: swap` + preconnect to font CDN in `__root.tsx`.
-   - Subset to Latin + Bengali only.
-4. **Prefetching**
-   - Router `defaultPreload: "intent"` (likely already on) — verify and set `defaultPreloadDelay: 50`.
-5. **Header/Footer**
-   - Memoize nav arrays; avoid recreating Logo `src` on every render (cache by theme).
-6. **Drop unused shadcn components** from final bundle — tree-shake check.
-7. **Cache headers** for `/assets/*` (Cloudflare auto-handles, but verify long-cache on `_assets/`).
-
-Target: Lighthouse Performance 95+, LCP < 1.5s on 4G.
-
----
-
-## Phase 4 — Quality-of-Life
-
-- **Scroll-to-top** floating button (appears after 400px scroll, fades in).
-- **404 page**: animated lost-in-space NexNish "N" with playful copy + back/home buttons.
-- **Toast polish**: success toasts get a tiny confetti puff for tool completions (bg-remove done, image converted, etc.).
-- **Theme toggle**: animate icon swap (sun ↔ moon rotate-flip).
-- **Skeleton states** for blog/products lists instead of empty flashes.
-
----
-
-## Suggested rollout
+### User flow
 
 ```text
-Day 1  → Phase 1 (loader + route progress)        [highest visual ROI]
-Day 1  → Phase 2 page transitions + scroll-reveal [biggest "feel" jump]
-Day 2  → Phase 3 perf (images + lazy tool deps)
-Day 2  → Phase 4 polish (scroll-top, toggle anim, 404)
+Visitor → /reviews → "Write a review" form → submit
+        → status: pending  (public cannot see)
+Admin  → /admin/reviews → approve / reject / delete
+        → status: approved → appears on Home + /reviews
 ```
 
-## Tech notes
+### Database (single migration)
 
-- Add: `motion` (animations), `vite-imagetools` (image transform). No backend changes.
-- Respect `prefers-reduced-motion` everywhere — disable transforms, keep opacity only.
-- All colors stay on existing sunset tokens — no new design tokens needed.
-- Mobile: every animation tested at 360px; loaders sized down; scroll-reveal threshold 0.1.
+Table `public.reviews`:
+- `name` (text, 2–80)
+- `role` (text, optional, ≤120) — e.g. "Founder, Studio X"
+- `email` (text, optional, ≤200) — never shown publicly, only for admin follow-up
+- `rating` (int, 1–5)
+- `quote` (text, 20–600)
+- `status` (enum: `pending` | `approved` | `rejected`, default `pending`)
+- `featured` (bool, default false) — pin to homepage
+- `user_id` (uuid, nullable) — set automatically when logged in
+- `created_at`, `updated_at` (+ trigger)
 
----
+RLS + grants:
+- `anon` + `authenticated` → INSERT only, with length/rating checks + honeypot server-side length limits.
+- `anon` + `authenticated` → SELECT where `status = 'approved'` (safe columns only, exposed via a view `reviews_public` that hides `email`).
+- Admins (via `has_role`) → full SELECT/UPDATE/DELETE on the base table.
+- Base table SELECT policy denies non-admin direct reads so `email` never leaks.
 
-**Konta theke shuru korbo?**
-- (A) Pura plan — Phase 1 → 4 ek e shuru kori
-- (B) Shudhu Phase 1 (loader + route progress) — quickest "wow"
-- (C) Shudhu Phase 2 (page transitions + animations)
-- (D) Shudhu Phase 3 (performance focus)
+### Backend server functions (`src/lib/reviews.functions.ts`)
+
+- `submitReview` — public, Zod-validated, honeypot field, rate-limited by simple `created_at` window check per email/IP-less (best-effort). Inserts with `status='pending'`, attaches `user_id` if session present.
+- `listApprovedReviews` — public, reads from `reviews_public` view.
+- `listAllReviews` — admin only (verifies `has_role`), returns everything for moderation.
+- `moderateReview` — admin only, sets `status` and/or `featured`.
+- `deleteReview` — admin only.
+
+### Frontend
+
+1. **`/reviews` route (public)**
+   - Hero + grid of approved reviews (featured first).
+   - "Write a review" button opens an inline form: name, role (optional), email (optional), rating (1–5 stars), quote, honeypot. Success toast: "Thanks! Your review is pending approval."
+   - SEO head + JSON-LD `AggregateRating` / `Review` schema based on approved data.
+
+2. **Home `Testimonials` component**
+   - Replace hardcoded array with `useSuspenseQuery` on `listApprovedReviews` (featured, limit 3).
+   - If DB has fewer than 3 approved, fall back to the current hardcoded set so the section never looks empty.
+   - Add a small "Share your experience →" link to `/reviews`.
+
+3. **Admin — `/admin/reviews` route (`_authenticated`)**
+   - Table: name, rating, quote preview, status badge, submitted date.
+   - Actions per row: Approve, Reject, Feature toggle, Delete.
+   - Filter tabs: Pending (default) / Approved / Rejected / All.
+   - Link added to admin sidebar (from `/admin/blog`).
+
+### Sitemap & navigation
+
+- Add `/reviews` to `sitemap.xml` and Footer "Company" section.
+- Optional: link in Header under About? (skip to avoid nav bloat).
+
+### Security notes
+
+- All lengths validated with Zod both client and server side.
+- `email` column blocked from public reads via view + restrictive base-table SELECT policy.
+- Honeypot hidden field rejects bot submissions server-side.
+- Admin actions gated by `has_role(auth.uid(), 'admin')` inside server fns (not client checks).
+
+### Out of scope (can add later)
+
+- Photo/avatar upload
+- Email notification to admin on new submission (needs email domain setup — deferred earlier)
+- Reply/thread on reviews

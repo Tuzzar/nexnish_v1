@@ -48,6 +48,7 @@ export function Footer() {
             <li><Link to="/about" className="hover:text-foreground">{t("nav.about")}</Link></li>
             <li><Link to="/portfolio" className="hover:text-foreground">{t("nav.portfolio")}</Link></li>
             <li><Link to="/faq" className="hover:text-foreground">{t("nav.faq")}</Link></li>
+            <li><Link to="/reviews" className="hover:text-foreground">Reviews</Link></li>
             <li><Link to="/contact" className="hover:text-foreground">{t("nav.contact")}</Link></li>
           </ul>
         </div>
