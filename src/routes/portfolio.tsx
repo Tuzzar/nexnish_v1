@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { PORTFOLIO, PORTFOLIO_CATEGORIES, type PortfolioCategory } from "@/lib/portfolio";
 import { Briefcase, ExternalLink, Sparkles, TrendingUp, Star, Quote } from "lucide-react";
 import { AnimatedCounter } from "@/components/util/AnimatedCounter";
-import { breadcrumbLd, jsonLdScript } from "@/lib/seo/jsonld";
+import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/portfolio")({
   head: () => ({
@@ -20,7 +20,9 @@ export const Route = createFileRoute("/portfolio")({
         content: "Selected web apps, e-commerce stores, landing pages and brands shipped by NexNish.",
       },
       { property: "og:url", content: "https://nexnish.lovable.app/portfolio" },
+      ...ogImageMeta(ogImageUrl({ title: "Our Portfolio", subtitle: "Web apps, e-commerce, landing pages & brands we've shipped.", tag: "Portfolio" })),
     ],
+
     links: [{ rel: "canonical", href: "https://nexnish.lovable.app/portfolio" }],
     scripts: [
       jsonLdScript(

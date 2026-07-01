@@ -28,6 +28,7 @@ import { Route as ToolsImageCompressorRouteImport } from './routes/tools.image-c
 import { Route as ToolsCourierCheckRouteImport } from './routes/tools.courier-check'
 import { Route as ToolsColorPaletteRouteImport } from './routes/tools.color-palette'
 import { Route as ToolsBgRemoverRouteImport } from './routes/tools.bg-remover'
+import { Route as ApiOgRouteImport } from './routes/api/og'
 
 const ToolsRoute = ToolsRouteImport.update({
   id: '/tools',
@@ -124,6 +125,11 @@ const ToolsBgRemoverRoute = ToolsBgRemoverRouteImport.update({
   path: '/bg-remover',
   getParentRoute: () => ToolsRoute,
 } as any)
+const ApiOgRoute = ApiOgRouteImport.update({
+  id: '/api/og',
+  path: '/api/og',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tools': typeof ToolsRouteWithChildren
+  '/api/og': typeof ApiOgRoute
   '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/courier-check': typeof ToolsCourierCheckRoute
@@ -156,6 +163,7 @@ export interface FileRoutesByTo {
   '/rss.xml': typeof RssDotxmlRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/og': typeof ApiOgRoute
   '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/courier-check': typeof ToolsCourierCheckRoute
@@ -178,6 +186,7 @@ export interface FileRoutesById {
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tools': typeof ToolsRouteWithChildren
+  '/api/og': typeof ApiOgRoute
   '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/courier-check': typeof ToolsCourierCheckRoute
@@ -201,6 +210,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/sitemap.xml'
     | '/tools'
+    | '/api/og'
     | '/tools/bg-remover'
     | '/tools/color-palette'
     | '/tools/courier-check'
@@ -221,6 +231,7 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/services'
     | '/sitemap.xml'
+    | '/api/og'
     | '/tools/bg-remover'
     | '/tools/color-palette'
     | '/tools/courier-check'
@@ -242,6 +253,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/sitemap.xml'
     | '/tools'
+    | '/api/og'
     | '/tools/bg-remover'
     | '/tools/color-palette'
     | '/tools/courier-check'
@@ -264,6 +276,7 @@ export interface RootRouteChildren {
   ServicesRoute: typeof ServicesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ToolsRoute: typeof ToolsRouteWithChildren
+  ApiOgRoute: typeof ApiOgRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -401,6 +414,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsBgRemoverRouteImport
       parentRoute: typeof ToolsRoute
     }
+    '/api/og': {
+      id: '/api/og'
+      path: '/api/og'
+      fullPath: '/api/og'
+      preLoaderRoute: typeof ApiOgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -441,6 +461,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesRoute: ServicesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ToolsRoute: ToolsRouteWithChildren,
+  ApiOgRoute: ApiOgRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TOOLS } from "@/lib/tools";
-import { breadcrumbLd, itemListLd, jsonLdScript } from "@/lib/seo/jsonld";
+import { breadcrumbLd, itemListLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/tools/")({
   head: () => ({
@@ -17,7 +17,9 @@ export const Route = createFileRoute("/tools/")({
         content: "A growing collection of free tools — no signup, no tracking.",
       },
       { property: "og:url", content: "https://nexnish.lovable.app/tools" },
+      ...ogImageMeta(ogImageUrl({ title: "Free Online Tools", subtitle: "Fast, private, no signup. Built for creators & businesses.", tag: "Tools" })),
     ],
+
     links: [{ rel: "canonical", href: "https://nexnish.lovable.app/tools" }],
     scripts: [
       jsonLdScript(

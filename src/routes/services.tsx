@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { SERVICES, SERVICE_CATEGORIES, type ServiceCategory } from "@/lib/services";
 import { Briefcase, Check, Clock, Sparkles, ShieldCheck } from "lucide-react";
-import { breadcrumbLd, jsonLdScript } from "@/lib/seo/jsonld";
+import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -19,7 +19,9 @@ export const Route = createFileRoute("/services")({
         content: "Web development, e-commerce, SEO, landing pages and maintenance — done right.",
       },
       { property: "og:url", content: "https://nexnish.lovable.app/services" },
+      ...ogImageMeta(ogImageUrl({ title: "Web Services", subtitle: "Web dev, e-commerce, SEO & landing pages — done right.", tag: "Services" })),
     ],
+
     links: [{ rel: "canonical", href: "https://nexnish.lovable.app/services" }],
     scripts: [
       jsonLdScript(
