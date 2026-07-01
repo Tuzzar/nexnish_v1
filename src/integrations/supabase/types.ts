@@ -116,6 +116,48 @@ export type Database = {
         }
         Relationships: []
       }
+      reviews: {
+        Row: {
+          created_at: string
+          email: string | null
+          featured: boolean
+          id: string
+          name: string
+          quote: string
+          rating: number
+          role: string | null
+          status: Database["public"]["Enums"]["review_status"]
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          featured?: boolean
+          id?: string
+          name: string
+          quote: string
+          rating: number
+          role?: string | null
+          status?: Database["public"]["Enums"]["review_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          featured?: boolean
+          id?: string
+          name?: string
+          quote?: string
+          rating?: number
+          role?: string | null
+          status?: Database["public"]["Enums"]["review_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -139,7 +181,36 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      reviews_public: {
+        Row: {
+          created_at: string | null
+          featured: boolean | null
+          id: string | null
+          name: string | null
+          quote: string | null
+          rating: number | null
+          role: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          featured?: boolean | null
+          id?: string | null
+          name?: string | null
+          quote?: string | null
+          rating?: number | null
+          role?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          featured?: boolean | null
+          id?: string | null
+          name?: string | null
+          quote?: string | null
+          rating?: number | null
+          role?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {
@@ -152,6 +223,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "editor" | "user"
+      review_status: "pending" | "approved" | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -280,6 +352,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "editor", "user"],
+      review_status: ["pending", "approved", "rejected"],
     },
   },
 } as const
