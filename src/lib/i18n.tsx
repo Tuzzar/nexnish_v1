@@ -7,7 +7,8 @@ type Dict = Record<string, { en: string; bn: string }>;
 export const dict = {
   "nav.home": { en: "Home", bn: "হোম" },
   "nav.products": { en: "Products", bn: "প্রোডাক্ট" },
-  "nav.services": { en: "Services", bn: "সার্ভিস" },
+ "nav.services": { en: "Services", bn: "সার্ভিস" },
+ "nav.pricing": { en: "Pricing", bn: "প্রাইসিং" },
   "nav.tools": { en: "Tools", bn: "টুলস" },
   "nav.blog": { en: "Blog", bn: "ব্লগ" },
   "nav.resources": { en: "Resources", bn: "রিসোর্স" },
