@@ -184,20 +184,13 @@ function PortfolioPage() {
                   ) : (
                     <span className="text-xs text-muted-foreground">Case study</span>
                   )}
-                  {p.liveUrl ? (
-                    <a
-                      href={p.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-foreground transition-colors group-hover:bg-[image:var(--gradient-sunset)] group-hover:text-primary-foreground"
-                    >
-                      Visit <ExternalLink className="h-3 w-3" />
-                    </a>
-                  ) : (
-                    <span className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground">
-                      Internal
-                    </span>
-                  )}
+                  <Link
+                    to="/portfolio/$slug"
+                    params={{ slug: p.slug }}
+                    className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-foreground transition-colors group-hover:bg-[image:var(--gradient-sunset)] group-hover:text-primary-foreground"
+                  >
+                    Case study <ExternalLink className="h-3 w-3" />
+                  </Link>
                 </div>
               </div>
             </article>
