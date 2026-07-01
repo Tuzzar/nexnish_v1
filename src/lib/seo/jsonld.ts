@@ -4,6 +4,28 @@
 export const SITE_URL = "https://nexnish.lovable.app";
 export const SITE_NAME = "NexNish";
 
+/** Build absolute URL to the dynamic OG image endpoint. */
+export function ogImageUrl(params: { title: string; subtitle?: string; tag?: string }) {
+  const q = new URLSearchParams();
+  q.set("title", params.title);
+  if (params.subtitle) q.set("subtitle", params.subtitle);
+  if (params.tag) q.set("tag", params.tag);
+  return `${SITE_URL}/api/og?${q.toString()}`;
+}
+
+/** Meta tag pairs for og:image + twitter:image. */
+export function ogImageMeta(url: string) {
+  return [
+    { property: "og:image", content: url },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { property: "og:image:type", content: "image/svg+xml" },
+    { name: "twitter:image", content: url },
+    { name: "twitter:card", content: "summary_large_image" },
+  ];
+}
+
+
 export interface Crumb {
   name: string;
   path: string; // absolute path like "/products"
