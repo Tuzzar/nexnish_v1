@@ -12,7 +12,7 @@ import {
   TrendingUp,
   UserCheck,
 } from "lucide-react";
-import { PORTFOLIO } from "@/lib/portfolio";
+import { PORTFOLIO, type PortfolioItem } from "@/lib/portfolio";
 import {
   breadcrumbLd,
   jsonLdScript,
@@ -83,7 +83,7 @@ export const Route = createFileRoute("/portfolio/$slug")({
 });
 
 function CaseStudyPage() {
-  const { project: p } = Route.useLoaderData();
+  const { project: p } = Route.useLoaderData() as { project: PortfolioItem };
   const cs = p.caseStudy;
 
   const idx = PORTFOLIO.findIndex((x) => x.slug === p.slug);

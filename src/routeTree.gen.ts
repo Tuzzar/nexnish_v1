@@ -30,6 +30,7 @@ import { Route as ToolsImageCompressorRouteImport } from './routes/tools.image-c
 import { Route as ToolsCourierCheckRouteImport } from './routes/tools.courier-check'
 import { Route as ToolsColorPaletteRouteImport } from './routes/tools.color-palette'
 import { Route as ToolsBgRemoverRouteImport } from './routes/tools.bg-remover'
+import { Route as PortfolioSlugRouteImport } from './routes/portfolio.$slug'
 import { Route as ApiOgRouteImport } from './routes/api/og'
 
 const ToolsRoute = ToolsRouteImport.update({
@@ -137,6 +138,11 @@ const ToolsBgRemoverRoute = ToolsBgRemoverRouteImport.update({
   path: '/bg-remover',
   getParentRoute: () => ToolsRoute,
 } as any)
+const PortfolioSlugRoute = PortfolioSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => PortfolioRoute,
+} as any)
 const ApiOgRoute = ApiOgRouteImport.update({
   id: '/api/og',
   path: '/api/og',
@@ -149,7 +155,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
-  '/portfolio': typeof PortfolioRoute
+  '/portfolio': typeof PortfolioRouteWithChildren
   '/pricing': typeof PricingRoute
   '/products': typeof ProductsRoute
   '/rss.xml': typeof RssDotxmlRoute
@@ -157,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tools': typeof ToolsRouteWithChildren
   '/api/og': typeof ApiOgRoute
+  '/portfolio/$slug': typeof PortfolioSlugRoute
   '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/courier-check': typeof ToolsCourierCheckRoute
@@ -173,13 +180,14 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
-  '/portfolio': typeof PortfolioRoute
+  '/portfolio': typeof PortfolioRouteWithChildren
   '/pricing': typeof PricingRoute
   '/products': typeof ProductsRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/og': typeof ApiOgRoute
+  '/portfolio/$slug': typeof PortfolioSlugRoute
   '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/courier-check': typeof ToolsCourierCheckRoute
@@ -197,7 +205,7 @@ export interface FileRoutesById {
   '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
-  '/portfolio': typeof PortfolioRoute
+  '/portfolio': typeof PortfolioRouteWithChildren
   '/pricing': typeof PricingRoute
   '/products': typeof ProductsRoute
   '/rss.xml': typeof RssDotxmlRoute
@@ -205,6 +213,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tools': typeof ToolsRouteWithChildren
   '/api/og': typeof ApiOgRoute
+  '/portfolio/$slug': typeof PortfolioSlugRoute
   '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/courier-check': typeof ToolsCourierCheckRoute
@@ -231,6 +240,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/tools'
     | '/api/og'
+    | '/portfolio/$slug'
     | '/tools/bg-remover'
     | '/tools/color-palette'
     | '/tools/courier-check'
@@ -254,6 +264,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/sitemap.xml'
     | '/api/og'
+    | '/portfolio/$slug'
     | '/tools/bg-remover'
     | '/tools/color-palette'
     | '/tools/courier-check'
@@ -278,6 +289,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/tools'
     | '/api/og'
+    | '/portfolio/$slug'
     | '/tools/bg-remover'
     | '/tools/color-palette'
     | '/tools/courier-check'
@@ -295,7 +307,7 @@ export interface RootRouteChildren {
   BlogRoute: typeof BlogRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
-  PortfolioRoute: typeof PortfolioRoute
+  PortfolioRoute: typeof PortfolioRouteWithChildren
   PricingRoute: typeof PricingRoute
   ProductsRoute: typeof ProductsRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
@@ -454,6 +466,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsBgRemoverRouteImport
       parentRoute: typeof ToolsRoute
     }
+    '/portfolio/$slug': {
+      id: '/portfolio/$slug'
+      path: '/$slug'
+      fullPath: '/portfolio/$slug'
+      preLoaderRoute: typeof PortfolioSlugRouteImport
+      parentRoute: typeof PortfolioRoute
+    }
     '/api/og': {
       id: '/api/og'
       path: '/api/og'
@@ -463,6 +482,18 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface PortfolioRouteChildren {
+  PortfolioSlugRoute: typeof PortfolioSlugRoute
+}
+
+const PortfolioRouteChildren: PortfolioRouteChildren = {
+  PortfolioSlugRoute: PortfolioSlugRoute,
+}
+
+const PortfolioRouteWithChildren = PortfolioRoute._addFileChildren(
+  PortfolioRouteChildren,
+)
 
 interface ToolsRouteChildren {
   ToolsBgRemoverRoute: typeof ToolsBgRemoverRoute
@@ -496,7 +527,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogRoute: BlogRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
-  PortfolioRoute: PortfolioRoute,
+  PortfolioRoute: PortfolioRouteWithChildren,
   PricingRoute: PricingRoute,
   ProductsRoute: ProductsRoute,
   RssDotxmlRoute: RssDotxmlRoute,
