@@ -104,7 +104,7 @@ export const Route = createFileRoute("/blog")({
 });
 
 function BlogPage() {
-  const posts = Route.useLoaderData();
+  const posts = Route.useLoaderData() as PublicPost[];
   const [filter, setFilter] = useState<string>("All");
   const [query, setQuery] = useState("");
 
