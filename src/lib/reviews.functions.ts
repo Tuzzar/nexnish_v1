@@ -102,7 +102,10 @@ export const moderateReview = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => moderateSchema.parse(data))
   .handler(async ({ data, context }) => {
     await requireAdmin({ supabase: context.supabase as never, userId: context.userId });
-    const patch: Record<string, unknown> = {};
+    const patch: {
+      status?: "pending" | "approved" | "rejected";
+      featured?: boolean;
+    } = {};
     if (data.status !== undefined) patch.status = data.status;
     if (data.featured !== undefined) patch.featured = data.featured;
     const { error } = await context.supabase.from("reviews").update(patch).eq("id", data.id);
