@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { BLOG_POSTS } from "@/lib/blog";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 
 const BASE_URL = "https://nexnish.lovable.app";
 const SITE_TITLE = "NexNish Blog";
@@ -19,18 +20,27 @@ export const Route = createFileRoute("/rss.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const posts = [...BLOG_POSTS].sort(
-          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+        const supabase = createClient<Database>(
+          process.env.SUPABASE_URL!,
+          process.env.SUPABASE_PUBLISHABLE_KEY!,
+          { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
         );
+        const { data } = await supabase
+          .from("blog_posts")
+          .select("slug,title,excerpt,category,author,published_at")
+          .eq("published", true)
+          .order("published_at", { ascending: false });
+        const posts = data ?? [];
 
         const items = posts.map((p) => {
           const link = `${BASE_URL}/blog/${p.slug}`;
+          const date = p.published_at ? new Date(p.published_at) : new Date();
           return [
             `    <item>`,
             `      <title>${escapeXml(p.title)}</title>`,
             `      <link>${link}</link>`,
             `      <guid isPermaLink="true">${link}</guid>`,
-            `      <pubDate>${new Date(p.date).toUTCString()}</pubDate>`,
+            `      <pubDate>${date.toUTCString()}</pubDate>`,
             `      <category>${escapeXml(p.category)}</category>`,
             `      <author>noreply@nexnish.lovable.app (${escapeXml(p.author)})</author>`,
             `      <description>${escapeXml(p.excerpt)}</description>`,
@@ -38,8 +48,8 @@ export const Route = createFileRoute("/rss.xml")({
           ].join("\n");
         });
 
-        const lastBuild = posts[0]
-          ? new Date(posts[0].date).toUTCString()
+        const lastBuild = posts[0]?.published_at
+          ? new Date(posts[0].published_at).toUTCString()
           : new Date().toUTCString();
 
         const xml = [
