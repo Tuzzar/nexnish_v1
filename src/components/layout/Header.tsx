@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { CommandPaletteTrigger } from "@/components/layout/CommandPalette";
+import { UserMenu } from "@/components/layout/UserMenu";
 
 
 const NAV: { key: TKey; to: string }[] = [
@@ -64,6 +65,7 @@ export function Header() {
             <Languages className="h-4 w-4" />
             {lang === "en" ? "বাং" : "EN"}
           </button>
+          <UserMenu />
           <button
             onClick={toggle}
             className="group relative grid h-9 w-9 place-items-center overflow-hidden rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
