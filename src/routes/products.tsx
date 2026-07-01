@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PRODUCTS, PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/products";
 import { ShoppingBag, Sparkles, ShieldCheck, Download } from "lucide-react";
-import { breadcrumbLd, productLd, jsonLdScript } from "@/lib/seo/jsonld";
+import { breadcrumbLd, productLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/products")({
   head: () => ({
@@ -19,7 +19,9 @@ export const Route = createFileRoute("/products")({
         content: "Templates, e-books, AI prompts and ready-made scripts — instant download.",
       },
       { property: "og:url", content: "https://nexnish.lovable.app/products" },
+      ...ogImageMeta(ogImageUrl({ title: "Digital Products", subtitle: "Templates, e-books, AI prompts & scripts — instant download.", tag: "Products" })),
     ],
+
     links: [{ rel: "canonical", href: "https://nexnish.lovable.app/products" }],
     scripts: [
       jsonLdScript(

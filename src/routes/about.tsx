@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Target, Heart, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { breadcrumbLd, jsonLdScript } from "@/lib/seo/jsonld";
+import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -12,7 +12,9 @@ export const Route = createFileRoute("/about")({
       { property: "og:title", content: "About — NexNish" },
       { property: "og:description", content: "Meet the team behind NexNish." },
       { property: "og:url", content: "https://nexnish.lovable.app/about" },
+      ...ogImageMeta(ogImageUrl({ title: "About NexNish", subtitle: "A small studio shipping digital products, services & tools.", tag: "About" })),
     ],
+
     links: [{ rel: "canonical", href: "https://nexnish.lovable.app/about" }],
     scripts: [
       jsonLdScript(
