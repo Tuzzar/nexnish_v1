@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
+import { PORTFOLIO } from "@/lib/portfolio";
 
 const BASE_URL = "https://nexnish.lovable.app";
 
@@ -16,6 +17,11 @@ const entries: SitemapEntry[] = [
   { path: "/services", changefreq: "weekly", priority: "0.8" },
   { path: "/pricing", changefreq: "monthly", priority: "0.8" },
   { path: "/portfolio", changefreq: "monthly", priority: "0.7" },
+  ...PORTFOLIO.map((p) => ({
+    path: `/portfolio/${p.slug}`,
+    changefreq: "monthly" as const,
+    priority: "0.6",
+  })),
   { path: "/blog", changefreq: "weekly", priority: "0.7" },
   { path: "/contact", changefreq: "monthly", priority: "0.5" },
   { path: "/faq", changefreq: "monthly", priority: "0.6" },
