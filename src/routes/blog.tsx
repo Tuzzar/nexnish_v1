@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { listPublishedPosts } from "@/lib/blog-posts.functions";
+import { listPublishedPosts, type PublicPost } from "@/lib/blog-posts.functions";
 import { getBlogIcon } from "@/lib/blog-icons";
 import {
   ArrowUpRight,
@@ -40,7 +40,7 @@ function formatBlogDate(iso: string | null) {
 }
 
 export const Route = createFileRoute("/blog")({
-  loader: async () => {
+  loader: async (): Promise<PublicPost[]> => {
     try {
       return await listPublishedPosts();
     } catch {
@@ -264,7 +264,7 @@ function BlogPage() {
   );
 }
 
-function PostFeatured({ post }: { post: ReturnType<typeof Route.useLoaderData>[number] }) {
+function PostFeatured({ post }: { post: PublicPost }) {
   const Icon = getBlogIcon(post.icon_key);
   return (
     <Link
