@@ -12,6 +12,7 @@ const NAV: { key: TKey; to: string }[] = [
   { key: "nav.home", to: "/" },
   { key: "nav.products", to: "/products" },
   { key: "nav.services", to: "/services" },
+  { key: "nav.pricing", to: "/pricing" },
   { key: "nav.tools", to: "/tools" },
   { key: "nav.blog", to: "/blog" },
   { key: "nav.portfolio", to: "/portfolio" },
