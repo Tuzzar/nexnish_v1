@@ -15,6 +15,7 @@ export const dict = {
   "nav.portfolio": { en: "Portfolio", bn: "পোর্টফোলিও" },
   "nav.contact": { en: "Contact", bn: "যোগাযোগ" },
   "nav.about": { en: "About", bn: "আমাদের সম্পর্কে" },
+  "nav.faq": { en: "FAQ", bn: "সাধারণ প্রশ্ন" },
 
   "cta.getStarted": { en: "Get Started", bn: "শুরু করুন" },
   "cta.explore": { en: "Explore", bn: "এক্সপ্লোর করুন" },
