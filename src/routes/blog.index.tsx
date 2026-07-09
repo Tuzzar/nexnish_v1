@@ -39,7 +39,7 @@ function formatBlogDate(iso: string | null) {
   });
 }
 
-export const Route = createFileRoute("/blog")({
+export const Route = createFileRoute("/blog/")({
   loader: async (): Promise<PublicPost[]> => {
     try {
       return await listPublishedPosts();
