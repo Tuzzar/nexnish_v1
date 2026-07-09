@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { List } from "lucide-react";
 
-export type Heading = { id: string; text: string; level: 2 | 3 };
+export type Heading = { id: string; text: string; level: 1 | 2 | 3 };
 
 export function slugifyHeading(text: string) {
   return text
@@ -12,10 +12,12 @@ export function slugifyHeading(text: string) {
     .replace(/-+/g, "-");
 }
 
-/** Extract only H2 headings (main article points) from markdown source. */
+/** Extract H1 headings (main numbered article points) from markdown source.
+ *  Falls back to H2 if the article uses no H1. */
 export function extractHeadings(md: string): Heading[] {
   const lines = md.split(/\r?\n/);
-  const out: Heading[] = [];
+  const h1: Heading[] = [];
+  const h2: Heading[] = [];
   let inFence = false;
   for (const line of lines) {
     if (/^```/.test(line)) {
@@ -23,12 +25,23 @@ export function extractHeadings(md: string): Heading[] {
       continue;
     }
     if (inFence) continue;
-    const m = /^(##)\s+(.+?)\s*#*\s*$/.exec(line);
+    const m = /^(#{1,2})\s+(.+?)\s*#*\s*$/.exec(line);
     if (!m) continue;
+    const level = m[1].length as 1 | 2;
     const text = m[2].replace(/[*_`]/g, "").trim();
     const id = slugifyHeading(text);
-    if (id) out.push({ id, text, level: 2 });
+    if (!id) continue;
+    (level === 1 ? h1 : h2).push({ id, text, level });
   }
+  const out = h1.length > 0 ? h1 : h2;
+  // de-dupe ids
+  const seen = new Map<string, number>();
+  return out.map((h) => {
+    const n = seen.get(h.id) ?? 0;
+    seen.set(h.id, n + 1);
+    return n === 0 ? h : { ...h, id: `${h.id}-${n}` };
+  });
+}
   // de-dupe ids
   const seen = new Map<string, number>();
   return out.map((h) => {
