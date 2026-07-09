@@ -203,6 +203,14 @@ function PostPage() {
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
                     components={{
+                      h1: ({ children, ...props }) => {
+                        const id = slugifyHeading(headingText(children));
+                        return (
+                          <h1 id={id} className="scroll-mt-24" {...props}>
+                            {children}
+                          </h1>
+                        );
+                      },
                       h2: ({ children, ...props }) => {
                         const id = nextId(headingText(children));
                         return (
