@@ -12,7 +12,7 @@ export function slugifyHeading(text: string) {
     .replace(/-+/g, "-");
 }
 
-/** Extract H2/H3 headings from markdown source. */
+/** Extract only H2 headings (main article points) from markdown source. */
 export function extractHeadings(md: string): Heading[] {
   const lines = md.split(/\r?\n/);
   const out: Heading[] = [];
@@ -23,12 +23,11 @@ export function extractHeadings(md: string): Heading[] {
       continue;
     }
     if (inFence) continue;
-    const m = /^(#{2,3})\s+(.+?)\s*#*\s*$/.exec(line);
+    const m = /^(##)\s+(.+?)\s*#*\s*$/.exec(line);
     if (!m) continue;
-    const level = m[1].length as 2 | 3;
     const text = m[2].replace(/[*_`]/g, "").trim();
     const id = slugifyHeading(text);
-    if (id) out.push({ id, text, level });
+    if (id) out.push({ id, text, level: 2 });
   }
   // de-dupe ids
   const seen = new Map<string, number>();
