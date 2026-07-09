@@ -1,33 +1,72 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { getPublishedPost } from "@/lib/blog-posts.functions";
+import { getPublishedPost, listPublishedPosts, type PublicPost } from "@/lib/blog-posts.functions";
 import { getBlogIcon } from "@/lib/blog-icons";
 import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { breadcrumbLd, articleLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
+import { ReadingProgress } from "@/components/blog/ReadingProgress";
+import { TableOfContents, extractHeadings, slugifyHeading } from "@/components/blog/TableOfContents";
+import { ShareButtons } from "@/components/blog/ShareButtons";
+import { AuthorBio } from "@/components/blog/AuthorBio";
+import { RelatedPosts } from "@/components/blog/RelatedPosts";
+import { PrevNextNav } from "@/components/blog/PrevNextNav";
+import { Breadcrumbs } from "@/components/blog/Breadcrumbs";
+
+type LoaderData = {
+  post: PublicPost;
+  related: PublicPost[];
+  prev: PublicPost | null;
+  next: PublicPost | null;
+};
 
 export const Route = createFileRoute("/blog/$slug")({
-  loader: async ({ params }) => {
+  loader: async ({ params }): Promise<LoaderData> => {
     const post = await getPublishedPost({ data: { slug: params.slug } });
     if (!post) throw notFound();
-    return post;
+
+    let all: PublicPost[] = [];
+    try {
+      all = await listPublishedPosts();
+    } catch {
+      all = [];
+    }
+
+    const idx = all.findIndex((p) => p.slug === post.slug);
+    const prev = idx > 0 ? all[idx - 1] : null;
+    const next = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
+    const related = all
+      .filter((p) => p.slug !== post.slug && p.category === post.category)
+      .slice(0, 3);
+
+    return { post, related, prev, next };
   },
   head: ({ loaderData, params }) => {
-    if (!loaderData) return { meta: [{ title: "Post — NexNish" }] };
+    if (!loaderData) {
+      return {
+        meta: [{ title: "Post — NexNish" }, { name: "robots", content: "noindex" }],
+      };
+    }
+    const { post } = loaderData;
     const url = `https://nexnish.lovable.app/blog/${params.slug}`;
     return {
       meta: [
-        { title: `${loaderData.title} — NexNish` },
-        { name: "description", content: loaderData.excerpt },
-        { property: "og:title", content: loaderData.title },
-        { property: "og:description", content: loaderData.excerpt },
+        { title: `${post.title} — NexNish` },
+        { name: "description", content: post.excerpt },
+        { property: "og:title", content: post.title },
+        { property: "og:description", content: post.excerpt },
         { property: "og:url", content: url },
         { property: "og:type", content: "article" },
+        { property: "article:author", content: post.author },
+        { property: "article:section", content: post.category },
+        ...(post.published_at
+          ? [{ property: "article:published_time", content: post.published_at }]
+          : []),
         ...ogImageMeta(
           ogImageUrl({
-            title: loaderData.title,
-            subtitle: loaderData.excerpt,
-            tag: loaderData.category,
+            title: post.title,
+            subtitle: post.excerpt,
+            tag: post.category,
           }),
         ),
       ],
@@ -37,16 +76,16 @@ export const Route = createFileRoute("/blog/$slug")({
           breadcrumbLd([
             { name: "Home", path: "/" },
             { name: "Blog", path: "/blog" },
-            { name: loaderData.title, path: `/blog/${params.slug}` },
+            { name: post.title, path: `/blog/${params.slug}` },
           ]),
         ),
         jsonLdScript(
           articleLd({
-            title: loaderData.title,
-            description: loaderData.excerpt,
-            slug: loaderData.slug,
-            author: loaderData.author,
-            datePublished: loaderData.published_at ?? new Date().toISOString(),
+            title: post.title,
+            description: post.excerpt,
+            slug: post.slug,
+            author: post.author,
+            datePublished: post.published_at ?? new Date().toISOString(),
           }),
         ),
       ],
@@ -72,59 +111,143 @@ export const Route = createFileRoute("/blog/$slug")({
   component: PostPage,
 });
 
+function headingText(children: React.ReactNode): string {
+  if (typeof children === "string") return children;
+  if (typeof children === "number") return String(children);
+  if (Array.isArray(children)) return children.map(headingText).join("");
+  if (children && typeof children === "object" && "props" in (children as object)) {
+    const el = children as { props?: { children?: React.ReactNode } };
+    return headingText(el.props?.children);
+  }
+  return "";
+}
+
 function PostPage() {
-  const post = Route.useLoaderData();
+  const { post, related, prev, next } = Route.useLoaderData();
   const Icon = getBlogIcon(post.icon_key);
+  const content = post.content || post.excerpt;
+  const headings = extractHeadings(content);
+  const shareUrl = `https://nexnish.lovable.app/blog/${post.slug}`;
+
   return (
-    <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
-      <Link
-        to="/blog"
-        className="mb-8 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> All posts
-      </Link>
-
-      <div
-        className={`relative mb-10 flex h-56 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br ${post.cover_color}`}
-      >
-        <div
-          className="absolute inset-0 opacity-25 mix-blend-overlay"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 30% 40%, white, transparent 50%), radial-gradient(circle at 70% 70%, white, transparent 40%)",
-          }}
+    <>
+      <ReadingProgress />
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <Breadcrumbs
+          items={[
+            { name: "Home", to: "/" },
+            { name: "Blog", to: "/blog" },
+            { name: post.title },
+          ]}
         />
-        <Icon className="relative h-20 w-20 text-foreground/80" strokeWidth={1.4} />
-        <span className="absolute left-5 top-5 rounded-full bg-background/85 px-3 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur">
-          {post.category}
-        </span>
-      </div>
 
-      <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">{post.title}</h1>
-      <p className="mt-4 text-lg text-muted-foreground">{post.excerpt}</p>
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-10">
+          <article className="min-w-0">
+            <div
+              className={`relative mb-10 flex h-56 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br ${post.cover_color}`}
+            >
+              <div
+                className="absolute inset-0 opacity-25 mix-blend-overlay"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(circle at 30% 40%, white, transparent 50%), radial-gradient(circle at 70% 70%, white, transparent 40%)",
+                }}
+              />
+              <Icon className="relative h-20 w-20 text-foreground/80" strokeWidth={1.4} />
+              <span className="absolute left-5 top-5 rounded-full bg-background/85 px-3 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur">
+                {post.category}
+              </span>
+            </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-6 text-sm text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <User className="h-4 w-4" /> {post.author}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <Calendar className="h-4 w-4" />
-          {post.published_at
-            ? new Date(post.published_at).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-              })
-            : ""}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <Clock className="h-4 w-4" /> {post.read_time}
-        </span>
-      </div>
+            <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
+              {post.title}
+            </h1>
+            <p className="mt-4 text-lg text-muted-foreground">{post.excerpt}</p>
 
-      <div className="prose prose-invert mt-10 max-w-none prose-headings:font-display prose-headings:tracking-tight prose-a:text-primary prose-strong:text-foreground prose-code:text-primary">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content || post.excerpt}</ReactMarkdown>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-6 text-sm text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <User className="h-4 w-4" /> {post.author}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Calendar className="h-4 w-4" />
+                {post.published_at
+                  ? new Date(post.published_at).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })
+                  : ""}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Clock className="h-4 w-4" /> {post.read_time}
+              </span>
+            </div>
+
+            {/* Mobile TOC + share */}
+            <div className="mt-8 space-y-4 lg:hidden">
+              {headings.length >= 3 && <TableOfContents headings={headings} />}
+              <ShareButtons url={shareUrl} title={post.title} />
+            </div>
+
+            <div className="prose prose-invert mt-10 max-w-none prose-headings:font-display prose-headings:tracking-tight prose-a:text-primary prose-strong:text-foreground prose-code:text-primary scroll-mt-24">
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  h2: ({ children, ...props }) => {
+                    const id = slugifyHeading(headingText(children));
+                    return (
+                      <h2 id={id} className="scroll-mt-24" {...props}>
+                        {children}
+                      </h2>
+                    );
+                  },
+                  h3: ({ children, ...props }) => {
+                    const id = slugifyHeading(headingText(children));
+                    return (
+                      <h3 id={id} className="scroll-mt-24" {...props}>
+                        {children}
+                      </h3>
+                    );
+                  },
+                  a: ({ href, children, ...props }) => {
+                    const isExternal = !!href && /^https?:\/\//.test(href);
+                    return (
+                      <a
+                        href={href}
+                        {...(isExternal
+                          ? { target: "_blank", rel: "noopener noreferrer" }
+                          : {})}
+                        {...props}
+                      >
+                        {children}
+                      </a>
+                    );
+                  },
+                }}
+              >
+                {content}
+              </ReactMarkdown>
+            </div>
+
+            <div className="mt-10">
+              <ShareButtons url={shareUrl} title={post.title} />
+            </div>
+
+            <AuthorBio name={post.author} />
+
+            <PrevNextNav prev={prev} next={next} />
+            <RelatedPosts posts={related} />
+          </article>
+
+          {/* Desktop sticky sidebar */}
+          <aside className="hidden lg:block">
+            <div className="sticky top-24 space-y-4">
+              {headings.length >= 3 && <TableOfContents headings={headings} />}
+              <ShareButtons url={shareUrl} title={post.title} />
+            </div>
+          </aside>
+        </div>
       </div>
-    </article>
+    </>
   );
 }
