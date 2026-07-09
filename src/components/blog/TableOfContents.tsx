@@ -42,14 +42,6 @@ export function extractHeadings(md: string): Heading[] {
     return n === 0 ? h : { ...h, id: `${h.id}-${n}` };
   });
 }
-  // de-dupe ids
-  const seen = new Map<string, number>();
-  return out.map((h) => {
-    const n = seen.get(h.id) ?? 0;
-    seen.set(h.id, n + 1);
-    return n === 0 ? h : { ...h, id: `${h.id}-${n}` };
-  });
-}
 
 export function TableOfContents({ headings }: { headings: Heading[] }) {
   const [active, setActive] = useState<string>("");
