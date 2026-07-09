@@ -189,7 +189,7 @@ function PostPage() {
               <ShareButtons url={shareUrl} title={post.title} />
             </div>
 
-            <div className="prose prose-invert mt-10 max-w-none prose-headings:font-display prose-headings:tracking-tight prose-a:text-primary prose-strong:text-foreground prose-code:text-primary scroll-mt-24">
+            <div className="prose dark:prose-invert mt-10 max-w-none prose-headings:font-display prose-headings:tracking-tight prose-headings:text-foreground prose-p:text-foreground/90 prose-li:text-foreground/90 prose-a:text-primary prose-strong:text-foreground prose-code:text-primary prose-blockquote:text-foreground/80 prose-blockquote:border-primary scroll-mt-24">
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 components={{
