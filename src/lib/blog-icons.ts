@@ -8,6 +8,7 @@ import {
   Briefcase,
   Truck,
   Wallet,
+  ImageDown,
   type LucideIcon,
 } from "lucide-react";
 
@@ -21,7 +22,9 @@ export const BLOG_ICON_MAP: Record<string, LucideIcon> = {
   briefcase: Briefcase,
   truck: Truck,
   wallet: Wallet,
+  "image-down": ImageDown,
 };
+
 
 export const BLOG_ICON_KEYS = Object.keys(BLOG_ICON_MAP);
 
