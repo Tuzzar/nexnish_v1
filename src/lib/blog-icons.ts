@@ -5,6 +5,7 @@ import {
   Bot,
   GraduationCap,
   Star,
+  Briefcase,
   type LucideIcon,
 } from "lucide-react";
 
@@ -15,6 +16,7 @@ export const BLOG_ICON_MAP: Record<string, LucideIcon> = {
   bot: Bot,
   "graduation-cap": GraduationCap,
   star: Star,
+  briefcase: Briefcase,
 };
 
 export const BLOG_ICON_KEYS = Object.keys(BLOG_ICON_MAP);
