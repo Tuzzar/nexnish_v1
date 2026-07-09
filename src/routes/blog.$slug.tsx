@@ -190,44 +190,57 @@ function PostPage() {
             </div>
 
             <div className="prose dark:prose-invert mt-10 max-w-none prose-headings:font-display prose-headings:tracking-tight prose-headings:text-foreground prose-p:text-foreground/90 prose-li:text-foreground/90 prose-a:text-primary prose-strong:text-foreground prose-code:text-primary prose-blockquote:text-foreground/80 prose-blockquote:border-primary scroll-mt-24">
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                components={{
-                  h2: ({ children, ...props }) => {
-                    const id = slugifyHeading(headingText(children));
-                    return (
-                      <h2 id={id} className="scroll-mt-24" {...props}>
-                        {children}
-                      </h2>
-                    );
-                  },
-                  h3: ({ children, ...props }) => {
-                    const id = slugifyHeading(headingText(children));
-                    return (
-                      <h3 id={id} className="scroll-mt-24" {...props}>
-                        {children}
-                      </h3>
-                    );
-                  },
-                  a: ({ href, children, ...props }) => {
-                    const isExternal = !!href && /^https?:\/\//.test(href);
-                    return (
-                      <a
-                        href={href}
-                        {...(isExternal
-                          ? { target: "_blank", rel: "noopener noreferrer" }
-                          : {})}
-                        {...props}
-                      >
-                        {children}
-                      </a>
-                    );
-                  },
-                }}
-              >
-                {content}
-              </ReactMarkdown>
+              {(() => {
+                const seen = new Map<string, number>();
+                const nextId = (text: string) => {
+                  const base = slugifyHeading(text);
+                  if (!base) return base;
+                  const n = seen.get(base) ?? 0;
+                  seen.set(base, n + 1);
+                  return n === 0 ? base : `${base}-${n}`;
+                };
+                return (
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    components={{
+                      h2: ({ children, ...props }) => {
+                        const id = nextId(headingText(children));
+                        return (
+                          <h2 id={id} className="scroll-mt-24" {...props}>
+                            {children}
+                          </h2>
+                        );
+                      },
+                      h3: ({ children, ...props }) => {
+                        const id = nextId(headingText(children));
+                        return (
+                          <h3 id={id} className="scroll-mt-24" {...props}>
+                            {children}
+                          </h3>
+                        );
+                      },
+                      a: ({ href, children, ...props }) => {
+                        const isExternal = !!href && /^https?:\/\//.test(href);
+                        return (
+                          <a
+                            href={href}
+                            {...(isExternal
+                              ? { target: "_blank", rel: "noopener noreferrer" }
+                              : {})}
+                            {...props}
+                          >
+                            {children}
+                          </a>
+                        );
+                      },
+                    }}
+                  >
+                    {content}
+                  </ReactMarkdown>
+                );
+              })()}
             </div>
+
 
             <div className="mt-10">
               <ShareButtons url={shareUrl} title={post.title} />
