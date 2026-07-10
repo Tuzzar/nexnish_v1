@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { LogIn, LayoutDashboard } from "lucide-react";
+import { User, LayoutDashboard } from "lucide-react";
 
 export function UserMenu() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
@@ -16,29 +16,33 @@ export function UserMenu() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  if (signedIn === null) return null;
-
-  if (signedIn) {
-    return (
-      <Link
-        to="/dashboard"
-        className="hidden h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:inline-flex"
-        aria-label="Dashboard"
-      >
-        <LayoutDashboard className="h-4 w-4" />
-        Dashboard
-      </Link>
-    );
+  if (signedIn === null) {
+    return <span className="h-9 w-9" aria-hidden />;
   }
+
+  const to = signedIn ? "/dashboard" : "/auth";
+  const label = signedIn ? "Dashboard" : "Sign in";
+  const Icon = signedIn ? LayoutDashboard : User;
 
   return (
     <Link
-      to="/auth"
-      className="hidden h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:inline-flex"
-      aria-label="Sign in"
+      to={to}
+      aria-label={label}
+      title={label}
+      className="group relative grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-all hover:bg-accent hover:text-foreground"
     >
-      <LogIn className="h-4 w-4" />
-      Sign in
+      <span
+        className={`absolute inset-0 rounded-full transition-opacity ${
+          signedIn
+            ? "bg-[image:var(--gradient-sunset)] opacity-100"
+            : "bg-transparent opacity-0 group-hover:opacity-100 group-hover:bg-accent"
+        }`}
+        aria-hidden
+      />
+      <Icon className={`relative h-4 w-4 ${signedIn ? "text-primary-foreground" : ""}`} />
+      {signedIn && (
+        <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-background" aria-hidden />
+      )}
     </Link>
   );
 }
