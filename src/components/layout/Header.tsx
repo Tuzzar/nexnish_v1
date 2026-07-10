@@ -153,6 +153,20 @@ export function Header() {
   const { theme, toggle } = useTheme();
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+
+
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -217,14 +231,47 @@ export function Header() {
         </div>
       </div>
 
-      {open && (
-        <div className="border-t border-border/60 bg-background/95 backdrop-blur-xl lg:hidden">
-          <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
+      {/* Mobile drawer — slides in from the left */}
+      <div
+        className={`fixed inset-0 z-[60] lg:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`}
+        aria-hidden={!open}
+      >
+        {/* Backdrop */}
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={() => setOpen(false)}
+          className={`absolute inset-0 bg-background/60 backdrop-blur-sm transition-opacity duration-300 ${
+            open ? "opacity-100" : "opacity-0"
+          }`}
+        />
+
+        {/* Panel */}
+        <aside
+          role="dialog"
+          aria-modal="true"
+          aria-label="Main menu"
+          className={`absolute inset-y-0 left-0 flex h-full w-[86%] max-w-[340px] flex-col border-r border-border bg-background shadow-elevated transition-transform duration-300 ease-out ${
+            open ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
+            <Logo />
+            <button
+              onClick={() => setOpen(false)}
+              className="grid h-9 w-9 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+              aria-label="Close menu"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          <nav className="flex-1 overflow-y-auto px-3 py-4">
             <Link
               to="/"
               onClick={() => setOpen(false)}
-              className="rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
-              activeProps={{ className: "rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
+              className="block rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+              activeProps={{ className: "block rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
               activeOptions={{ exact: true }}
             >
               {t("nav.home")}
@@ -234,14 +281,14 @@ export function Header() {
                 key={item.to}
                 to={item.to}
                 onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
-                activeProps={{ className: "rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
+                className="block rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+                activeProps={{ className: "block rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
               >
                 {t(item.key)}
               </Link>
             ))}
             {GROUPS.map((group) => (
-              <div key={group.key} className="mt-2">
+              <div key={group.key} className="mt-4">
                 <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
                   {t(group.key)}
                 </div>
@@ -250,8 +297,8 @@ export function Header() {
                     key={item.to}
                     to={item.to}
                     onClick={() => setOpen(false)}
-                    className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
-                    activeProps={{ className: "flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
+                    className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+                    activeProps={{ className: "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
                   >
                     <item.icon className="h-4 w-4" />
                     {t(item.key)}
@@ -259,19 +306,23 @@ export function Header() {
                 ))}
               </div>
             ))}
+          </nav>
+
+          <div className="border-t border-border/60 p-3">
             <button
               onClick={() => setLang(lang === "en" ? "bn" : "en")}
-              className="mt-3 flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
+              className="mb-2 flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
             >
               <Languages className="h-4 w-4" />
               {lang === "en" ? "বাংলায় দেখুন" : "Switch to English"}
             </button>
-            <Button asChild className="mt-2 bg-[image:var(--gradient-sunset)] text-primary-foreground">
+            <Button asChild className="w-full bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow hover:opacity-90">
               <Link to="/contact" onClick={() => setOpen(false)}>{t("cta.getStarted")}</Link>
             </Button>
-          </nav>
-        </div>
-      )}
+          </div>
+        </aside>
+      </div>
+
     </header>
   );
 }
