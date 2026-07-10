@@ -74,9 +74,9 @@ function ContactPage() {
         <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-5">
           <div className="space-y-4 lg:col-span-2">
             {[
-              { icon: Mail, title: "Email", value: "hello@nexnish.com", href: "mailto:hello@nexnish.com" },
-              { icon: MessageCircle, title: "WhatsApp", value: "+880 1XXX-XXXXXX", href: "https://wa.me/" },
-              { icon: MapPin, title: "Location", value: "Dhaka, Bangladesh" },
+              { icon: Mail, title: "Email", value: "hello@nexnishbd.com", href: "mailto:hello@nexnishbd.com" },
+              { icon: MessageCircle, title: "WhatsApp", value: "+880 1818-763824", href: "https://wa.me/8801818763824" },
+              { icon: MapPin, title: "Phone", value: "+880 1818-763824", href: "tel:+8801818763824" },
             ].map((c) => (
               <a
                 key={c.title}
