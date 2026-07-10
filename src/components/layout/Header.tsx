@@ -269,6 +269,38 @@ export function Header() {
                 </button>
               </div>
 
+              {/* Quick actions: search, profile, theme, language */}
+              <div className="flex items-center gap-2 border-b border-border/60 px-3 py-3">
+                <button
+                  onClick={() => {
+                    setOpen(false);
+                    (window as unknown as { openCommandPalette?: () => void }).openCommandPalette?.();
+                  }}
+                  className="grid h-10 w-10 place-items-center rounded-md border border-border/60 text-muted-foreground hover:bg-accent hover:text-foreground"
+                  aria-label="Search"
+                >
+                  <Search className="h-4 w-4" />
+                </button>
+                <div className="grid h-10 w-10 place-items-center rounded-md border border-border/60 text-muted-foreground hover:bg-accent hover:text-foreground">
+                  <UserMenu />
+                </div>
+                <button
+                  onClick={toggle}
+                  className="grid h-10 w-10 place-items-center rounded-md border border-border/60 text-muted-foreground hover:bg-accent hover:text-foreground"
+                  aria-label="Toggle theme"
+                >
+                  {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </button>
+                <button
+                  onClick={() => setLang(lang === "en" ? "bn" : "en")}
+                  className="ml-auto flex h-10 items-center gap-1.5 rounded-md border border-border/60 px-3 text-xs font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
+                  aria-label="Toggle language"
+                >
+                  <Languages className="h-4 w-4" />
+                  {lang === "en" ? "বাং" : "EN"}
+                </button>
+              </div>
+
               <nav className="flex-1 overflow-y-auto px-3 py-4">
                 <Link
                   to="/"
@@ -312,17 +344,11 @@ export function Header() {
               </nav>
 
               <div className="border-t border-border/60 p-3">
-                <button
-                  onClick={() => setLang(lang === "en" ? "bn" : "en")}
-                  className="mb-2 flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
-                >
-                  <Languages className="h-4 w-4" />
-                  {lang === "en" ? "বাংলায় দেখুন" : "Switch to English"}
-                </button>
                 <Button asChild className="w-full bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow hover:opacity-90">
                   <Link to="/contact" onClick={() => setOpen(false)}>{t("cta.getStarted")}</Link>
                 </Button>
               </div>
+
             </aside>
           </div>,
           document.body,
