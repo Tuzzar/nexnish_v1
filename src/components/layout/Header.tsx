@@ -235,7 +235,7 @@ export function Header() {
       </div>
 
       {/* Mobile drawer — portal to body so header's backdrop-blur containing block doesn't clip it */}
-      {typeof document !== "undefined" &&
+      {mounted &&
         createPortal(
           <div
             className={`fixed inset-0 z-[100] lg:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`}
