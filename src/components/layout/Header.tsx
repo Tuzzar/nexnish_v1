@@ -1,6 +1,21 @@
-import { Link } from "@tanstack/react-router";
-import { Menu, Moon, Sun, X, Languages, Search } from "lucide-react";
-import { useState } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import {
+  Menu,
+  Moon,
+  Sun,
+  X,
+  Languages,
+  Search,
+  ChevronDown,
+  Wrench,
+  Newspaper,
+  Briefcase,
+  Info,
+  Mail,
+  HelpCircle,
+  Star,
+} from "lucide-react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { useI18n, type TKey } from "@/lib/i18n";
@@ -8,18 +23,130 @@ import { useTheme } from "@/lib/theme";
 import { CommandPaletteTrigger } from "@/components/layout/CommandPalette";
 import { UserMenu } from "@/components/layout/UserMenu";
 
+type LinkItem = { key: TKey; to: string };
+type MenuItem = {
+  key: TKey;
+  to: string;
+  icon: ComponentType<{ className?: string }>;
+  desc: { en: string; bn: string };
+};
+type MenuGroup = { key: TKey; items: MenuItem[] };
 
-const NAV: { key: TKey; to: string }[] = [
-  { key: "nav.home", to: "/" },
+const PRIMARY: LinkItem[] = [
   { key: "nav.products", to: "/products" },
   { key: "nav.services", to: "/services" },
   { key: "nav.pricing", to: "/pricing" },
-  { key: "nav.tools", to: "/tools" },
-  { key: "nav.blog", to: "/blog" },
-  { key: "nav.portfolio", to: "/portfolio" },
-  { key: "nav.about", to: "/about" },
-  { key: "nav.contact", to: "/contact" },
 ];
+
+const RESOURCES: MenuItem[] = [
+  { key: "nav.tools", to: "/tools", icon: Wrench, desc: { en: "Free online tools", bn: "ফ্রি অনলাইন টুলস" } },
+  { key: "nav.blog", to: "/blog", icon: Newspaper, desc: { en: "Articles & guides", bn: "আর্টিকেল ও গাইড" } },
+  { key: "nav.portfolio", to: "/portfolio", icon: Briefcase, desc: { en: "Our recent work", bn: "আমাদের কাজ" } },
+];
+
+const COMPANY: MenuItem[] = [
+  { key: "nav.about", to: "/about", icon: Info, desc: { en: "Our story", bn: "আমাদের গল্প" } },
+  { key: "nav.contact", to: "/contact", icon: Mail, desc: { en: "Get in touch", bn: "যোগাযোগ করুন" } },
+  { key: "nav.faq", to: "/faq", icon: HelpCircle, desc: { en: "Common questions", bn: "সাধারণ প্রশ্ন" } },
+  { key: "nav.reviews", to: "/reviews", icon: Star, desc: { en: "Client feedback", bn: "ক্লায়েন্ট ফিডব্যাক" } },
+];
+
+const GROUPS: MenuGroup[] = [
+  { key: "nav.resources", items: RESOURCES },
+  { key: "nav.company", items: COMPANY },
+];
+
+function NavDropdown({ group }: { group: MenuGroup }) {
+  const { t, lang } = useI18n();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isActive = group.items.some((i) => pathname === i.to || pathname.startsWith(i.to + "/"));
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", handler);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+  const scheduleClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpen(false), 120);
+  };
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  };
+
+  return (
+    <div
+      ref={ref}
+      className="relative"
+      onMouseEnter={() => {
+        cancelClose();
+        setOpen(true);
+      }}
+      onMouseLeave={scheduleClose}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className={`relative flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:text-foreground ${
+          isActive
+            ? "font-semibold text-foreground bg-accent/60 after:absolute after:left-3 after:right-6 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-[image:var(--gradient-sunset)]"
+            : "text-muted-foreground"
+        }`}
+      >
+        {t(group.key)}
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute left-1/2 top-full z-50 mt-2 w-[320px] -translate-x-1/2 animate-in fade-in-0 zoom-in-95 rounded-xl border border-border bg-popover p-2 shadow-elevated"
+        >
+          <div className="flex flex-col">
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const active = pathname === item.to || pathname.startsWith(item.to + "/");
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setOpen(false)}
+                  role="menuitem"
+                  className={`group/item flex items-start gap-3 rounded-lg p-3 transition-colors hover:bg-accent ${
+                    active ? "bg-accent/60" : ""
+                  }`}
+                >
+                  <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-primary transition-all group-hover/item:bg-[image:var(--gradient-sunset)] group-hover/item:text-primary-foreground group-hover/item:shadow-glow">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="flex flex-col">
+                    <span className="text-sm font-semibold text-foreground">{t(item.key)}</span>
+                    <span className="text-xs text-muted-foreground">{item.desc[lang]}</span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function Header() {
   const { t, lang, setLang } = useI18n();
@@ -31,8 +158,8 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Logo />
 
-        <nav className="hidden items-center gap-1 lg:flex">
-          {NAV.map((item) => (
+        <nav className="hidden items-center gap-0.5 lg:flex">
+          {PRIMARY.map((item) => (
             <Link
               key={item.to}
               to={item.to}
@@ -45,6 +172,9 @@ export function Header() {
             >
               {t(item.key)}
             </Link>
+          ))}
+          {GROUPS.map((g) => (
+            <NavDropdown key={g.key} group={g} />
           ))}
         </nav>
 
@@ -90,24 +220,48 @@ export function Header() {
       {open && (
         <div className="border-t border-border/60 bg-background/95 backdrop-blur-xl lg:hidden">
           <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
-            {NAV.map((item) => (
+            <Link
+              to="/"
+              onClick={() => setOpen(false)}
+              className="rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+              activeProps={{ className: "rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
+              activeOptions={{ exact: true }}
+            >
+              {t("nav.home")}
+            </Link>
+            {PRIMARY.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
                 onClick={() => setOpen(false)}
                 className="rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
-                activeProps={{
-                  className:
-                    "rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary",
-                }}
-                activeOptions={{ exact: item.to === "/" }}
+                activeProps={{ className: "rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
               >
                 {t(item.key)}
               </Link>
             ))}
+            {GROUPS.map((group) => (
+              <div key={group.key} className="mt-2">
+                <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+                  {t(group.key)}
+                </div>
+                {group.items.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+                    activeProps={{ className: "flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
+                  >
+                    <item.icon className="h-4 w-4" />
+                    {t(item.key)}
+                  </Link>
+                ))}
+              </div>
+            ))}
             <button
               onClick={() => setLang(lang === "en" ? "bn" : "en")}
-              className="mt-2 flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
+              className="mt-3 flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
             >
               <Languages className="h-4 w-4" />
               {lang === "en" ? "বাংলায় দেখুন" : "Switch to English"}
