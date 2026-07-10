@@ -22,7 +22,7 @@ export function Footer() {
               { Icon: Twitter, href: "#" },
               { Icon: Github, href: "#" },
               { Icon: Linkedin, href: "#" },
-              { Icon: Mail, href: "mailto:hello@nexnishbd.com" },
+              { Icon: Mail, href: "mailto:nexnishbd@gmail.com" },
             ].map(({ Icon, href }, i) => (
               <a key={i} href={href} className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary">
                 <Icon className="h-4 w-4" />
