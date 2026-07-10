@@ -9,7 +9,7 @@ function WhatsAppIcon({ className }: { className?: string }) {
   );
 }
 
-const WA_NUMBER = "8801700000000"; // TODO: replace with real NexNish WhatsApp number
+const WA_NUMBER = "8801818763824";
 const QUICK = [
   "Hi! I'm interested in your services.",
   "I want to buy a digital product.",
