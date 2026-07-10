@@ -16,6 +16,7 @@ import {
   Star,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentType } from "react";
+import { createPortal } from "react-dom";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { useI18n, type TKey } from "@/lib/i18n";
@@ -231,97 +232,102 @@ export function Header() {
         </div>
       </div>
 
-      {/* Mobile drawer — slides in from the left */}
-      <div
-        className={`fixed inset-0 z-[60] lg:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`}
-        aria-hidden={!open}
-      >
-        {/* Backdrop */}
-        <button
-          type="button"
-          aria-label="Close menu"
-          onClick={() => setOpen(false)}
-          className={`absolute inset-0 bg-background/60 backdrop-blur-sm transition-opacity duration-300 ${
-            open ? "opacity-100" : "opacity-0"
-          }`}
-        />
-
-        {/* Panel */}
-        <aside
-          role="dialog"
-          aria-modal="true"
-          aria-label="Main menu"
-          className={`absolute inset-y-0 left-0 flex h-full w-[86%] max-w-[340px] flex-col border-r border-border bg-background shadow-elevated transition-transform duration-300 ease-out ${
-            open ? "translate-x-0" : "-translate-x-full"
-          }`}
-        >
-          <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
-            <Logo />
+      {/* Mobile drawer — portal to body so header's backdrop-blur containing block doesn't clip it */}
+      {typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className={`fixed inset-0 z-[100] lg:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`}
+            aria-hidden={!open}
+          >
+            {/* Backdrop */}
             <button
-              onClick={() => setOpen(false)}
-              className="grid h-9 w-9 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+              type="button"
               aria-label="Close menu"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-
-          <nav className="flex-1 overflow-y-auto px-3 py-4">
-            <Link
-              to="/"
               onClick={() => setOpen(false)}
-              className="block rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
-              activeProps={{ className: "block rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
-              activeOptions={{ exact: true }}
+              className={`absolute inset-0 bg-background/60 backdrop-blur-sm transition-opacity duration-300 ${
+                open ? "opacity-100" : "opacity-0"
+              }`}
+            />
+
+            {/* Panel */}
+            <aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Main menu"
+              className={`absolute inset-y-0 left-0 flex h-full w-[86%] max-w-[340px] flex-col border-r border-border bg-background shadow-elevated transition-transform duration-300 ease-out ${
+                open ? "translate-x-0" : "-translate-x-full"
+              }`}
             >
-              {t("nav.home")}
-            </Link>
-            {PRIMARY.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setOpen(false)}
-                className="block rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
-                activeProps={{ className: "block rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
-              >
-                {t(item.key)}
-              </Link>
-            ))}
-            {GROUPS.map((group) => (
-              <div key={group.key} className="mt-4">
-                <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
-                  {t(group.key)}
-                </div>
-                {group.items.map((item) => (
+              <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
+                <Logo />
+                <button
+                  onClick={() => setOpen(false)}
+                  className="grid h-9 w-9 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                  aria-label="Close menu"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <nav className="flex-1 overflow-y-auto px-3 py-4">
+                <Link
+                  to="/"
+                  onClick={() => setOpen(false)}
+                  className="block rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+                  activeProps={{ className: "block rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
+                  activeOptions={{ exact: true }}
+                >
+                  {t("nav.home")}
+                </Link>
+                {PRIMARY.map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}
                     onClick={() => setOpen(false)}
-                    className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
-                    activeProps={{ className: "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
+                    className="block rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+                    activeProps={{ className: "block rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
                   >
-                    <item.icon className="h-4 w-4" />
                     {t(item.key)}
                   </Link>
                 ))}
-              </div>
-            ))}
-          </nav>
+                {GROUPS.map((group) => (
+                  <div key={group.key} className="mt-4">
+                    <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+                      {t(group.key)}
+                    </div>
+                    {group.items.map((item) => (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        onClick={() => setOpen(false)}
+                        className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+                        activeProps={{ className: "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
+                      >
+                        <item.icon className="h-4 w-4" />
+                        {t(item.key)}
+                      </Link>
+                    ))}
+                  </div>
+                ))}
+              </nav>
 
-          <div className="border-t border-border/60 p-3">
-            <button
-              onClick={() => setLang(lang === "en" ? "bn" : "en")}
-              className="mb-2 flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
-            >
-              <Languages className="h-4 w-4" />
-              {lang === "en" ? "বাংলায় দেখুন" : "Switch to English"}
-            </button>
-            <Button asChild className="w-full bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow hover:opacity-90">
-              <Link to="/contact" onClick={() => setOpen(false)}>{t("cta.getStarted")}</Link>
-            </Button>
-          </div>
-        </aside>
-      </div>
+              <div className="border-t border-border/60 p-3">
+                <button
+                  onClick={() => setLang(lang === "en" ? "bn" : "en")}
+                  className="mb-2 flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
+                >
+                  <Languages className="h-4 w-4" />
+                  {lang === "en" ? "বাংলায় দেখুন" : "Switch to English"}
+                </button>
+                <Button asChild className="w-full bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow hover:opacity-90">
+                  <Link to="/contact" onClick={() => setOpen(false)}>{t("cta.getStarted")}</Link>
+                </Button>
+              </div>
+            </aside>
+          </div>,
+          document.body,
+        )}
+
 
     </header>
   );
