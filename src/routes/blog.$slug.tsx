@@ -242,7 +242,7 @@ function PostPage() {
                         );
                       },
                       table: ({ children }) => (
-                        <div className="my-6 -mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+                        <div className="my-6 w-full max-w-full overflow-x-auto rounded-xl border border-border">
                           <table className="min-w-full border-collapse text-sm">
                             {children}
                           </table>
