@@ -241,6 +241,24 @@ function PostPage() {
                           </a>
                         );
                       },
+                      table: ({ children }) => (
+                        <div className="my-6 w-full max-w-full overflow-x-auto rounded-xl border border-border">
+                          <table className="min-w-full border-collapse text-sm">
+                            {children}
+                          </table>
+                        </div>
+                      ),
+                      thead: ({ children }) => <thead className="bg-muted/60">{children}</thead>,
+                      th: ({ children }) => (
+                        <th className="border-b border-border px-3 py-2 text-left font-semibold text-foreground">
+                          {children}
+                        </th>
+                      ),
+                      td: ({ children }) => (
+                        <td className="border-b border-border px-3 py-2 align-top text-foreground/90">
+                          {children}
+                        </td>
+                      ),
                     }}
                   >
                     {content}
