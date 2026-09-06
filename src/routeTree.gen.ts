@@ -34,6 +34,8 @@ import { Route as ToolsColorPaletteRouteImport } from './routes/tools.color-pale
 import { Route as ToolsCourierCheckRouteImport } from './routes/tools.courier-check'
 import { Route as ToolsImageCompressorRouteImport } from './routes/tools.image-compressor'
 import { Route as ToolsImageConverterRouteImport } from './routes/tools.image-converter'
+import { Route as ToolsPassportPhotoRouteImport } from './routes/tools.passport-photo'
+import { Route as ToolsPhotoEnhancerRouteImport } from './routes/tools.photo-enhancer'
 import { Route as ToolsQrGeneratorRouteImport } from './routes/tools.qr-generator'
 import { Route as ToolsSlugGeneratorRouteImport } from './routes/tools.slug-generator'
 import { Route as ToolsWordCounterRouteImport } from './routes/tools.word-counter'
@@ -164,6 +166,16 @@ const ToolsImageConverterRoute = ToolsImageConverterRouteImport.update({
   path: '/image-converter',
   getParentRoute: () => ToolsRoute,
 } as any)
+const ToolsPassportPhotoRoute = ToolsPassportPhotoRouteImport.update({
+  id: '/passport-photo',
+  path: '/passport-photo',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsPhotoEnhancerRoute = ToolsPhotoEnhancerRouteImport.update({
+  id: '/photo-enhancer',
+  path: '/photo-enhancer',
+  getParentRoute: () => ToolsRoute,
+} as any)
 const ToolsQrGeneratorRoute = ToolsQrGeneratorRouteImport.update({
   id: '/qr-generator',
   path: '/qr-generator',
@@ -214,6 +226,8 @@ export interface FileRoutesByFullPath {
   '/tools/courier-check': typeof ToolsCourierCheckRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
   '/tools/image-converter': typeof ToolsImageConverterRoute
+  '/tools/passport-photo': typeof ToolsPassportPhotoRoute
+  '/tools/photo-enhancer': typeof ToolsPhotoEnhancerRoute
   '/tools/qr-generator': typeof ToolsQrGeneratorRoute
   '/tools/slug-generator': typeof ToolsSlugGeneratorRoute
   '/tools/word-counter': typeof ToolsWordCounterRoute
@@ -244,6 +258,8 @@ export interface FileRoutesByTo {
   '/tools/courier-check': typeof ToolsCourierCheckRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
   '/tools/image-converter': typeof ToolsImageConverterRoute
+  '/tools/passport-photo': typeof ToolsPassportPhotoRoute
+  '/tools/photo-enhancer': typeof ToolsPhotoEnhancerRoute
   '/tools/qr-generator': typeof ToolsQrGeneratorRoute
   '/tools/slug-generator': typeof ToolsSlugGeneratorRoute
   '/tools/word-counter': typeof ToolsWordCounterRoute
@@ -277,6 +293,8 @@ export interface FileRoutesById {
   '/tools/courier-check': typeof ToolsCourierCheckRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
   '/tools/image-converter': typeof ToolsImageConverterRoute
+  '/tools/passport-photo': typeof ToolsPassportPhotoRoute
+  '/tools/photo-enhancer': typeof ToolsPhotoEnhancerRoute
   '/tools/qr-generator': typeof ToolsQrGeneratorRoute
   '/tools/slug-generator': typeof ToolsSlugGeneratorRoute
   '/tools/word-counter': typeof ToolsWordCounterRoute
@@ -310,6 +328,8 @@ export interface FileRouteTypes {
     | '/tools/courier-check'
     | '/tools/image-compressor'
     | '/tools/image-converter'
+    | '/tools/passport-photo'
+    | '/tools/photo-enhancer'
     | '/tools/qr-generator'
     | '/tools/slug-generator'
     | '/tools/word-counter'
@@ -340,6 +360,8 @@ export interface FileRouteTypes {
     | '/tools/courier-check'
     | '/tools/image-compressor'
     | '/tools/image-converter'
+    | '/tools/passport-photo'
+    | '/tools/photo-enhancer'
     | '/tools/qr-generator'
     | '/tools/slug-generator'
     | '/tools/word-counter'
@@ -372,6 +394,8 @@ export interface FileRouteTypes {
     | '/tools/courier-check'
     | '/tools/image-compressor'
     | '/tools/image-converter'
+    | '/tools/passport-photo'
+    | '/tools/photo-enhancer'
     | '/tools/qr-generator'
     | '/tools/slug-generator'
     | '/tools/word-counter'
@@ -578,6 +602,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsImageConverterRouteImport
       parentRoute: typeof ToolsRoute
     }
+    '/tools/passport-photo': {
+      id: '/tools/passport-photo'
+      path: '/passport-photo'
+      fullPath: '/tools/passport-photo'
+      preLoaderRoute: typeof ToolsPassportPhotoRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/photo-enhancer': {
+      id: '/tools/photo-enhancer'
+      path: '/photo-enhancer'
+      fullPath: '/tools/photo-enhancer'
+      preLoaderRoute: typeof ToolsPhotoEnhancerRouteImport
+      parentRoute: typeof ToolsRoute
+    }
     '/tools/qr-generator': {
       id: '/tools/qr-generator'
       path: '/qr-generator'
@@ -649,6 +687,8 @@ interface ToolsRouteChildren {
   ToolsCourierCheckRoute: typeof ToolsCourierCheckRoute
   ToolsImageCompressorRoute: typeof ToolsImageCompressorRoute
   ToolsImageConverterRoute: typeof ToolsImageConverterRoute
+  ToolsPassportPhotoRoute: typeof ToolsPassportPhotoRoute
+  ToolsPhotoEnhancerRoute: typeof ToolsPhotoEnhancerRoute
   ToolsQrGeneratorRoute: typeof ToolsQrGeneratorRoute
   ToolsSlugGeneratorRoute: typeof ToolsSlugGeneratorRoute
   ToolsWordCounterRoute: typeof ToolsWordCounterRoute
@@ -661,6 +701,8 @@ const ToolsRouteChildren: ToolsRouteChildren = {
   ToolsCourierCheckRoute: ToolsCourierCheckRoute,
   ToolsImageCompressorRoute: ToolsImageCompressorRoute,
   ToolsImageConverterRoute: ToolsImageConverterRoute,
+  ToolsPassportPhotoRoute: ToolsPassportPhotoRoute,
+  ToolsPhotoEnhancerRoute: ToolsPhotoEnhancerRoute,
   ToolsQrGeneratorRoute: ToolsQrGeneratorRoute,
   ToolsSlugGeneratorRoute: ToolsSlugGeneratorRoute,
   ToolsWordCounterRoute: ToolsWordCounterRoute,

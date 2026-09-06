@@ -35,6 +35,8 @@ const entries: SitemapEntry[] = [
   { path: "/tools/qr-generator", changefreq: "monthly", priority: "0.7" },
   { path: "/tools/color-palette", changefreq: "monthly", priority: "0.7" },
   { path: "/tools/slug-generator", changefreq: "monthly", priority: "0.7" },
+  { path: "/tools/passport-photo", changefreq: "monthly", priority: "0.8" },
+  { path: "/tools/photo-enhancer", changefreq: "monthly", priority: "0.8" },
 ];
 
 export const Route = createFileRoute("/sitemap.xml")({

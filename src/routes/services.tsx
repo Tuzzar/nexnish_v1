@@ -157,7 +157,7 @@ function ServicesPage() {
                   <div className="flex items-baseline gap-1">
                     <span className="text-xs text-muted-foreground">from</span>
                     <span className="gradient-text font-display text-xl font-bold">
-                      ${s.startingPrice}
+                      ৳ {s.startingPrice.toLocaleString()}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 text-[11px] text-muted-foreground">

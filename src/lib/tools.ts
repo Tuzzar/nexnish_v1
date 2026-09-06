@@ -1,4 +1,4 @@
-import { Type, Repeat, QrCode, Palette, ImageDown, Link as LinkIcon, Scissors, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Type, Repeat, QrCode, Palette, ImageDown, Link as LinkIcon, Scissors, ShieldCheck, Camera, Sparkles, type LucideIcon } from "lucide-react";
 
 export type Tool = {
   slug: string;
@@ -64,6 +64,20 @@ export const TOOLS: Tool[] = [
     title: "Slug Generator",
     description: "Convert titles into clean URL slugs (supports Bangla).",
     icon: LinkIcon,
+  },
+  {
+    slug: "passport-photo",
+    to: "/tools/passport-photo",
+    title: "Passport Photo Maker",
+    description: "Create standard passport & visa photos with auto AI background removal & custom colors.",
+    icon: Camera,
+  },
+  {
+    slug: "photo-enhancer",
+    to: "/tools/photo-enhancer",
+    title: "Photo Enhancer",
+    description: "Enhance photo quality, unblur, remove noise & upscale to HD without altering original faces.",
+    icon: Sparkles,
   },
 ];
 
