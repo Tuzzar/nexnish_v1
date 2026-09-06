@@ -36,7 +36,7 @@ export const Route = createFileRoute("/products")({
             name: p.title,
             description: p.description,
             price: p.price,
-            currency: "USD",
+            currency: "BDT",
           }),
         ),
       ),
@@ -152,9 +152,9 @@ function ProductsPage() {
               <p className="mt-2 text-sm text-muted-foreground">{p.description}</p>
               <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
                 <div className="flex items-baseline gap-2">
-                  <span className="gradient-text font-display text-xl font-bold">${p.price}</span>
+                  <span className="gradient-text font-display text-xl font-bold">৳ {p.price.toLocaleString()}</span>
                   {p.oldPrice && (
-                    <span className="text-xs text-muted-foreground line-through">${p.oldPrice}</span>
+                    <span className="text-xs text-muted-foreground line-through">৳ {p.oldPrice.toLocaleString()}</span>
                   )}
                 </div>
                 <Link
