@@ -177,7 +177,7 @@ export function CompareSlider({
               setIsDragging(true);
             }}
             className={cn(
-              "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-white text-foreground shadow-elegant ring-2 ring-primary/40 transition-all",
+              "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-white text-neutral-950 shadow-elegant ring-2 ring-primary/40 transition-all",
               "hover:scale-110 hover:ring-4 hover:ring-primary/30 active:scale-95",
               isDragging && "scale-110 ring-4 ring-primary/50"
             )}

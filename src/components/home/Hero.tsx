@@ -23,7 +23,7 @@ export function Hero() {
       />
       <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-20 sm:px-6 sm:pt-28 lg:px-8 lg:pb-32 lg:pt-36">
         <div className="mx-auto max-w-3xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/60 px-4 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur animate-fade-in-up">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface/80 px-4 py-1.5 text-xs font-semibold text-foreground shadow-soft backdrop-blur animate-fade-in-up">
             <Sparkles className="h-3.5 w-3.5 text-primary" />
             {t("hero.badge")}
           </span>
@@ -34,26 +34,26 @@ export function Hero() {
             <br />
             {t("hero.title3")}
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground sm:text-lg animate-fade-in-up" style={{ animationDelay: "160ms" }}>{t("hero.sub")}</p>
+          <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground leading-relaxed sm:text-lg animate-fade-in-up" style={{ animationDelay: "160ms" }}>{t("hero.sub")}</p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row animate-fade-in-up" style={{ animationDelay: "240ms" }}>
-            <Button asChild size="lg" className="bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow transition-transform hover:opacity-90 hover:scale-[1.03]">
+            <Button asChild size="lg" className="bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow transition-transform hover:opacity-95 hover:scale-[1.03]">
               <Link to="/products">
                 {t("cta.getStarted")} <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="transition-transform hover:scale-[1.03]">
+            <Button asChild size="lg" variant="outline" className="border-border/80 bg-card/80 text-foreground transition-transform hover:scale-[1.03] hover:border-primary/40">
               <Link to="/services">{t("cta.explore")}</Link>
             </Button>
           </div>
 
-          <div className="mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs uppercase tracking-widest text-muted-foreground/70 animate-fade-in" style={{ animationDelay: "400ms" }}>
-            <span><AnimatedCounter value="50+" /> Products</span>
-            <span className="h-1 w-1 rounded-full bg-muted-foreground/40" />
-            <span><AnimatedCounter value="200+" /> Clients</span>
-            <span className="h-1 w-1 rounded-full bg-muted-foreground/40" />
-            <span><AnimatedCounter value="6" /> Free Tools</span>
-            <span className="h-1 w-1 rounded-full bg-muted-foreground/40" />
-            <span><AnimatedCounter value="4.9" />★ Rated</span>
+          <div className="mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs font-medium uppercase tracking-wider text-muted-foreground animate-fade-in" style={{ animationDelay: "400ms" }}>
+            <span className="font-semibold text-foreground"><AnimatedCounter value="50+" /> Products</span>
+            <span className="h-1 w-1 rounded-full bg-border" />
+            <span className="font-semibold text-foreground"><AnimatedCounter value="200+" /> Clients</span>
+            <span className="h-1 w-1 rounded-full bg-border" />
+            <span className="font-semibold text-foreground"><AnimatedCounter value="10" /> Free Tools</span>
+            <span className="h-1 w-1 rounded-full bg-border" />
+            <span className="font-semibold text-foreground"><AnimatedCounter value="4.9" />★ Rated</span>
           </div>
         </div>
       </div>

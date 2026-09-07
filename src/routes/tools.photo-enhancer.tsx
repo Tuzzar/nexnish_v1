@@ -461,7 +461,7 @@ function PhotoEnhancerPage() {
                           setIsSliderDragging(true);
                         }}
                         className={cn(
-                          "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white text-foreground shadow-elevated ring-2 ring-primary/50 transition-all",
+                          "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white text-neutral-950 shadow-elevated ring-2 ring-primary/50 transition-all",
                           "hover:scale-110 active:scale-95",
                           isSliderDragging && "scale-110 ring-4 ring-primary",
                         )}

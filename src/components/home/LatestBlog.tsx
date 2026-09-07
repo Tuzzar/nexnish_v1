@@ -16,25 +16,25 @@ export function LatestBlog() {
           <Link
             key={p.title}
             to="/blog"
-            className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elevated"
+            className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-card transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elevated"
           >
-            <div className="relative h-44 overflow-hidden bg-[image:var(--gradient-sunset)] opacity-90">
+            <div className="relative h-44 overflow-hidden bg-[image:var(--gradient-sunset)] opacity-95">
               <div
-                className="absolute inset-0 opacity-30 mix-blend-overlay"
+                className="absolute inset-0 opacity-25 mix-blend-overlay"
                 style={{
                   backgroundImage:
                     "radial-gradient(circle at 30% 40%, white, transparent 50%), radial-gradient(circle at 70% 70%, white, transparent 40%)",
                 }}
               />
-              <span className="absolute left-4 top-4 rounded-full bg-background/85 px-3 py-1 text-xs font-semibold backdrop-blur">
+              <span className="absolute left-4 top-4 rounded-full bg-background/90 text-foreground px-3 py-1 text-xs font-semibold shadow-soft backdrop-blur">
                 {p.tag}
               </span>
             </div>
             <div className="flex flex-1 flex-col p-6">
-              <h3 className="font-display text-lg font-semibold leading-snug transition-colors group-hover:text-primary">
+              <h3 className="font-display text-lg font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
                 {p.title}
               </h3>
-              <div className="mt-auto pt-5 text-xs text-muted-foreground">
+              <div className="mt-auto pt-5 text-xs font-medium text-muted-foreground">
                 {p.date} · {p.read}
               </div>
             </div>

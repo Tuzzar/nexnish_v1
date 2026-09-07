@@ -57,7 +57,7 @@ const TIERS: Tier[] = [
     name: "Starter",
     icon: Star,
     tagline: "Perfect for a landing page or small business site.",
-    price: { onetime: 149, monthly: 29 },
+    price: { onetime: 7500, monthly: 1500 },
     cta: "Start with Starter",
     features: [
       "1 responsive landing page",
@@ -73,7 +73,7 @@ const TIERS: Tier[] = [
     name: "Growth",
     icon: Rocket,
     tagline: "Full multi-page site with SEO and content ready to convert.",
-    price: { onetime: 499, monthly: 79 },
+    price: { onetime: 25000, monthly: 4000 },
     highlight: true,
     cta: "Choose Growth",
     features: [
@@ -91,7 +91,7 @@ const TIERS: Tier[] = [
     name: "Scale",
     icon: Crown,
     tagline: "E-commerce, dashboards or complex apps built to scale.",
-    price: { onetime: 1299, monthly: 199 },
+    price: { onetime: 65000, monthly: 10000 },
     cta: "Talk about Scale",
     features: [
       "Unlimited pages",
@@ -107,12 +107,12 @@ const TIERS: Tier[] = [
 ];
 
 const ADDONS = [
-  { name: "Extra page", price: 39 },
-  { name: "Logo & brand kit", price: 89 },
-  { name: "Copywriting (per page)", price: 29 },
-  { name: "Bangla + English (i18n)", price: 59 },
-  { name: "Migration from old site", price: 79 },
-  { name: "Monthly maintenance", price: 49 },
+  { name: "Extra page", price: 1500 },
+  { name: "Logo & brand kit", price: 4500 },
+  { name: "Copywriting (per page)", price: 1200 },
+  { name: "Bangla + English (i18n)", price: 3000 },
+  { name: "Migration from old site", price: 4000 },
+  { name: "Monthly maintenance", price: 2500 },
 ];
 
 const FAQ = [
@@ -202,7 +202,7 @@ function PricingPage() {
               <p className="mt-1 text-sm text-muted-foreground">{t.tagline}</p>
 
               <div className="mt-6 flex items-baseline gap-1">
-                <span className="gradient-text font-display text-4xl font-bold">${price}</span>
+                <span className="gradient-text font-display text-4xl font-bold">৳ {price.toLocaleString()}</span>
                 <span className="text-sm text-muted-foreground">
                   {billing === "monthly" ? "/mo" : " one-time"}
                 </span>
@@ -251,7 +251,7 @@ function PricingPage() {
               className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm transition-colors hover:border-primary/40"
             >
               <span className="text-foreground/90">{a.name}</span>
-              <span className="gradient-text font-display font-bold">+${a.price}</span>
+              <span className="gradient-text font-display font-bold">+৳ {a.price.toLocaleString()}</span>
             </div>
           ))}
         </div>

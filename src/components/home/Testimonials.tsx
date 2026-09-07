@@ -57,25 +57,27 @@ export function Testimonials() {
         {items.map((t) => (
           <figure
             key={t.id}
-            className="relative rounded-2xl border border-border bg-card p-7"
+            className="relative rounded-2xl border border-border/80 bg-card p-7 shadow-card transition-all hover:border-primary/40 hover:shadow-elevated flex flex-col justify-between"
           >
-            <Quote className="absolute right-6 top-6 h-6 w-6 text-primary/30" />
-            <div className="mb-3 flex gap-0.5">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star
-                  key={i}
-                  className={`h-4 w-4 ${
-                    i < t.rating ? "fill-primary text-primary" : "text-muted-foreground/30"
-                  }`}
-                />
-              ))}
+            <div>
+              <Quote className="absolute right-6 top-6 h-6 w-6 text-primary/25" />
+              <div className="mb-3.5 flex gap-0.5">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star
+                    key={i}
+                    className={`h-4 w-4 ${
+                      i < t.rating ? "fill-primary text-primary" : "text-muted-foreground/30"
+                    }`}
+                  />
+                ))}
+              </div>
+              <blockquote className="text-sm leading-relaxed text-foreground">
+                &ldquo;{t.quote}&rdquo;
+              </blockquote>
             </div>
-            <blockquote className="text-sm leading-relaxed text-foreground/90">
-              &ldquo;{t.quote}&rdquo;
-            </blockquote>
-            <figcaption className="mt-5 border-t border-border pt-4">
-              <p className="font-semibold">{t.name}</p>
-              {t.role && <p className="text-xs text-muted-foreground">{t.role}</p>}
+            <figcaption className="mt-6 border-t border-border/80 pt-4">
+              <p className="font-display text-sm font-semibold text-foreground">{t.name}</p>
+              {t.role && <p className="text-xs font-medium text-muted-foreground">{t.role}</p>}
             </figcaption>
           </figure>
         ))}
