@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PORTFOLIO, PORTFOLIO_CATEGORIES, type PortfolioCategory } from "@/lib/portfolio";
-import { Briefcase, ExternalLink, Sparkles, TrendingUp, Star, Quote } from "lucide-react";
+import { Briefcase, ExternalLink, Rocket, TrendingUp, Star, Quote } from "lucide-react";
 import { AnimatedCounter } from "@/components/util/AnimatedCounter";
 import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
 
@@ -222,7 +222,7 @@ function PortfolioPage() {
 
       {/* CTA */}
       <section className="mt-12 overflow-hidden rounded-3xl border border-border bg-[image:var(--gradient-sunset)] p-8 text-center text-primary-foreground sm:p-12">
-        <Sparkles className="mx-auto h-7 w-7" />
+        <Rocket className="mx-auto h-7 w-7" />
         <h2 className="mt-3 font-display text-2xl font-bold sm:text-3xl">
           Ready to be our next success story?
         </h2>

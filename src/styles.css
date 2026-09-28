@@ -263,11 +263,18 @@
   50% { transform: translate(2%, -3%) scale(1.06); }
 }
 
+@keyframes nn-marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
 @utility animate-fade-in { animation: nn-fade-in 0.4s ease-out both; }
 @utility animate-fade-in-up { animation: nn-fade-in-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @utility animate-glow-pulse { animation: nn-glow-pulse 3s ease-in-out infinite; }
 @utility animate-gradient-shift { animation: nn-gradient-shift 6s ease-in-out infinite; }
 @utility animate-orb-drift { animation: nn-orb-drift 14s ease-in-out infinite; }
+@utility animate-marquee { animation: nn-marquee 32s linear infinite; }
+@utility animate-marquee-fast { animation: nn-marquee 22s linear infinite; }
 
 .input {
   width: 100%;

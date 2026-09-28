@@ -10,7 +10,7 @@ import {
   Loader2,
   RefreshCw,
   Sliders,
-  Sparkles,
+  Scissors,
   Upload,
   UserCheck,
   ZoomIn,
@@ -700,7 +700,7 @@ function PassportPhotoPage() {
         <section className="mt-16 grid gap-5 sm:grid-cols-3">
           <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
-              <Sparkles className="h-5 w-5" />
+              <Scissors className="h-5 w-5" />
             </div>
             <h3 className="mt-4 font-display text-base font-semibold">Automatic AI Segmentation</h3>
             <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">

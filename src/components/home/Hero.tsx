@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { AnimatedCounter } from "@/components/util/AnimatedCounter";
+import { HeroCanvas } from "@/components/home/HeroCanvas";
 
 export function Hero() {
   const { t } = useI18n();
@@ -21,12 +22,20 @@ export function Hero() {
           maskImage: "radial-gradient(ellipse 60% 50% at 50% 30%, black, transparent)",
         }}
       />
-      <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-20 sm:px-6 sm:pt-28 lg:px-8 lg:pb-32 lg:pt-36">
+      <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:px-8 lg:pb-28 lg:pt-32">
         <div className="mx-auto max-w-3xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface/80 px-4 py-1.5 text-xs font-semibold text-foreground shadow-soft backdrop-blur animate-fade-in-up">
-            <Sparkles className="h-3.5 w-3.5 text-primary" />
-            {t("hero.badge")}
-          </span>
+          <Link
+            to="/tools"
+            className="group inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface/80 px-4 py-1.5 text-xs font-semibold text-foreground shadow-soft backdrop-blur transition-all hover:border-primary/50 hover:shadow-glow animate-fade-in-up"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+            </span>
+            <Zap className="h-3.5 w-3.5 text-primary" />
+            <span>{t("hero.badge")}</span>
+            <ArrowRight className="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+          </Link>
           <h1 className="mt-6 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl animate-fade-in-up" style={{ animationDelay: "80ms" }}>
             {t("hero.title1")}
             <br />
@@ -46,7 +55,7 @@ export function Hero() {
             </Button>
           </div>
 
-          <div className="mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs font-medium uppercase tracking-wider text-muted-foreground animate-fade-in" style={{ animationDelay: "400ms" }}>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs font-medium uppercase tracking-wider text-muted-foreground animate-fade-in" style={{ animationDelay: "320ms" }}>
             <span className="font-semibold text-foreground"><AnimatedCounter value="50+" /> Products</span>
             <span className="h-1 w-1 rounded-full bg-border" />
             <span className="font-semibold text-foreground"><AnimatedCounter value="200+" /> Clients</span>
@@ -56,6 +65,9 @@ export function Hero() {
             <span className="font-semibold text-foreground"><AnimatedCounter value="4.9" />★ Rated</span>
           </div>
         </div>
+
+        {/* Hero Interactive Showcase Canvas */}
+        <HeroCanvas />
       </div>
     </section>
   );

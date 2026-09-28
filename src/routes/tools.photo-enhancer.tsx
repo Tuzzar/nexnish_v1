@@ -10,14 +10,15 @@ import {
   RefreshCcw,
   RotateCcw,
   Sliders,
-  Sparkles,
+  Focus,
   Upload,
   User,
-  Wand2,
+  Maximize2,
   ZoomIn,
   ZoomOut,
   FileText,
   SunMedium,
+  type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -50,7 +51,7 @@ interface Preset {
   id: string;
   name: string;
   badge: string;
-  icon: typeof Sparkles;
+  icon: LucideIcon;
   sharpness: number;
   contrast: number;
   denoise: number;
@@ -63,7 +64,7 @@ const PRESETS: Preset[] = [
     id: "auto-hd",
     name: "Auto HD Boost",
     badge: "Recommended",
-    icon: Sparkles,
+    icon: Focus,
     sharpness: 55,
     contrast: 25,
     denoise: 30,
@@ -332,7 +333,7 @@ function PhotoEnhancerPage() {
         {/* Hero Header */}
         <header className="mx-auto max-w-3xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-primary shadow-soft">
-            <Sparkles className="h-3.5 w-3.5" /> HD Photo Quality Enhancer & Upscaler
+            <Focus className="h-3.5 w-3.5" /> HD Photo Quality Enhancer & Upscaler
           </span>
           <h1 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-5xl">
             Make Blurry Photos <span className="gradient-text">Crystal Clear</span>
@@ -379,7 +380,7 @@ function PhotoEnhancerPage() {
                 }}
               />
               <div className="grid h-16 w-16 place-items-center rounded-2xl bg-primary/10 text-primary transition-transform group-hover:scale-110 shadow-soft">
-                <Wand2 className="h-8 w-8" />
+                <Focus className="h-8 w-8" />
               </div>
               <h3 className="mt-5 font-display text-xl font-semibold">Upload a photo to enhance</h3>
               <p className="mt-2 max-w-sm text-sm text-muted-foreground">
@@ -739,7 +740,7 @@ function PhotoEnhancerPage() {
 
           <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
-              <Sparkles className="h-5 w-5" />
+              <Focus className="h-5 w-5" />
             </div>
             <h3 className="mt-4 font-display text-base font-semibold">Luminance Unsharp Masking</h3>
             <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">
@@ -749,7 +750,7 @@ function PhotoEnhancerPage() {
 
           <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
-              <Wand2 className="h-5 w-5" />
+              <Maximize2 className="h-5 w-5" />
             </div>
             <h3 className="mt-4 font-display text-base font-semibold">Multi-Scale Super Resolution</h3>
             <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">

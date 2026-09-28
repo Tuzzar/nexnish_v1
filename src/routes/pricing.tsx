@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, Sparkles, Star, Rocket, Crown, HelpCircle } from "lucide-react";
+import { Check, ShieldCheck, Star, Rocket, Crown, HelpCircle } from "lucide-react";
 import { useState } from "react";
 import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
 
@@ -56,15 +56,15 @@ const TIERS: Tier[] = [
   {
     name: "Starter",
     icon: Star,
-    tagline: "Perfect for a landing page or small business site.",
-    price: { onetime: 7500, monthly: 1500 },
+    tagline: "Perfect for a high-converting landing page or lean brand launch.",
+    price: { onetime: 18500, monthly: 3500 },
     cta: "Start with Starter",
     features: [
-      "1 responsive landing page",
-      "Mobile-first design",
-      "Basic on-page SEO",
-      "Contact form + WhatsApp",
-      "1 round of revisions",
+      "1 bespoke responsive landing page",
+      "Mobile-first edge performance",
+      "Advanced on-page SEO & Schema",
+      "Contact form + WhatsApp direct hook",
+      "2 rounds of revisions",
       "Delivery in 3–5 days",
     ],
     notIncluded: ["CMS / blog", "E-commerce", "Ongoing maintenance"],
@@ -72,47 +72,47 @@ const TIERS: Tier[] = [
   {
     name: "Growth",
     icon: Rocket,
-    tagline: "Full multi-page site with SEO and content ready to convert.",
-    price: { onetime: 25000, monthly: 4000 },
+    tagline: "Full multi-page site with custom UI, SEO and CMS ready to convert.",
+    price: { onetime: 45000, monthly: 8500 },
     highlight: true,
     cta: "Choose Growth",
     features: [
-      "Up to 6 pages",
-      "Custom UI + brand system",
-      "Advanced SEO + sitemap",
-      "Blog / CMS integration",
-      "Analytics + Search Console",
+      "Up to 6 custom pages",
+      "Custom UI + bespoke brand tokens",
+      "Advanced SEO + automated sitemap",
+      "Blog / CMS edge integration",
+      "Analytics + Google Search Console",
       "3 rounds of revisions",
       "Delivery in 1–2 weeks",
-      "30 days free support",
+      "30 days free dedicated support",
     ],
   },
   {
     name: "Scale",
     icon: Crown,
-    tagline: "E-commerce, dashboards or complex apps built to scale.",
-    price: { onetime: 65000, monthly: 10000 },
+    tagline: "E-commerce, dashboards or complex full-stack web applications.",
+    price: { onetime: 95000, monthly: 18000 },
     cta: "Talk about Scale",
     features: [
-      "Unlimited pages",
-      "E-commerce / dashboard",
-      "Auth, database, payments",
-      "Performance optimization",
-      "Priority WhatsApp support",
+      "Unlimited pages architecture",
+      "E-commerce or SaaS dashboard",
+      "Auth, Supabase DB, bKash & Stripe",
+      "99+ Core Web Vitals performance",
+      "Priority 24/7 WhatsApp channel",
       "Unlimited revisions (scoped)",
-      "Delivery in 3–5 weeks",
-      "90 days free support",
+      "Delivery in 2–4 weeks",
+      "90 days free dedicated support",
     ],
   },
 ];
 
 const ADDONS = [
-  { name: "Extra page", price: 1500 },
-  { name: "Logo & brand kit", price: 4500 },
-  { name: "Copywriting (per page)", price: 1200 },
-  { name: "Bangla + English (i18n)", price: 3000 },
-  { name: "Migration from old site", price: 4000 },
-  { name: "Monthly maintenance", price: 2500 },
+  { name: "Extra custom page", price: 3500 },
+  { name: "Logo & full brand kit", price: 8500 },
+  { name: "Copywriting (per page)", price: 2500 },
+  { name: "Bangla + English (i18n)", price: 6000 },
+  { name: "Migration from old platform", price: 7500 },
+  { name: "Monthly maintenance & SLA", price: 5000 },
 ];
 
 const FAQ = [
@@ -146,7 +146,7 @@ function PricingPage() {
       {/* Hero */}
       <header className="mx-auto max-w-3xl text-center">
         <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
-          <Sparkles className="h-3.5 w-3.5" /> Pricing
+          <ShieldCheck className="h-3.5 w-3.5" /> Pricing
         </span>
         <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           Simple, honest <span className="gradient-text">pricing</span>

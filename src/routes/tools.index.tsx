@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Search } from "lucide-react";
 import { TOOLS } from "@/lib/tools";
 import { breadcrumbLd, itemListLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
 
@@ -40,31 +42,67 @@ export const Route = createFileRoute("/tools/")({
 });
 
 function ToolsIndex() {
+  const [search, setSearch] = useState("");
+
+  const filteredTools = TOOLS.filter(
+    (tool) =>
+      tool.title.toLowerCase().includes(search.toLowerCase()) ||
+      tool.description.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
-    <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
-      <div className="max-w-2xl">
-        <span className="mb-3 inline-block text-xs font-semibold uppercase tracking-widest text-primary">
-          Tools
-        </span>
-        <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Free online tools</h1>
-        <p className="mt-4 text-muted-foreground">
-          Hand-built, fast and private. Everything runs in your browser — your data never leaves your device.
-        </p>
+    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-2xl">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="inline-block text-xs font-semibold uppercase tracking-widest text-primary">
+              Browser Utilities
+            </span>
+            <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+              100% Local · Zero Tracking
+            </span>
+          </div>
+          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Free Online Tools</h1>
+          <p className="mt-3 text-muted-foreground">
+            Hand-built, fast and private. Everything runs in your browser via WebAssembly & Web Workers — your files never leave your device.
+          </p>
+        </div>
+
+        {/* Live Search Filter */}
+        <div className="relative w-full max-w-xs">
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search all 10 tools..."
+            className="w-full rounded-xl border border-border bg-card py-2.5 pl-10 pr-4 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary shadow-soft"
+          />
+        </div>
       </div>
 
-      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {TOOLS.map((tool) => (
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {filteredTools.map((tool) => (
           <Link
             key={tool.slug}
             to={tool.to}
-            className="group flex flex-col gap-3 rounded-2xl border border-border bg-card p-6 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elevated"
+            className="group flex flex-col gap-3 rounded-2xl border border-border bg-card p-6 transition-all hover:-translate-y-1 hover:border-primary/50 hover:shadow-elevated"
           >
-            <div className="grid h-12 w-12 place-items-center rounded-xl bg-accent text-primary transition-colors group-hover:bg-[image:var(--gradient-sunset)] group-hover:text-primary-foreground">
-              <tool.icon className="h-5 w-5" />
+            <div className="flex items-center justify-between">
+              <div className="grid h-12 w-12 place-items-center rounded-xl bg-accent text-primary transition-colors group-hover:bg-[image:var(--gradient-sunset)] group-hover:text-primary-foreground">
+                <tool.icon className="h-5 w-5" />
+              </div>
+              <span className="rounded-full bg-surface px-2.5 py-1 text-[10px] font-medium text-muted-foreground group-hover:text-primary transition-colors">
+                Free · No signup
+              </span>
             </div>
-            <h2 className="font-display text-lg font-semibold">{tool.title}</h2>
-            <p className="text-sm text-muted-foreground">{tool.description}</p>
-            <span className="mt-auto text-sm font-semibold text-primary">Open tool →</span>
+            <h2 className="mt-2 font-display text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
+              {tool.title}
+            </h2>
+            <p className="text-xs text-muted-foreground leading-relaxed">{tool.description}</p>
+            <span className="mt-auto pt-3 text-xs font-semibold text-primary inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+              Open Tool →
+            </span>
           </Link>
         ))}
       </div>

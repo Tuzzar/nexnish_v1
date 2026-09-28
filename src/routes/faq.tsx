@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { HelpCircle, Search, MessageCircle, Sparkles } from "lucide-react";
+import { HelpCircle, Search, MessageCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   breadcrumbLd,
@@ -164,7 +164,7 @@ function FaqPage() {
       {/* Hero */}
       <header className="text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">
-          <Sparkles className="h-3.5 w-3.5 text-primary" /> Help center
+          <HelpCircle className="h-3.5 w-3.5 text-primary" /> Help center
         </span>
         <h1 className="mt-4 font-display text-4xl font-bold tracking-tight sm:text-5xl">
           Frequently asked <span className="gradient-text">questions</span>

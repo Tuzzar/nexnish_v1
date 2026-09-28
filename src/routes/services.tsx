@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { SERVICES, SERVICE_CATEGORIES, type ServiceCategory } from "@/lib/services";
-import { Briefcase, Check, Clock, Sparkles, ShieldCheck } from "lucide-react";
+import { Briefcase, Check, Clock, BadgeCheck, ShieldCheck } from "lucide-react";
 import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/services")({
@@ -74,7 +74,7 @@ function ServicesPage() {
         {[
           { icon: Clock, label: "On-time delivery" },
           { icon: ShieldCheck, label: "Money-back guarantee" },
-          { icon: Sparkles, label: "Crafted by NexNish" },
+          { icon: BadgeCheck, label: "Crafted by NexNish" },
         ].map((p) => (
           <div
             key={p.label}

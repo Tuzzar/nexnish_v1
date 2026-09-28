@@ -1,4 +1,4 @@
-import { Type, Repeat, QrCode, Palette, ImageDown, Link as LinkIcon, Scissors, ShieldCheck, Camera, Sparkles, type LucideIcon } from "lucide-react";
+import { Type, Repeat, QrCode, Palette, ImageDown, Link as LinkIcon, Scissors, ShieldCheck, Camera, Focus, type LucideIcon } from "lucide-react";
 
 export type Tool = {
   slug: string;
@@ -77,7 +77,7 @@ export const TOOLS: Tool[] = [
     to: "/tools/photo-enhancer",
     title: "Photo Enhancer",
     description: "Enhance photo quality, unblur, remove noise & upscale to HD without altering original faces.",
-    icon: Sparkles,
+    icon: Focus,
   },
 ];
 

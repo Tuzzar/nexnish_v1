@@ -7,10 +7,12 @@ import {
   ExternalLink,
   Layers,
   Quote,
-  Sparkles,
+  FileText,
+  Rocket,
   Target,
   TrendingUp,
   UserCheck,
+  type LucideIcon,
 } from "lucide-react";
 import { PORTFOLIO, type PortfolioItem } from "@/lib/portfolio";
 import {
@@ -165,7 +167,7 @@ function CaseStudyPage() {
 
       {!cs ? (
         <section className="mt-12 rounded-2xl border border-dashed border-border bg-card/40 p-10 text-center">
-          <Sparkles className="mx-auto h-6 w-6 text-primary" />
+          <FileText className="mx-auto h-6 w-6 text-primary" />
           <p className="mt-3 text-sm text-muted-foreground">
             Detailed case study coming soon. Want to hear more about this project?
           </p>
@@ -179,7 +181,7 @@ function CaseStudyPage() {
       ) : (
         <>
           {/* Overview */}
-          <Section title="Overview" icon={Sparkles}>
+          <Section title="Overview" icon={FileText}>
             <p className="text-muted-foreground">{cs.overview}</p>
           </Section>
 
@@ -301,7 +303,7 @@ function CaseStudyPage() {
 
       {/* CTA */}
       <section className="mt-10 overflow-hidden rounded-3xl border border-border bg-[image:var(--gradient-sunset)] p-8 text-center text-primary-foreground sm:p-12">
-        <Sparkles className="mx-auto h-7 w-7" />
+        <Rocket className="mx-auto h-7 w-7" />
         <h2 className="mt-3 font-display text-2xl font-bold sm:text-3xl">
           Building something similar?
         </h2>
@@ -349,7 +351,7 @@ function Section({
   children,
 }: {
   title: string;
-  icon: typeof Sparkles;
+  icon: LucideIcon;
   children: React.ReactNode;
 }) {
   return (

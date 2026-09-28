@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { FileText, Sparkles, Image as ImageIcon, Code2 } from "lucide-react";
+import { FileText, Bot, Image as ImageIcon, Code2 } from "lucide-react";
 import { Section, SectionHeader } from "./Section";
 
 const PRODUCTS = [
-  { icon: FileText, title: "Startup Pitch Deck Kit", category: "Templates", price: "৳ 1,500", color: "from-orange-500/20 to-amber-500/10" },
-  { icon: Sparkles, title: "100 AI Prompt Library", category: "Prompts", price: "৳ 990", color: "from-fuchsia-500/20 to-rose-500/10" },
-  { icon: ImageIcon, title: "Brand Identity Pack", category: "Templates", price: "৳ 2,500", color: "from-amber-500/20 to-yellow-500/10" },
-  { icon: Code2, title: "React Boilerplate Pro", category: "Scripts", price: "৳ 1,990", color: "from-orange-400/20 to-red-500/10" },
+  { icon: FileText, title: "Startup Pitch Deck Kit", category: "Templates", price: "৳ 4,500", color: "from-orange-500/20 to-amber-500/10" },
+  { icon: Bot, title: "100 AI Prompt Library", category: "Prompts", price: "৳ 2,490", color: "from-fuchsia-500/20 to-rose-500/10" },
+  { icon: ImageIcon, title: "Brand Identity Pack", category: "Templates", price: "৳ 6,500", color: "from-amber-500/20 to-yellow-500/10" },
+  { icon: Code2, title: "React Boilerplate Pro", category: "Scripts", price: "৳ 5,900", color: "from-orange-400/20 to-red-500/10" },
 ];
 
 export function FeaturedProducts() {

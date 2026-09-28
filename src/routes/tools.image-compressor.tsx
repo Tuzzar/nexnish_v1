@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type imageCompressionType from "browser-image-compression";
-import { Download, Lock, Plus, Sparkles, Zap, Check } from "lucide-react";
+import { Download, Lock, Plus, Sliders, Zap, Check } from "lucide-react";
 import { Dropzone } from "@/components/compressor/Dropzone";
 import { ThumbnailStrip } from "@/components/compressor/ThumbnailStrip";
 import { SelectedPreview } from "@/components/compressor/SelectedPreview";
@@ -327,7 +327,7 @@ function ImageCompressorPage() {
                 delay={100}
               />
               <Feature
-                icon={<Sparkles className="h-5 w-5" />}
+                icon={<Sliders className="h-5 w-5" />}
                 title="Premium"
                 desc="Smart algorithms preserve visual quality while drastically reducing file size."
                 delay={200}

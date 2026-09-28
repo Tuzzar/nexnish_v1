@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PRODUCTS, PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/products";
-import { ShoppingBag, Sparkles, ShieldCheck, Download } from "lucide-react";
+import { ShoppingBag, BadgeCheck, ShieldCheck, Download } from "lucide-react";
 import { breadcrumbLd, productLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/products")({
@@ -84,7 +84,7 @@ function ProductsPage() {
         {[
           { icon: Download, label: "Instant download" },
           { icon: ShieldCheck, label: "Lifetime updates" },
-          { icon: Sparkles, label: "Crafted by NexNish" },
+          { icon: BadgeCheck, label: "Crafted by NexNish" },
         ].map((p) => (
           <div
             key={p.label}

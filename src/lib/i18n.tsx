@@ -61,6 +61,36 @@ export const dict = {
     bn: "যাদের সাথে কাজ করেছি, তাদের আসল মন্তব্য।",
   },
 
+  "section.bento.title": { en: "Engineered for speed, built for conversion", bn: "গতি ও কনভার্শনের জন্য পারফেক্ট আর্কিটেকচার" },
+  "section.bento.sub": {
+    en: "The three pillars of NexNish: cutting-edge web engineering, free client-side browser utilities, and digital assets.",
+    bn: "NexNish-এর মূল ৩টি স্তম্ভ: আধুনিক ওয়েব ইঞ্জিনিয়ারিং, ফ্রি ক্লায়েন্ট-সাইড ব্রাউজার টুলস এবং রেডিমেড ডিজিটাল অ্যাসেট।",
+  },
+
+  "section.estimator.title": { en: "Interactive Project Estimator", bn: "ইন্টারঅ্যাক্টিভ প্রজেক্ট ক্যালকুলেটর" },
+  "section.estimator.sub": {
+    en: "Select your requirements and calculate an instant estimated budget in BDT with timeline.",
+    bn: "আপনার প্রয়োজনীয় ফিচার বেছে নিন এবং তাৎক্ষণিক বাজেট ও আনুমানিক সময় হিসাব করুন।",
+  },
+
+  "section.workflow.title": { en: "How We Deliver Excellence", bn: "আমাদের কাজের সুশৃঙ্খল প্রসেস" },
+  "section.workflow.sub": {
+    en: "A transparent 4-stage engineering sprint from initial blueprint to production launch.",
+    bn: "ব্লুপ্রিন্ট থেকে প্রোডাকশন লঞ্চ — ৪টি স্বচ্ছ ও প্রফেশনাল ধাপে ডেলিভারি।",
+  },
+
+  "section.comparison.title": { en: "Why Choose NexNish", bn: "কেন NexNish বেছে নেবেন" },
+  "section.comparison.sub": {
+    en: "See how our modern engineering stacks up against traditional agencies and freelancers.",
+    bn: "অন্যান্য ট্র্যাডিশনাল এজেন্সি ও ফ্রিল্যান্সারদের তুলনায় আমাদের কাজের পার্থক্য দেখুন।",
+  },
+
+  "section.faq.title": { en: "Frequently Asked Questions", bn: "সাধারণ জিজ্ঞাসা ও উত্তর" },
+  "section.faq.sub": {
+    en: "Clear, straightforward answers to everything you might wonder about working with us.",
+    bn: "আমাদের সাথে কাজ করা সংক্রান্ত সব প্রয়োজনীয় প্রশ্নের সহজ ও স্পষ্ট উত্তর।",
+  },
+
   "cta.banner.title": { en: "Have a project in mind?", bn: "প্রজেক্ট আছে মাথায়?" },
   "cta.banner.sub": {
     en: "Let's build something your customers will love.",

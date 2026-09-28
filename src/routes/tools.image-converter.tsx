@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { Check, Download, Lock, Plus, Sparkles, Trash2, Zap } from "lucide-react";
+import { Check, Download, Lock, Plus, Repeat, Trash2, Zap } from "lucide-react";
 import { ConverterDropzone } from "@/components/converter/ConverterDropzone";
 import { celebrate } from "@/lib/celebrate";
 import { FormatPicker } from "@/components/converter/FormatPicker";
@@ -390,7 +390,7 @@ function ImageConverterPage() {
                 delay={100}
               />
               <Feature
-                icon={<Sparkles className="h-5 w-5" />}
+                icon={<Repeat className="h-5 w-5" />}
                 title="Flexible"
                 desc="JPG, PNG, WebP and SVG with quality and background controls."
                 delay={200}

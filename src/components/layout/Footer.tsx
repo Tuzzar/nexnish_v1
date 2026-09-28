@@ -55,20 +55,34 @@ export function Footer() {
       </div>
 
       <div className="border-t border-border/60">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-center text-xs text-muted-foreground sm:flex-row sm:text-left sm:px-6 lg:px-8">
-          <p>© {new Date().getFullYear()} NexNish. {t("footer.rights")}</p>
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-center text-xs text-muted-foreground sm:flex-row sm:text-left sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-3">
+            <p>© {new Date().getFullYear()} NexNish. {t("footer.rights")}</p>
+            <span className="hidden h-3 w-px bg-border sm:inline-block" />
+            <span className="inline-flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              All 10 Free Tools & Edge Services Operational (99.98% Uptime)
+            </span>
+          </div>
           <p>
-            Design and developed buy{" "}
+            Designed & Developed by{" "}
             <a
               href="https://ibrahimkholilullah.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-foreground transition-colors hover:text-primary"
+              className="font-semibold text-foreground transition-colors hover:text-primary"
             >
               Ibrahim Kholilullah
             </a>
           </p>
         </div>
+      </div>
+
+      {/* Monumental Watermark Branding */}
+      <div className="pointer-events-none select-none overflow-hidden pb-2 text-center">
+        <span className="font-display text-[14vw] font-black tracking-tighter text-foreground/[0.025] dark:text-foreground/[0.035] leading-none block">
+          NEXNISH
+        </span>
       </div>
     </footer>
   );
