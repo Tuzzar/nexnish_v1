@@ -78,12 +78,6 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Monumental Watermark Branding */}
-      <div className="pointer-events-none select-none overflow-hidden pb-2 text-center">
-        <span className="font-display text-[14vw] font-black tracking-tighter text-foreground/[0.025] dark:text-foreground/[0.035] leading-none block">
-          NEXNISH
-        </span>
-      </div>
     </footer>
   );
 }
