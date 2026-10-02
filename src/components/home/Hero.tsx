@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,64 +8,12 @@ import { CosmicGalaxy } from "@/components/home/CosmicGalaxy";
 
 export function Hero() {
   const { t } = useI18n();
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const bgRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    let ticking = false;
-
-    const updateBg = () => {
-      if (!sectionRef.current || !bgRef.current) return;
-      const rect = sectionRef.current.getBoundingClientRect();
-      const vh = window.innerHeight;
-
-      // If the hero section has scrolled completely out of view above
-      if (rect.bottom <= 0) {
-        bgRef.current.style.opacity = "0";
-        bgRef.current.style.visibility = "hidden";
-        ticking = false;
-        return;
-      }
-
-      bgRef.current.style.visibility = "visible";
-
-      // When the bottom of the hero section is exiting the viewport, fade out smoothly
-      if (rect.bottom < vh) {
-        const progress = Math.max(0, rect.bottom / vh);
-        bgRef.current.style.opacity = progress.toFixed(3);
-      } else {
-        bgRef.current.style.opacity = "1";
-      }
-
-      ticking = false;
-    };
-
-    const onScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(updateBg);
-        ticking = true;
-      }
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    updateBg();
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative w-full min-h-[92vh] flex flex-col justify-center"
-    >
+    <section className="relative w-full min-h-[92vh] flex flex-col justify-center">
       {/* Fixed Hero Background Layer — does NOT scroll with page, stays firmly in place while content scrolls */}
       <div
-        ref={bgRef}
-        className="pointer-events-none fixed inset-0 z-0 h-screen w-full overflow-hidden bg-hero-glow transition-opacity duration-150 ease-out"
+        className="pointer-events-none fixed inset-0 z-0 h-screen w-full overflow-hidden bg-hero-glow"
         aria-hidden="true"
       >
         {/* Real Milky Way Cosmic Starfield Simulation */}

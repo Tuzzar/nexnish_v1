@@ -353,7 +353,10 @@ export function CosmicGalaxy({ className = "" }: { className?: string }) {
       },
       { threshold: 0.02 }
     );
-    io.observe(container);
+    const onScroll = () => {
+      isVisible = window.scrollY < window.innerHeight * 1.6;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     animId = requestAnimationFrame(render);
 
@@ -361,6 +364,7 @@ export function CosmicGalaxy({ className = "" }: { className?: string }) {
       cancelAnimationFrame(animId);
       io.disconnect();
       observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("mouseleave", handleMouseLeave);

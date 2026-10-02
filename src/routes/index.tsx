@@ -71,62 +71,66 @@ function Index() {
   return (
     <div className="relative w-full overflow-hidden">
       <Hero />
-      <TechMarquee />
 
-      <SectionDivider label="01 · Ecosystem" />
-      <Reveal>
-        <BentoGrid />
-      </Reveal>
+      {/* Subsequent sections slide over the fixed hero background like a curtain */}
+      <div className="relative z-10 bg-background">
+        <TechMarquee />
 
-      <SectionDivider label="02 · Free Tools" />
-      <Reveal>
-        <PopularTools />
-      </Reveal>
+        <SectionDivider label="01 · Ecosystem" />
+        <Reveal>
+          <BentoGrid />
+        </Reveal>
 
-      <SectionDivider label="03 · Digital Assets" />
-      <Reveal>
-        <FeaturedProducts />
-      </Reveal>
+        <SectionDivider label="02 · Free Tools" />
+        <Reveal>
+          <PopularTools />
+        </Reveal>
 
-      <SectionDivider label="04 · Web Engineering" />
-      <Reveal>
-        <FeaturedServices />
-      </Reveal>
+        <SectionDivider label="03 · Digital Assets" />
+        <Reveal>
+          <FeaturedProducts />
+        </Reveal>
 
-      <SectionDivider label="05 · Project Estimator" />
-      <Reveal>
-        <ProjectEstimator />
-      </Reveal>
+        <SectionDivider label="04 · Web Engineering" />
+        <Reveal>
+          <FeaturedServices />
+        </Reveal>
 
-      <SectionDivider label="06 · Agile Process" />
-      <Reveal>
-        <WorkflowTimeline />
-      </Reveal>
+        <SectionDivider label="05 · Project Estimator" />
+        <Reveal>
+          <ProjectEstimator />
+        </Reveal>
 
-      <SectionDivider label="07 · The Difference" />
-      <Reveal>
-        <AgencyComparison />
-      </Reveal>
+        <SectionDivider label="06 · Agile Process" />
+        <Reveal>
+          <WorkflowTimeline />
+        </Reveal>
 
-      <SectionDivider label="08 · Insights" />
-      <Reveal>
-        <LatestBlog />
-      </Reveal>
+        <SectionDivider label="07 · The Difference" />
+        <Reveal>
+          <AgencyComparison />
+        </Reveal>
 
-      <SectionDivider label="09 · Client Feedback" />
-      <Reveal>
-        <Testimonials />
-      </Reveal>
+        <SectionDivider label="08 · Insights" />
+        <Reveal>
+          <LatestBlog />
+        </Reveal>
 
-      <SectionDivider label="10 · Knowledge Base" />
-      <Reveal>
-        <HomeFAQ />
-      </Reveal>
+        <SectionDivider label="09 · Client Feedback" />
+        <Reveal>
+          <Testimonials />
+        </Reveal>
 
-      <SectionDivider label="Next Step · Launch With Us" variant="glow" />
-      <Reveal variant="scale">
-        <CTABanner />
-      </Reveal>
+        <SectionDivider label="10 · Knowledge Base" />
+        <Reveal>
+          <HomeFAQ />
+        </Reveal>
+
+        <SectionDivider label="Next Step · Launch With Us" variant="glow" />
+        <Reveal variant="scale">
+          <CTABanner />
+        </Reveal>
+      </div>
     </div>
   );
 }
