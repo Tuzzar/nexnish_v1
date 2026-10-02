@@ -10,7 +10,6 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import logoDarkPreload from "@/assets/brand/nexnish-logo-dark.webp?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "../lib/i18n";
 import { ThemeProvider } from "../lib/theme";
@@ -32,23 +31,13 @@ function NotFoundComponent() {
       <div className="relative z-10 max-w-md text-center">
         <div className="relative mx-auto mb-6 grid h-32 w-32 place-items-center">
           <div className="absolute inset-0 rounded-full bg-[image:var(--gradient-sunset)] opacity-30 blur-2xl animate-glow-pulse" />
-          <svg viewBox="0 0 80 80" width="110" height="110" className="relative">
-            <defs>
-              <linearGradient id="nn-404-g" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="oklch(0.74 0.19 50)" />
-                <stop offset="100%" stopColor="oklch(0.8 0.17 65)" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M16 64 L16 16 L28 16 L52 50 L52 16 L64 16 L64 64 L52 64 L28 30 L28 64 Z"
-              fill="none"
-              stroke="url(#nn-404-g)"
-              strokeWidth="3"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              className="nn-draw"
-            />
-          </svg>
+          <img
+            src="/favicon.svg"
+            width={88}
+            height={88}
+            alt="NexNish"
+            className="relative drop-shadow-[0_4px_24px_rgba(242,106,31,0.45)] transition-transform duration-500 hover:scale-110"
+          />
         </div>
         <h1 className="font-display text-7xl font-bold gradient-text animate-fade-in-up">404</h1>
         <h2 className="mt-4 font-display text-xl font-semibold animate-fade-in-up" style={{ animationDelay: "100ms" }}>Lost in space</h2>
@@ -130,14 +119,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Nexnish is a web application that simplifies project creation and management." },
       { property: "og:description", content: "Nexnish is a web application that simplifies project creation and management." },
       { name: "twitter:description", content: "Nexnish is a web application that simplifies project creation and management." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/043c61c5-169a-4c3b-aed4-e8af94feda72/id-preview-790743d9--3d176286-65c7-4e56-a2f0-253d927ffb72.lovable.app-1782390694214.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/043c61c5-169a-4c3b-aed4-e8af94feda72/id-preview-790743d9--3d176286-65c7-4e56-a2f0-253d927ffb72.lovable.app-1782390694214.png" },
+      { name: "theme-color", content: "#F26A1F" },
+      { property: "og:image", content: "/og-image-1200x630.png" },
+      { name: "twitter:image", content: "/og-image-1200x630.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/webp", href: "/favicon.webp" },
-      { rel: "apple-touch-icon", href: "/favicon.webp" },
-      { rel: "preload", as: "image", href: logoDarkPreload, type: "image/webp", fetchPriority: "high" },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/site.webmanifest" },
+      { rel: "preload", as: "image", href: "/nexnish-horizontal-white-text.svg", type: "image/svg+xml", fetchPriority: "high" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -158,9 +150,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "NexNish",
-          url: "https://nexnish.lovable.app",
+          url: "https://nexnish.com",
           description: "Digital products, web services and free tools.",
-          logo: "https://nexnish.lovable.app/favicon.webp",
+          logo: "https://nexnish.com/favicon.svg",
         }),
       },
       {

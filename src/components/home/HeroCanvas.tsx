@@ -38,12 +38,15 @@ export function HeroCanvas() {
   };
 
   return (
-    <div className="relative mx-auto mt-12 w-full max-w-5xl animate-fade-in-up" style={{ animationDelay: "320ms" }}>
+    <div className="relative mx-auto mt-14 w-full max-w-5xl xl:max-w-6xl 2xl:max-w-[1240px] animate-fade-in-up" style={{ animationDelay: "320ms" }}>
       {/* Outer ambient glow */}
-      <div className="pointer-events-none absolute -inset-1 rounded-3xl bg-[image:var(--gradient-sunset)] opacity-20 blur-xl transition-opacity duration-500" />
+      <div className="pointer-events-none absolute -inset-1 rounded-3xl bg-[image:var(--gradient-sunset)] opacity-20 blur-2xl transition-opacity duration-500 animate-glow-pulse" />
 
       {/* Main glass frame */}
       <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-card/90 shadow-elevated backdrop-blur-xl">
+        {/* Futuristic top edge laser sheen */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[1.5px] bg-gradient-to-r from-transparent via-primary/80 to-transparent animate-shimmer-beam" />
+
         {/* Frame window top header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-surface/80 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2">

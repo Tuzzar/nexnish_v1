@@ -3,11 +3,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 export function Reveal({
   children,
   delay = 0,
+  variant = "up",
   as: As = "div",
   className = "",
 }: {
   children: ReactNode;
   delay?: number;
+  variant?: "up" | "scale";
   as?: React.ElementType;
   className?: string;
 }) {
@@ -31,16 +33,18 @@ export function Reveal({
           }
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+      { threshold: 0.02, rootMargin: "0px 0px -20px 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
+  const baseClass = variant === "scale" ? "nn-reveal-scale" : "nn-reveal";
+
   return (
     <As
       ref={ref as never}
-      className={`nn-reveal ${shown ? "nn-reveal-in" : ""} ${className}`}
+      className={`w-full ${baseClass} ${shown ? "nn-reveal-in" : ""} ${className}`}
       style={{ transitionDelay: `${delay}ms` }}
     >
       {children}

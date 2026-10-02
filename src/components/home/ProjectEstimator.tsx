@@ -117,7 +117,7 @@ I would like to discuss and get a formal proposal.`;
   const whatsappUrl = `https://wa.me/8801977759888?text=${encodeURIComponent(messageText)}`;
 
   return (
-    <Section className="border-t border-border/60 bg-surface/20">
+    <Section className="bg-surface/20">
       <SectionHeader
         eyebrow="Interactive Calculator"
         titleKey="section.estimator.title"

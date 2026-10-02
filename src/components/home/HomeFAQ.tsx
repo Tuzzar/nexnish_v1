@@ -51,7 +51,7 @@ export function HomeFAQ() {
   );
 
   return (
-    <Section className="border-t border-border/60 bg-surface/20">
+    <Section className="bg-surface/20">
       <SectionHeader
         eyebrow="FAQ"
         titleKey="section.faq.title"

@@ -37,23 +37,13 @@ export function SplashLoader() {
       <div className="flex flex-col items-center gap-5">
         <div className="relative">
           <div className="absolute inset-0 -m-6 rounded-full bg-[image:var(--gradient-sunset)] opacity-40 blur-2xl animate-glow-pulse" />
-          <svg viewBox="0 0 80 80" width="84" height="84" className="relative">
-            <defs>
-              <linearGradient id="nn-splash-g" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="oklch(0.74 0.19 50)" />
-                <stop offset="100%" stopColor="oklch(0.8 0.17 65)" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M16 64 L16 16 L28 16 L52 50 L52 16 L64 16 L64 64 L52 64 L28 30 L28 64 Z"
-              fill="none"
-              stroke="url(#nn-splash-g)"
-              strokeWidth="3"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              className="nn-draw"
-            />
-          </svg>
+          <img
+            src="/favicon.svg"
+            width={76}
+            height={76}
+            alt="NexNish"
+            className="relative drop-shadow-[0_4px_24px_rgba(242,106,31,0.5)] animate-fade-in-up"
+          />
         </div>
         <div className="font-display text-lg font-semibold tracking-[0.3em] gradient-text animate-fade-in-up">
           NEXNISH

@@ -9,7 +9,7 @@ export function Footer() {
   const { t } = useI18n();
   return (
     <footer className="border-t border-border/60 bg-surface/50">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-10 sm:gap-10 sm:px-6 sm:py-14 md:grid-cols-4 lg:px-8">
+      <div className="mx-auto grid max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] grid-cols-2 gap-8 px-4 py-10 sm:gap-10 sm:px-6 sm:py-14 md:grid-cols-4 lg:px-8 xl:px-12">
         <div className="col-span-2 md:col-span-2">
           <Logo variant="footer" />
           <p className="mt-4 max-w-sm text-sm text-muted-foreground">{t("footer.tagline")}</p>

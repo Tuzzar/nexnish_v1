@@ -9,7 +9,7 @@ const POSTS = [
 
 export function LatestBlog() {
   return (
-    <Section className="border-y border-border/60 bg-surface/40">
+    <Section className="bg-surface/20">
       <SectionHeader eyebrow="Blog" titleKey="section.blog.title" subKey="section.blog.sub" to="/blog" />
       <div className="grid gap-6 lg:grid-cols-3">
         {POSTS.map((p) => (

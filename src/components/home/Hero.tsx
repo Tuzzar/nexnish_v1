@@ -4,29 +4,37 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { AnimatedCounter } from "@/components/util/AnimatedCounter";
 import { HeroCanvas } from "@/components/home/HeroCanvas";
+import { CosmicGalaxy } from "@/components/home/CosmicGalaxy";
 
 export function Hero() {
   const { t } = useI18n();
   return (
-    <section className="relative overflow-hidden bg-hero-glow">
-      {/* gradient orbs */}
-      <div className="pointer-events-none absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-[image:var(--gradient-sunset)] opacity-20 blur-3xl animate-orb-drift" />
-      <div className="pointer-events-none absolute -bottom-32 right-1/4 h-96 w-96 rounded-full bg-primary-glow opacity-15 blur-3xl animate-orb-drift" style={{ animationDelay: "-7s" }} />
-      {/* grid pattern */}
+    <section className="relative w-full overflow-hidden bg-hero-glow min-h-[92vh] flex flex-col justify-center">
+      {/* Real Milky Way Cosmic Starfield Simulation (Strictly Background Layer) */}
+      <CosmicGalaxy className="z-0" />
+
+      {/* Soft Text-Protection Vignette (Ensures 100% Text Legibility Behind Headline) */}
+      <div className="pointer-events-none absolute inset-0 z-[1] bg-radial-[at_50%_32%] from-background/75 via-background/35 to-transparent dark:from-background/65 dark:via-background/25 dark:to-transparent" />
+
+      {/* Top subtle laser beam */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[1px] bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+
+      {/* Subtle Grid pattern with smooth radial fade */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-[0.04]"
+        className="pointer-events-none absolute inset-0 z-[1] opacity-[0.03] dark:opacity-[0.045]"
         style={{
           backgroundImage:
             "linear-gradient(var(--color-foreground) 1px, transparent 1px), linear-gradient(90deg, var(--color-foreground) 1px, transparent 1px)",
           backgroundSize: "56px 56px",
-          maskImage: "radial-gradient(ellipse 60% 50% at 50% 30%, black, transparent)",
+          maskImage: "radial-gradient(ellipse 70% 60% at 50% 30%, black, transparent)",
         }}
       />
-      <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:px-8 lg:pb-28 lg:pt-32">
+
+      <div className="relative z-10 mx-auto max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] px-4 pb-20 pt-24 sm:px-6 sm:pt-28 lg:px-8 xl:px-12 lg:pb-28 lg:pt-36">
         <div className="mx-auto max-w-3xl text-center">
           <Link
             to="/tools"
-            className="group inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface/80 px-4 py-1.5 text-xs font-semibold text-foreground shadow-soft backdrop-blur transition-all hover:border-primary/50 hover:shadow-glow animate-fade-in-up"
+            className="group inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface/85 px-4 py-1.5 text-xs font-semibold text-foreground shadow-soft backdrop-blur-md transition-all hover:border-primary/50 hover:shadow-glow animate-fade-in-up"
           >
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
@@ -36,16 +44,16 @@ export function Hero() {
             <span>{t("hero.badge")}</span>
             <ArrowRight className="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
           </Link>
-          <h1 className="mt-6 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl animate-fade-in-up" style={{ animationDelay: "80ms" }}>
+          <h1 className="mt-6 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl animate-fade-in-up drop-shadow-[0_2px_12px_rgba(0,0,0,0.15)] dark:drop-shadow-[0_4px_24px_rgba(0,0,0,0.7)]" style={{ animationDelay: "80ms" }}>
             {t("hero.title1")}
             <br />
             <span className="gradient-text">{t("hero.title2")}</span>
             <br />
             {t("hero.title3")}
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground leading-relaxed sm:text-lg animate-fade-in-up" style={{ animationDelay: "160ms" }}>{t("hero.sub")}</p>
+          <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground leading-relaxed sm:text-lg animate-fade-in-up drop-shadow-sm" style={{ animationDelay: "160ms" }}>{t("hero.sub")}</p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row animate-fade-in-up" style={{ animationDelay: "240ms" }}>
-            <Button asChild size="lg" className="bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow transition-transform hover:opacity-95 hover:scale-[1.03]">
+            <Button asChild size="lg" className="btn-shine bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow transition-transform hover:opacity-95 hover:scale-[1.03]">
               <Link to="/products">
                 {t("cta.getStarted")} <ArrowRight className="h-4 w-4" />
               </Link>

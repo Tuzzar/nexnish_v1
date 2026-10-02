@@ -49,7 +49,7 @@ const COMPARISONS: ComparisonRow[] = [
 
 export function AgencyComparison() {
   return (
-    <Section className="border-t border-border/60 bg-surface/30">
+    <Section className="bg-surface/30">
       <SectionHeader
         eyebrow="The Difference"
         titleKey="section.comparison.title"

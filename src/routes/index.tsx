@@ -13,6 +13,7 @@ import { Testimonials } from "@/components/home/Testimonials";
 import { HomeFAQ } from "@/components/home/HomeFAQ";
 import { CTABanner } from "@/components/home/CTABanner";
 import { Reveal } from "@/components/util/Reveal";
+import { SectionDivider } from "@/components/home/SectionDivider";
 import { ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/")({
@@ -40,20 +41,42 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <>
+    <div className="relative w-full overflow-hidden">
       <Hero />
       <TechMarquee />
+
+      <SectionDivider label="01 · Ecosystem" />
       <Reveal><BentoGrid /></Reveal>
+
+      <SectionDivider label="02 · Free Tools" />
       <Reveal><PopularTools /></Reveal>
+
+      <SectionDivider label="03 · Digital Assets" />
       <Reveal><FeaturedProducts /></Reveal>
+
+      <SectionDivider label="04 · Web Engineering" />
       <Reveal><FeaturedServices /></Reveal>
+
+      <SectionDivider label="05 · Project Estimator" />
       <Reveal><ProjectEstimator /></Reveal>
+
+      <SectionDivider label="06 · Agile Process" />
       <Reveal><WorkflowTimeline /></Reveal>
+
+      <SectionDivider label="07 · The Difference" />
       <Reveal><AgencyComparison /></Reveal>
+
+      <SectionDivider label="08 · Insights" />
       <Reveal><LatestBlog /></Reveal>
+
+      <SectionDivider label="09 · Client Feedback" />
       <Reveal><Testimonials /></Reveal>
+
+      <SectionDivider label="10 · Knowledge Base" />
       <Reveal><HomeFAQ /></Reveal>
-      <Reveal><CTABanner /></Reveal>
-    </>
+
+      <SectionDivider label="Next Step · Launch With Us" variant="glow" />
+      <Reveal variant="scale"><CTABanner /></Reveal>
+    </div>
   );
 }

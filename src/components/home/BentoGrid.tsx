@@ -16,7 +16,7 @@ import { Section, SectionHeader } from "./Section";
 
 export function BentoGrid() {
   return (
-    <Section className="border-t border-border/60 bg-surface/30">
+    <Section className="bg-surface/30">
       <SectionHeader
         eyebrow="Ecosystem"
         titleKey="section.bento.title"

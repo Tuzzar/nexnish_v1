@@ -132,6 +132,7 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
   }
 
   body {
@@ -268,13 +269,46 @@
   100% { transform: translateX(-50%); }
 }
 
+@keyframes nn-shimmer-beam {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes nn-beam-pulse {
+  0%, 100% { opacity: 0.35; transform: scaleX(0.92); }
+  50% { opacity: 0.95; transform: scaleX(1.06); }
+}
+
+@keyframes nn-float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes nn-aurora-sweep {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.12); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes nn-button-shine {
+  0% { transform: translateX(-120%) skewX(-15deg); }
+  25%, 100% { transform: translateX(220%) skewX(-15deg); }
+}
+
 @utility animate-fade-in { animation: nn-fade-in 0.4s ease-out both; }
-@utility animate-fade-in-up { animation: nn-fade-in-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@utility animate-fade-in-up { animation: nn-fade-in-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @utility animate-glow-pulse { animation: nn-glow-pulse 3s ease-in-out infinite; }
 @utility animate-gradient-shift { animation: nn-gradient-shift 6s ease-in-out infinite; }
 @utility animate-orb-drift { animation: nn-orb-drift 14s ease-in-out infinite; }
 @utility animate-marquee { animation: nn-marquee 32s linear infinite; }
 @utility animate-marquee-fast { animation: nn-marquee 22s linear infinite; }
+@utility animate-shimmer-beam { animation: nn-shimmer-beam 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+@utility animate-shimmer-fast { animation: nn-shimmer-beam 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+@utility animate-beam-pulse { animation: nn-beam-pulse 4s ease-in-out infinite; }
+@utility animate-float-slow { animation: nn-float-slow 6s ease-in-out infinite; }
+@utility animate-float-delayed { animation: nn-float-slow 7s ease-in-out infinite 2.5s; }
+@utility animate-aurora-sweep { animation: nn-aurora-sweep 24s linear infinite; }
+@utility animate-button-shine { animation: nn-button-shine 4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
 
 .input {
   width: 100%;
@@ -298,17 +332,49 @@
 
 .nn-reveal {
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.6s ease-out, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(14px);
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 .nn-reveal-in { opacity: 1; transform: translateY(0); }
 
+.nn-reveal-scale {
+  opacity: 0;
+  transform: scale(0.97) translateY(12px);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.nn-reveal-scale.nn-reveal-in { opacity: 1; transform: scale(1) translateY(0); }
+
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 25%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    oklch(1 0 0 / 0.4) 50%,
+    transparent 100%
+  );
+  transform: rotate(25deg);
+  animation: nn-button-shine 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .nn-spin, .nn-draw, .nn-page-enter, .animate-glow-pulse, .animate-orb-drift, .animate-gradient-shift {
+  .nn-spin, .nn-draw, .nn-page-enter, .animate-glow-pulse, .animate-orb-drift, .animate-gradient-shift,
+  .animate-shimmer-beam, .animate-shimmer-fast, .animate-beam-pulse, .animate-float-slow,
+  .animate-float-delayed, .animate-aurora-sweep, .animate-button-shine, .btn-shine::after {
     animation: none !important;
   }
-  .nn-reveal { opacity: 1; transform: none; transition: none; }
+  .nn-reveal, .nn-reveal-scale { opacity: 1; transform: none; transition: none; }
 }
 
 /* Hover polish */

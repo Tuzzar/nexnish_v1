@@ -13,7 +13,7 @@ const SERVICES = [
 
 export function FeaturedServices() {
   return (
-    <Section className="border-y border-border/60 bg-surface/40">
+    <Section className="bg-surface/30">
       <SectionHeader eyebrow="Services" titleKey="section.services.title" subKey="section.services.sub" to="/services" />
       <div className="grid gap-px overflow-hidden rounded-2xl border border-border/80 bg-border/80 sm:grid-cols-2 lg:grid-cols-3">
         {SERVICES.map((s) => (

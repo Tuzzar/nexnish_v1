@@ -88,7 +88,7 @@ export function WorkflowTimeline() {
   const Icon = currentStep.icon;
 
   return (
-    <Section className="border-t border-border/60 bg-surface/20">
+    <Section className="bg-surface/20">
       <SectionHeader
         eyebrow="Process"
         titleKey="section.workflow.title"

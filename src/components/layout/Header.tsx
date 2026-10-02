@@ -154,7 +154,68 @@ export function Header() {
   const { theme, toggle } = useTheme();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const lastScrollY = useRef(0);
+
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
   useEffect(() => setMounted(true), []);
+
+  // Always show header on route navigation
+  useEffect(() => {
+    setIsVisible(true);
+  }, [pathname]);
+
+  // Smart scroll: hide on scroll down, reveal immediately on scroll up with hysteresis
+  useEffect(() => {
+    let ticking = false;
+    let accumulatedDelta = 0;
+
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const currentScrollY = window.scrollY;
+          const deltaY = currentScrollY - lastScrollY.current;
+
+          // Hysteresis threshold to eliminate background flickering
+          if (currentScrollY > 35) {
+            setIsScrolled(true);
+          } else if (currentScrollY < 15) {
+            setIsScrolled(false);
+          }
+
+          // Near top: always visible
+          if (currentScrollY <= 40) {
+            setIsVisible(true);
+            accumulatedDelta = 0;
+          } else {
+            // Reset accumulator on direction change
+            if ((deltaY > 0 && accumulatedDelta < 0) || (deltaY < 0 && accumulatedDelta > 0)) {
+              accumulatedDelta = 0;
+            }
+            accumulatedDelta += deltaY;
+
+            // Require deliberate scroll distance to avoid micro-jitter
+            if (accumulatedDelta > 16) {
+              // Scrolling down
+              setIsVisible(false);
+            } else if (accumulatedDelta < -10) {
+              // Scrolling up
+              setIsVisible(true);
+            }
+          }
+
+          lastScrollY.current = Math.max(0, currentScrollY);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -168,11 +229,26 @@ export function Header() {
     };
   }, [open]);
 
-
+  const isHomePage = pathname === "/" || pathname === "";
+  const shouldShow = isVisible || open;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header
+      className={`sticky top-0 z-50 transition-[transform,opacity,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+        isHomePage ? "-mb-16" : ""
+      } ${
+        shouldShow
+          ? "translate-y-0 opacity-100"
+          : "-translate-y-full opacity-0 pointer-events-none"
+      } ${
+        isScrolled
+          ? "border-b border-border/70 bg-background/80 shadow-soft backdrop-blur-xl"
+          : isHomePage
+            ? "border-b border-transparent bg-transparent backdrop-blur-none shadow-none"
+            : "border-b border-border/60 bg-background/80 backdrop-blur-xl"
+      }`}
+    >
+      <div className="mx-auto flex h-16 max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:px-12">
         <div className="flex items-center gap-3">
           <Logo />
           <span className="hidden xl:inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
