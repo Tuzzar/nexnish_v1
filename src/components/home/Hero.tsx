@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,27 +9,86 @@ import { CosmicGalaxy } from "@/components/home/CosmicGalaxy";
 
 export function Hero() {
   const { t } = useI18n();
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const bgRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let ticking = false;
+
+    const updateBg = () => {
+      if (!sectionRef.current || !bgRef.current) return;
+      const rect = sectionRef.current.getBoundingClientRect();
+      const vh = window.innerHeight;
+
+      // If the hero section has scrolled completely out of view above
+      if (rect.bottom <= 0) {
+        bgRef.current.style.opacity = "0";
+        bgRef.current.style.visibility = "hidden";
+        ticking = false;
+        return;
+      }
+
+      bgRef.current.style.visibility = "visible";
+
+      // When the bottom of the hero section is exiting the viewport, fade out smoothly
+      if (rect.bottom < vh) {
+        const progress = Math.max(0, rect.bottom / vh);
+        bgRef.current.style.opacity = progress.toFixed(3);
+      } else {
+        bgRef.current.style.opacity = "1";
+      }
+
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateBg);
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    updateBg();
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   return (
-    <section className="relative w-full overflow-hidden bg-hero-glow min-h-[92vh] flex flex-col justify-center">
-      {/* Real Milky Way Cosmic Starfield Simulation (Strictly Background Layer) */}
-      <CosmicGalaxy className="z-0" />
-
-      {/* Soft Text-Protection Vignette (Ensures 100% Text Legibility Behind Headline) */}
-      <div className="pointer-events-none absolute inset-0 z-[1] bg-radial-[at_50%_32%] from-background/75 via-background/35 to-transparent dark:from-background/65 dark:via-background/25 dark:to-transparent" />
-
-      {/* Top subtle laser beam */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[1px] bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
-
-      {/* Subtle Grid pattern with smooth radial fade */}
+    <section
+      ref={sectionRef}
+      className="relative w-full min-h-[92vh] flex flex-col justify-center"
+    >
+      {/* Fixed Hero Background Layer — does NOT scroll with page, stays firmly in place while content scrolls */}
       <div
-        className="pointer-events-none absolute inset-0 z-[1] opacity-[0.03] dark:opacity-[0.045]"
-        style={{
-          backgroundImage:
-            "linear-gradient(var(--color-foreground) 1px, transparent 1px), linear-gradient(90deg, var(--color-foreground) 1px, transparent 1px)",
-          backgroundSize: "56px 56px",
-          maskImage: "radial-gradient(ellipse 70% 60% at 50% 30%, black, transparent)",
-        }}
-      />
+        ref={bgRef}
+        className="pointer-events-none fixed inset-0 z-0 h-screen w-full overflow-hidden bg-hero-glow transition-opacity duration-150 ease-out"
+        aria-hidden="true"
+      >
+        {/* Real Milky Way Cosmic Starfield Simulation */}
+        <CosmicGalaxy className="z-0" />
+
+        {/* Soft Text-Protection Vignette (Ensures 100% Text Legibility Behind Headline) */}
+        <div className="pointer-events-none absolute inset-0 z-[1] bg-radial-[at_50%_32%] from-background/75 via-background/35 to-transparent dark:from-background/65 dark:via-background/25 dark:to-transparent" />
+
+        {/* Top subtle laser beam */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[1px] bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+
+        {/* Subtle Grid pattern with smooth radial fade */}
+        <div
+          className="pointer-events-none absolute inset-0 z-[1] opacity-[0.03] dark:opacity-[0.045]"
+          style={{
+            backgroundImage:
+              "linear-gradient(var(--color-foreground) 1px, transparent 1px), linear-gradient(90deg, var(--color-foreground) 1px, transparent 1px)",
+            backgroundSize: "56px 56px",
+            maskImage: "radial-gradient(ellipse 70% 60% at 50% 30%, black, transparent)",
+          }}
+        />
+      </div>
 
       <div className="relative z-10 mx-auto max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] px-4 pb-20 pt-24 sm:px-6 sm:pt-28 lg:px-8 xl:px-12 lg:pb-28 lg:pt-36">
         <div className="mx-auto max-w-3xl text-center">
