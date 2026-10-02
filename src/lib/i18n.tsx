@@ -110,6 +110,16 @@ export const dict = {
   },
   "contact.name": { en: "Your name", bn: "আপনার নাম" },
   "contact.email": { en: "Email address", bn: "ইমেইল" },
+  "contact.whatsapp": { en: "WhatsApp / Phone", bn: "হোয়াটসঅ্যাপ / ফোন" },
+  "contact.optional": { en: "Optional", bn: "ঐচ্ছিক" },
+  "contact.contactHint": {
+    en: "Please provide either your Email or WhatsApp number so we can get back to you.",
+    bn: "দয়া করে আপনার ইমেইল অথবা হোয়াটসঅ্যাপ নম্বর দিন যাতে আমরা আপনার সাথে যোগাযোগ করতে পারি।",
+  },
+  "contact.validationError": {
+    en: "Please provide at least your Email or WhatsApp number.",
+    bn: "দয়া করে আপনার ইমেইল অথবা হোয়াটসঅ্যাপ নম্বর দিন।",
+  },
   "contact.message": { en: "Message", bn: "মেসেজ" },
 
   "footer.tagline": {

@@ -44,12 +44,40 @@ function ContactPage() {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
+    const name = String(data.get("name") || "").trim();
+    const email = String(data.get("email") || "").trim();
+    const whatsapp = String(data.get("whatsapp") || "").trim();
+    const message = String(data.get("message") || "").trim();
+
+    if (!name || !message) {
+      toast.error("Please fill in your name and message.");
+      return;
+    }
+
+    if (!email && !whatsapp) {
+      toast.error(t("contact.validationError"));
+      return;
+    }
+
+    // Safely format contact information to satisfy Supabase contact_submissions schema & RLS:
+    // length(email) BETWEEN 3 AND 200, length(message) BETWEEN 1 AND 5000
+    const contactParts: string[] = [];
+    if (email) contactParts.push(`Email: ${email}`);
+    if (whatsapp) contactParts.push(`WhatsApp: ${whatsapp}`);
+    const contactHeader = `[Contact: ${contactParts.join(" | ")}]`;
+
+    const emailValue = email
+      ? (whatsapp ? `${email} (WA: ${whatsapp})` : email).slice(0, 200)
+      : `wa:${whatsapp}`.slice(0, 200);
+
+    const fullMessage = `${contactHeader}\n\n${message}`.slice(0, 5000);
+
     const payload = {
-      name: String(data.get("name") || "").trim(),
-      email: String(data.get("email") || "").trim(),
-      message: String(data.get("message") || "").trim(),
+      name,
+      email: emailValue,
+      message: fullMessage,
     };
-    if (!payload.name || !payload.email || !payload.message) return;
+
     setSubmitting(true);
     const { error } = await supabase.from("contact_submissions").insert(payload);
     setSubmitting(false);
@@ -100,17 +128,37 @@ function ContactPage() {
           >
             <div className="grid gap-5">
               <div className="grid gap-2">
-                <Label htmlFor="name">{t("contact.name")}</Label>
+                <Label htmlFor="name">{t("contact.name")} *</Label>
                 <Input id="name" name="name" required placeholder="Jane Doe" />
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="email">{t("contact.email")}</Label>
-                <Input id="email" name="email" type="email" required placeholder="jane@company.com" />
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-2">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="email">{t("contact.email")}</Label>
+                    <span className="text-xs text-muted-foreground">({t("contact.optional")})</span>
+                  </div>
+                  <Input id="email" name="email" type="email" placeholder="jane@company.com" />
+                </div>
+
+                <div className="grid gap-2">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="whatsapp">{t("contact.whatsapp")}</Label>
+                    <span className="text-xs text-muted-foreground">({t("contact.optional")})</span>
+                  </div>
+                  <Input id="whatsapp" name="whatsapp" type="tel" placeholder="+880 1818-763824" />
+                </div>
               </div>
+
+              <p className="text-xs text-muted-foreground -mt-2">
+                * {t("contact.contactHint")}
+              </p>
+
               <div className="grid gap-2">
-                <Label htmlFor="message">{t("contact.message")}</Label>
+                <Label htmlFor="message">{t("contact.message")} *</Label>
                 <Textarea id="message" name="message" required rows={5} placeholder="Tell us about your project…" />
               </div>
+
               <Button
                 type="submit"
                 size="lg"
