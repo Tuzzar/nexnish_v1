@@ -24,7 +24,6 @@ import { CommandPalette } from "../components/layout/CommandPalette";
 import { WhatsAppWidget } from "../components/layout/WhatsAppWidget";
 import { SmoothScroll } from "../components/layout/SmoothScroll";
 import { ScrollProgress } from "../components/layout/ScrollProgress";
-import { BackToTop } from "../components/layout/BackToTop";
 
 function NotFoundComponent() {
   return (
@@ -240,7 +239,6 @@ function RootComponent() {
             </main>
             <Footer />
           </div>
-          <BackToTop />
           <MobileStickyCTA />
           <CommandPalette />
           <WhatsAppWidget />
