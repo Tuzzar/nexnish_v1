@@ -55,7 +55,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-border/60">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-center text-xs text-muted-foreground sm:flex-row sm:text-left sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 pt-5 pb-24 text-center text-xs text-muted-foreground sm:flex-row sm:text-left sm:px-6 sm:py-5 lg:px-8">
           <div className="flex flex-wrap items-center gap-3">
             <p>© {new Date().getFullYear()} NexNish. {t("footer.rights")}</p>
             <span className="hidden h-3 w-px bg-border sm:inline-block" />
