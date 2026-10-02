@@ -1,70 +1,98 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { PORTFOLIO } from "@/lib/portfolio";
+import { BLOG_COVERS } from "@/lib/blog-covers";
 
 const BASE_URL = "https://nexnish.lovable.app";
 
 interface SitemapEntry {
   path: string;
+  lastmod?: string;
   changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
   priority?: string;
 }
 
-const entries: SitemapEntry[] = [
-  { path: "/", changefreq: "weekly", priority: "1.0" },
-  { path: "/about", changefreq: "monthly", priority: "0.6" },
-  { path: "/products", changefreq: "weekly", priority: "0.8" },
-  { path: "/services", changefreq: "weekly", priority: "0.8" },
-  { path: "/pricing", changefreq: "monthly", priority: "0.8" },
-  { path: "/portfolio", changefreq: "monthly", priority: "0.7" },
+const todayIso = new Date().toISOString().split("T")[0];
+
+const staticEntries: SitemapEntry[] = [
+  { path: "/", lastmod: todayIso, changefreq: "weekly", priority: "1.0" },
+  { path: "/about", lastmod: todayIso, changefreq: "monthly", priority: "0.6" },
+  { path: "/products", lastmod: todayIso, changefreq: "weekly", priority: "0.8" },
+  { path: "/services", lastmod: todayIso, changefreq: "weekly", priority: "0.8" },
+  { path: "/pricing", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
+  { path: "/portfolio", lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
   ...PORTFOLIO.map((p) => ({
     path: `/portfolio/${p.slug}`,
+    lastmod: todayIso,
     changefreq: "monthly" as const,
     priority: "0.6",
   })),
-  { path: "/blog", changefreq: "weekly", priority: "0.7" },
-  { path: "/contact", changefreq: "monthly", priority: "0.5" },
-  { path: "/faq", changefreq: "monthly", priority: "0.6" },
-  { path: "/reviews", changefreq: "weekly", priority: "0.6" },
-  { path: "/tools", changefreq: "weekly", priority: "0.9" },
-  { path: "/tools/image-compressor", changefreq: "monthly", priority: "0.8" },
-  { path: "/tools/image-converter", changefreq: "monthly", priority: "0.8" },
-  { path: "/tools/bg-remover", changefreq: "monthly", priority: "0.8" },
-  { path: "/tools/courier-check", changefreq: "monthly", priority: "0.8" },
-  { path: "/tools/word-counter", changefreq: "monthly", priority: "0.7" },
-  { path: "/tools/qr-generator", changefreq: "monthly", priority: "0.7" },
-  { path: "/tools/color-palette", changefreq: "monthly", priority: "0.7" },
-  { path: "/tools/slug-generator", changefreq: "monthly", priority: "0.7" },
-  { path: "/tools/passport-photo", changefreq: "monthly", priority: "0.8" },
-  { path: "/tools/photo-enhancer", changefreq: "monthly", priority: "0.8" },
+  { path: "/blog", lastmod: todayIso, changefreq: "weekly", priority: "0.8" },
+  { path: "/contact", lastmod: todayIso, changefreq: "monthly", priority: "0.5" },
+  { path: "/faq", lastmod: todayIso, changefreq: "monthly", priority: "0.6" },
+  { path: "/reviews", lastmod: todayIso, changefreq: "weekly", priority: "0.6" },
+  { path: "/tools", lastmod: todayIso, changefreq: "weekly", priority: "0.9" },
+  { path: "/tools/image-compressor", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
+  { path: "/tools/image-converter", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
+  { path: "/tools/bg-remover", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
+  { path: "/tools/courier-check", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
+  { path: "/tools/word-counter", lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
+  { path: "/tools/qr-generator", lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
+  { path: "/tools/color-palette", lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
+  { path: "/tools/slug-generator", lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
+  { path: "/tools/passport-photo", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
+  { path: "/tools/photo-enhancer", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
 ];
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        // Fetch published blog post slugs
-        const { createClient } = await import("@supabase/supabase-js");
-        const supabase = createClient(
-          process.env.SUPABASE_URL!,
-          process.env.SUPABASE_PUBLISHABLE_KEY!,
-          { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
-        );
-        const { data: postRows } = await supabase
-          .from("blog_posts")
-          .select("slug")
-          .eq("published", true);
-        const blogEntries: SitemapEntry[] = (postRows ?? []).map((p) => ({
-          path: `/blog/${p.slug}`,
-          changefreq: "monthly",
-          priority: "0.6",
-        }));
+        let blogEntries: SitemapEntry[] = [];
 
-        const all = [...entries, ...blogEntries];
+        try {
+          const supabaseUrl = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
+          const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+
+          if (supabaseUrl && supabaseKey) {
+            const { createClient } = await import("@supabase/supabase-js");
+            const supabase = createClient(supabaseUrl, supabaseKey, {
+              auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+            });
+            const { data: postRows } = await supabase
+              .from("blog_posts")
+              .select("slug, published_at")
+              .eq("published", true);
+
+            if (postRows && postRows.length > 0) {
+              blogEntries = postRows.map((p) => ({
+                path: `/blog/${p.slug}`,
+                lastmod: p.published_at ? new Date(p.published_at).toISOString().split("T")[0] : todayIso,
+                changefreq: "monthly",
+                priority: "0.7",
+              }));
+            }
+          }
+        } catch {
+          // Gracefully fallback to registered blog slugs if DB is temporarily unreachable
+        }
+
+        // If no DB posts retrieved, populate from registered slugs
+        if (blogEntries.length === 0) {
+          blogEntries = Object.keys(BLOG_COVERS).map((slug) => ({
+            path: `/blog/${slug}`,
+            lastmod: todayIso,
+            changefreq: "monthly",
+            priority: "0.7",
+          }));
+        }
+
+        const all = [...staticEntries, ...blogEntries];
         const urls = all.map((e) =>
           [
             `  <url>`,
             `    <loc>${BASE_URL}${e.path}</loc>`,
+            e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>` : null,
             e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
             e.priority ? `    <priority>${e.priority}</priority>` : null,
             `  </url>`,
@@ -82,8 +110,8 @@ export const Route = createFileRoute("/sitemap.xml")({
 
         return new Response(xml, {
           headers: {
-            "Content-Type": "application/xml",
-            "Cache-Control": "public, max-age=3600",
+            "Content-Type": "application/xml; charset=utf-8",
+            "Cache-Control": "public, max-age=3600, s-maxage=3600",
           },
         });
       },

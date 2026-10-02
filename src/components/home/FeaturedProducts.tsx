@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { FileText, Bot, Image as ImageIcon, Code2 } from "lucide-react";
+import { getProductCover } from "@/lib/product-covers";
 import { Section, SectionHeader } from "./Section";
 
 const PRODUCTS = [
-  { icon: FileText, title: "Startup Pitch Deck Kit", category: "Templates", price: "৳ 4,500", color: "from-orange-500/20 to-amber-500/10" },
-  { icon: Bot, title: "100 AI Prompt Library", category: "Prompts", price: "৳ 2,490", color: "from-fuchsia-500/20 to-rose-500/10" },
-  { icon: ImageIcon, title: "Brand Identity Pack", category: "Templates", price: "৳ 6,500", color: "from-amber-500/20 to-yellow-500/10" },
-  { icon: Code2, title: "React Boilerplate Pro", category: "Scripts", price: "৳ 5,900", color: "from-orange-400/20 to-red-500/10" },
+  { slug: "startup-pitch-deck-kit", title: "Startup Pitch Deck Kit", category: "Templates", price: "৳ 4,500" },
+  { slug: "100-ai-prompt-library", title: "100 AI Prompt Library", category: "Prompts", price: "৳ 2,490" },
+  { slug: "brand-identity-pack", title: "Brand Identity Pack", category: "Templates", price: "৳ 6,500" },
+  { slug: "react-boilerplate-pro", title: "React Boilerplate Pro", category: "Scripts", price: "৳ 5,900" },
 ];
 
 export function FeaturedProducts() {
@@ -16,12 +16,18 @@ export function FeaturedProducts() {
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {PRODUCTS.map((p) => (
           <Link
-            key={p.title}
+            key={p.slug}
             to="/products"
             className="card-sweep group relative flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card p-5 shadow-card transition-all hover:-translate-y-1 hover:border-primary/50 hover:shadow-elevated"
           >
-            <div className={`relative z-[2] mb-5 grid h-32 place-items-center rounded-xl bg-gradient-to-br ${p.color}`}>
-              <p.icon className="h-10 w-10 text-foreground transition-transform duration-500 group-hover:scale-110" />
+            <div className="relative z-[2] mb-5 h-36 w-full overflow-hidden rounded-xl border border-border/60 bg-muted/20">
+              <img
+                src={getProductCover(p.slug)}
+                alt={p.title}
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent opacity-40 pointer-events-none" />
             </div>
             <p className="relative z-[2] text-xs font-bold uppercase tracking-wider text-primary">{p.category}</p>
             <h3 className="relative z-[2] mt-1.5 font-display text-lg font-semibold text-foreground group-hover:text-primary transition-colors">{p.title}</h3>

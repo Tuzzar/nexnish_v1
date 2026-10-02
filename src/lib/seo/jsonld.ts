@@ -50,7 +50,9 @@ export interface ArticleInput {
   slug: string;
   author?: string;
   datePublished?: string; // ISO
+  dateModified?: string; // ISO
   image?: string;
+  category?: string;
 }
 
 export function articleLd(a: ArticleInput) {
@@ -59,11 +61,29 @@ export function articleLd(a: ArticleInput) {
     "@type": "Article",
     headline: a.title,
     description: a.description,
-    author: { "@type": "Person", name: a.author ?? SITE_NAME },
+    inLanguage: "en-US",
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/blog/${a.slug}`,
+    },
+    author: {
+      "@type": "Person",
+      name: a.author ?? SITE_NAME,
+      url: `${SITE_URL}/about`,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/nexnish-horizontal-white-text.svg`,
+      },
+    },
     datePublished: a.datePublished,
-    image: a.image,
-    mainEntityOfPage: `${SITE_URL}/blog/${a.slug}`,
-    publisher: { "@type": "Organization", name: SITE_NAME },
+    dateModified: a.dateModified ?? a.datePublished,
+    image: a.image ? [a.image] : undefined,
+    articleSection: a.category,
   };
 }
 
@@ -74,6 +94,8 @@ export interface ProductInput {
   image?: string;
   price: number;
   currency?: string;
+  category?: string;
+  brand?: string;
 }
 
 export function productLd(p: ProductInput) {
@@ -82,13 +104,22 @@ export function productLd(p: ProductInput) {
     "@type": "Product",
     name: p.name,
     description: p.description,
-    image: p.image,
+    image: p.image ? [p.image] : undefined,
+    category: p.category,
+    brand: {
+      "@type": "Brand",
+      name: p.brand ?? SITE_NAME,
+    },
     offers: {
       "@type": "Offer",
       price: p.price,
-      priceCurrency: p.currency ?? "USD",
+      priceCurrency: p.currency ?? "BDT",
       availability: "https://schema.org/InStock",
       url: p.slug ? `${SITE_URL}/products/${p.slug}` : `${SITE_URL}/products`,
+      seller: {
+        "@type": "Organization",
+        name: SITE_NAME,
+      },
     },
   };
 }

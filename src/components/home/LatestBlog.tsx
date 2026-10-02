@@ -2,9 +2,33 @@ import { Link } from "@tanstack/react-router";
 import { Section, SectionHeader } from "./Section";
 
 const POSTS = [
-  { tag: "AI", title: "Building useful AI features without the hype", date: "Jun 18, 2026", read: "6 min" },
-  { tag: "Tutorial", title: "From idea to launch — the 14-day product playbook", date: "Jun 12, 2026", read: "9 min" },
-  { tag: "Marketing", title: "SEO basics that still move the needle in 2026", date: "Jun 03, 2026", read: "7 min" },
+  {
+    slug: "chatgpt-vs-claude-vs-gemini-vs-grok",
+    tag: "AI Review",
+    title: "ChatGPT vs Claude vs Gemini vs Grok — Which AI is Best in 2026?",
+    excerpt: "Hands-on comparison of top AI frontier models for coding, reasoning, and product workflows.",
+    date: "Jun 18, 2026",
+    read: "8 min",
+    cover: "/assets/blog/chatgpt-vs-claude-vs-gemini-vs-grok.jpg",
+  },
+  {
+    slug: "how-to-make-money-online-bangladesh",
+    tag: "Online Income",
+    title: "How to Make Money Online in Bangladesh — 12 Real Ways for Beginners",
+    excerpt: "A realistic breakdown of modern online income channels, freelancing, and digital products.",
+    date: "Jun 12, 2026",
+    read: "9 min",
+    cover: "/assets/blog/how-to-make-money-online-bangladesh.svg",
+  },
+  {
+    slug: "compress-images-without-losing-quality",
+    tag: "Free Tools",
+    title: "How to Compress Images Without Losing Quality (Zero Lag, No Signup)",
+    excerpt: "Lossless client-side image compression that shrinks file sizes up to 85% with zero quality loss.",
+    date: "Jun 03, 2026",
+    read: "5 min",
+    cover: "/assets/blog/compress-images-without-losing-quality.jpg",
+  },
 ];
 
 export function LatestBlog() {
@@ -14,19 +38,20 @@ export function LatestBlog() {
       <div className="grid gap-6 lg:grid-cols-3">
         {POSTS.map((p) => (
           <Link
-            key={p.title}
-            to="/blog"
+            key={p.slug}
+            to="/blog/$slug"
+            params={{ slug: p.slug }}
             className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-card transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elevated"
           >
-            <div className="relative h-44 overflow-hidden bg-[image:var(--gradient-sunset)] opacity-95">
-              <div
-                className="absolute inset-0 opacity-25 mix-blend-overlay"
-                style={{
-                  backgroundImage:
-                    "radial-gradient(circle at 30% 40%, white, transparent 50%), radial-gradient(circle at 70% 70%, white, transparent 40%)",
-                }}
+            <div className="relative h-48 overflow-hidden bg-surface">
+              <img
+                src={p.cover}
+                alt={p.title}
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                loading="lazy"
               />
-              <span className="absolute left-4 top-4 rounded-full bg-background/90 text-foreground px-3 py-1 text-xs font-semibold shadow-soft backdrop-blur">
+              <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
+              <span className="absolute left-4 top-4 rounded-full border border-border/60 bg-background/85 text-foreground px-3 py-1 text-xs font-semibold shadow-soft backdrop-blur-md">
                 {p.tag}
               </span>
             </div>
@@ -34,6 +59,9 @@ export function LatestBlog() {
               <h3 className="font-display text-lg font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
                 {p.title}
               </h3>
+              <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
+                {p.excerpt}
+              </p>
               <div className="mt-auto pt-5 text-xs font-medium text-muted-foreground">
                 {p.date} · {p.read}
               </div>

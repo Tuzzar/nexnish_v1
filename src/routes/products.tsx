@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PRODUCTS, PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/products";
+import { getProductCover } from "@/lib/product-covers";
 import { ShoppingBag, BadgeCheck, ShieldCheck, Download } from "lucide-react";
 import { breadcrumbLd, productLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
 
@@ -35,6 +36,9 @@ export const Route = createFileRoute("/products")({
           productLd({
             name: p.title,
             description: p.description,
+            slug: p.slug,
+            image: `https://nexnish.lovable.app${getProductCover(p.slug)}`,
+            category: p.category,
             price: p.price,
             currency: "BDT",
           }),
@@ -137,13 +141,19 @@ function ProductsPage() {
               key={p.slug}
               className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elevated"
             >
-              {p.badge && (
-                <span className="absolute right-4 top-4 z-10 rounded-full bg-[image:var(--gradient-sunset)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
-                  {p.badge}
-                </span>
-              )}
-              <div className={`mb-5 grid h-36 place-items-center rounded-xl bg-gradient-to-br ${p.color}`}>
-                <p.icon className="h-12 w-12 text-foreground/70 transition-transform group-hover:scale-110" />
+              <div className="relative mb-5 h-48 w-full overflow-hidden rounded-xl border border-border/70 bg-muted/20">
+                <img
+                  src={getProductCover(p.slug)}
+                  alt={p.title}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent opacity-40 pointer-events-none" />
+                {p.badge && (
+                  <span className="absolute right-3 top-3 z-10 rounded-full bg-[image:var(--gradient-sunset)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground shadow-sm">
+                    {p.badge}
+                  </span>
+                )}
               </div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {p.category}

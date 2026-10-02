@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  
+  <defs>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="superGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="22" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <linearGradient id="sunsetGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F99A3C" />
+      <stop offset="50%" stop-color="#F26A1F" />
+      <stop offset="100%" stop-color="#E8501E" />
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="purpleGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#A855F7" />
+      <stop offset="100%" stop-color="#6B21A8" />
+    </linearGradient>
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#1E293B" stop-opacity="0.8" />
+      <stop offset="70%" stop-color="#0B0F17" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#06080D" />
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255, 255, 255, 0.05)" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bgGlow)" />
+  <rect width="1200" height="675" fill="url(#grid)" />
+
+  <circle cx="600" cy="350" r="320" fill="#0284C7" opacity="0.12" filter="url(#superGlow)" />
+  <circle cx="500" cy="280" r="190" fill="#F26A1F" opacity="0.12" filter="url(#superGlow)" />
+
+  <!-- Isometric city logistics highway grid -->
+  <g transform="translate(600, 420) scale(1, 0.55)">
+    <!-- Circuit road lines -->
+    <path d="M -500 -300 L 0 0 L 500 -300 M -500 300 L 0 0 L 500 300" fill="none" stroke="rgba(6,182,212,0.4)" stroke-width="4" filter="url(#glow)" />
+    <circle cx="0" cy="0" r="280" fill="none" stroke="rgba(242,106,31,0.3)" stroke-width="2" />
+  </g>
+
+  <!-- Central Logistics Hub -->
+  <g transform="translate(600, 290)">
+    <!-- Hexagonal distribution warehouse hub -->
+    <polygon points="0,-70 60,-35 60,35 0,70 -60,35 -60,-35" fill="#131B2A" stroke="url(#sunsetGrad)" stroke-width="3" filter="url(#glow)" />
+    <polygon points="0,-45 40,-22 40,22 0,45 -40,22 -40,-22" fill="#1E293B" stroke="#06B6D4" stroke-width="1.5" />
+    <circle cx="0" cy="0" r="16" fill="url(#sunsetGrad)" />
+  </g>
+
+  <!-- Route Nodes (Distribution Points) -->
+  <g transform="translate(320, 240)">
+    <circle cx="0" cy="0" r="24" fill="#0B132B" stroke="#EF4444" stroke-width="3" filter="url(#glow)" />
+    <circle cx="0" cy="0" r="8" fill="#EF4444" />
+    <line x1="24" y1="12" x2="220" y2="40" stroke="#EF4444" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.8" />
+  </g>
+
+  <g transform="translate(880, 220)">
+    <circle cx="0" cy="0" r="24" fill="#0B132B" stroke="#10B981" stroke-width="3" filter="url(#glow)" />
+    <circle cx="0" cy="0" r="8" fill="#10B981" />
+    <line x1="-24" y1="14" x2="-220" y2="60" stroke="#10B981" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.8" />
+  </g>
+
+  <g transform="translate(420, 440)">
+    <circle cx="0" cy="0" r="20" fill="#0B132B" stroke="#F97316" stroke-width="2.5" filter="url(#glow)" />
+    <circle cx="0" cy="0" r="6" fill="#F97316" />
+    <line x1="16" y1="-12" x2="140" y2="-110" stroke="#F97316" stroke-width="2" stroke-dasharray="6 6" opacity="0.7" />
+  </g>
+
+  <g transform="translate(780, 450)">
+    <circle cx="0" cy="0" r="20" fill="#0B132B" stroke="#06B6D4" stroke-width="2.5" filter="url(#glow)" />
+    <circle cx="0" cy="0" r="6" fill="#06B6D4" />
+    <line x1="-16" y1="-14" x2="-140" y2="-120" stroke="#06B6D4" stroke-width="2" stroke-dasharray="6 6" opacity="0.7" />
+  </g>
+
+  <!-- Glowing route pulses -->
+  <circle cx="450" cy="270" r="5" fill="#FFFFFF" filter="url(#glow)" />
+  <circle cx="760" cy="250" r="5" fill="#FFFFFF" filter="url(#glow)" />
+  <circle cx="510" cy="370" r="4" fill="#FFFFFF" filter="url(#glow)" />
+</svg>

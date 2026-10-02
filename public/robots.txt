@@ -1,4 +1,10 @@
+# NexNish Robots.txt - Search Engine Crawling Directives
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /_authenticated/*
+Disallow: /api/*
 
+# XML Sitemap
 Sitemap: https://nexnish.lovable.app/sitemap.xml

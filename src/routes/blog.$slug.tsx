@@ -1,10 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getPublishedPost, listPublishedPosts, type PublicPost } from "@/lib/blog-posts.functions";
 import { getBlogIcon } from "@/lib/blog-icons";
+import { getBlogCover } from "@/lib/blog-covers";
 import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { breadcrumbLd, articleLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
+import { breadcrumbLd, articleLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 import { ReadingProgress } from "@/components/blog/ReadingProgress";
 import { TableOfContents, extractHeadings, slugifyHeading } from "@/components/blog/TableOfContents";
 import { ShareButtons } from "@/components/blog/ShareButtons";
@@ -48,27 +49,30 @@ export const Route = createFileRoute("/blog/$slug")({
       };
     }
     const { post } = loaderData;
-    const url = `https://nexnish.lovable.app/blog/${params.slug}`;
+    const url = `${SITE_URL}/blog/${params.slug}`;
+    const coverUrl = `${SITE_URL}${getBlogCover(post.slug)}`;
     return {
       meta: [
         { title: `${post.title} — NexNish` },
         { name: "description", content: post.excerpt },
+        { name: "author", content: post.author },
+        { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
         { property: "og:title", content: post.title },
         { property: "og:description", content: post.excerpt },
         { property: "og:url", content: url },
         { property: "og:type", content: "article" },
+        { property: "og:image", content: coverUrl },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "675" },
         { property: "article:author", content: post.author },
         { property: "article:section", content: post.category },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: post.title },
+        { name: "twitter:description", content: post.excerpt },
+        { name: "twitter:image", content: coverUrl },
         ...(post.published_at
           ? [{ property: "article:published_time", content: post.published_at }]
           : []),
-        ...ogImageMeta(
-          ogImageUrl({
-            title: post.title,
-            subtitle: post.excerpt,
-            tag: post.category,
-          }),
-        ),
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
@@ -85,6 +89,8 @@ export const Route = createFileRoute("/blog/$slug")({
             description: post.excerpt,
             slug: post.slug,
             author: post.author,
+            category: post.category,
+            image: coverUrl,
             datePublished: post.published_at ?? new Date().toISOString(),
           }),
         ),
@@ -143,18 +149,14 @@ function PostPage() {
 
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-10">
           <article className="min-w-0">
-            <div
-              className={`relative mb-10 flex h-56 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br ${post.cover_color}`}
-            >
-              <div
-                className="absolute inset-0 opacity-25 mix-blend-overlay"
-                style={{
-                  backgroundImage:
-                    "radial-gradient(circle at 30% 40%, white, transparent 50%), radial-gradient(circle at 70% 70%, white, transparent 40%)",
-                }}
+            <div className="relative mb-10 h-64 sm:h-80 md:h-96 w-full overflow-hidden rounded-3xl border border-border/80 shadow-card bg-muted/20">
+              <img
+                src={getBlogCover(post.slug)}
+                alt={post.title}
+                className="h-full w-full object-cover"
               />
-              <Icon className="relative h-20 w-20 text-foreground/80" strokeWidth={1.4} />
-              <span className="absolute left-5 top-5 rounded-full bg-background/85 px-3 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur">
+              <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent pointer-events-none" />
+              <span className="absolute left-5 top-5 rounded-full bg-background/85 px-3 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur border border-border/50">
                 {post.category}
               </span>
             </div>

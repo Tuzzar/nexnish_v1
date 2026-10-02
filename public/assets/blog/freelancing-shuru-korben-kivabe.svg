@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  
+  <defs>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="superGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="22" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <linearGradient id="sunsetGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F99A3C" />
+      <stop offset="50%" stop-color="#F26A1F" />
+      <stop offset="100%" stop-color="#E8501E" />
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="purpleGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#A855F7" />
+      <stop offset="100%" stop-color="#6B21A8" />
+    </linearGradient>
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#1E293B" stop-opacity="0.8" />
+      <stop offset="70%" stop-color="#0B0F17" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#06080D" />
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255, 255, 255, 0.05)" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bgGlow)" />
+  <rect width="1200" height="675" fill="url(#grid)" />
+
+  <circle cx="600" cy="300" r="300" fill="#F26A1F" opacity="0.14" filter="url(#superGlow)" />
+  <circle cx="400" cy="360" r="200" fill="#6366F1" opacity="0.10" filter="url(#superGlow)" />
+
+  <!-- Ascending Launchpad Steps -->
+  <g transform="translate(300, 460)">
+    <!-- Step 1 -->
+    <g transform="translate(0, 0)">
+      <polygon points="0,0 120,-30 180,-15 60,15" fill="#131B2B" stroke="#6366F1" stroke-width="2" />
+      <polygon points="0,0 60,15 60,45 0,30" fill="#0C1320" />
+      <polygon points="60,15 180,-15 180,15 60,45" fill="#090E18" />
+    </g>
+    <!-- Step 2 -->
+    <g transform="translate(140, -50)">
+      <polygon points="0,0 120,-30 180,-15 60,15" fill="#182338" stroke="#06B6D4" stroke-width="2" />
+      <polygon points="0,0 60,15 60,45 0,30" fill="#0E1624" />
+      <polygon points="60,15 180,-15 180,15 60,45" fill="#0B111D" />
+    </g>
+    <!-- Step 3 -->
+    <g transform="translate(280, -100)">
+      <polygon points="0,0 120,-30 180,-15 60,15" fill="#1E2C44" stroke="#10B981" stroke-width="2" />
+      <polygon points="0,0 60,15 60,45 0,30" fill="#121B2B" />
+      <polygon points="60,15 180,-15 180,15 60,45" fill="#0D1420" />
+    </g>
+    <!-- Step 4 (Summit) -->
+    <g transform="translate(420, -150)">
+      <polygon points="0,0 140,-35 210,-17 70,18" fill="url(#sunsetGrad)" filter="url(#glow)" />
+      <polygon points="0,0 70,18 70,55 0,37" fill="#C2410C" />
+      <polygon points="70,18 210,-17 210,20 70,55" fill="#9A3412" />
+    </g>
+  </g>
+
+  <!-- Glowing Rocket Trajectory into Horizon -->
+  <g transform="translate(790, 240)">
+    <path d="M 0 60 Q 60 0 160 -90" fill="none" stroke="url(#sunsetGrad)" stroke-width="4" filter="url(#superGlow)" />
+    <!-- Floating Rocket Core Icon -->
+    <g transform="translate(160, -90) rotate(45)">
+      <path d="M 0 -35 C 20 -35 25 10 25 35 L -25 35 C -25 10 -20 -35 0 -35 Z" fill="#FFFFFF" filter="url(#glow)" />
+      <circle cx="0" cy="-5" r="8" fill="#F26A1F" />
+      <path d="M -25 20 L -40 38 L -20 38 Z" fill="#F99A3C" />
+      <path d="M 25 20 L 40 38 L 20 38 Z" fill="#F99A3C" />
+      <polygon points="0,38 -12,65 0,55 12,65" fill="#EF4444" filter="url(#glow)" />
+    </g>
+  </g>
+
+  <!-- Glowing milestone beacons -->
+  <circle cx="390" cy="450" r="6" fill="#6366F1" filter="url(#glow)" />
+  <circle cx="530" cy="400" r="6" fill="#06B6D4" filter="url(#glow)" />
+  <circle cx="670" cy="350" r="6" fill="#10B981" filter="url(#glow)" />
+</svg>

@@ -22,6 +22,9 @@ import { PageTransition } from "../components/layout/PageTransition";
 import { MobileStickyCTA } from "../components/layout/MobileStickyCTA";
 import { CommandPalette } from "../components/layout/CommandPalette";
 import { WhatsAppWidget } from "../components/layout/WhatsAppWidget";
+import { SmoothScroll } from "../components/layout/SmoothScroll";
+import { ScrollProgress } from "../components/layout/ScrollProgress";
+import { BackToTop } from "../components/layout/BackToTop";
 
 function NotFoundComponent() {
   return (
@@ -111,17 +114,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "NexNish is your launchpad — premium digital products, expert web services, and free tools for creators and businesses.",
       },
       { name: "author", content: "NexNish" },
+      { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
       { property: "og:site_name", content: "NexNish" },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:title", content: "NexNish — Digital Products, Services & Tools" },
+      {
+        property: "og:description",
+        content:
+          "NexNish is your launchpad — premium digital products, expert web services, and free tools for creators and businesses.",
+      },
+      { property: "og:image", content: "https://nexnish.lovable.app/og-image-1200x630.png" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "NexNish — Digital Products, Services & Tools" },
-      { name: "description", content: "Nexnish is a web application that simplifies project creation and management." },
-      { property: "og:description", content: "Nexnish is a web application that simplifies project creation and management." },
-      { name: "twitter:description", content: "Nexnish is a web application that simplifies project creation and management." },
+      {
+        name: "twitter:description",
+        content:
+          "NexNish is your launchpad — premium digital products, expert web services, and free tools for creators and businesses.",
+      },
+      { name: "twitter:image", content: "https://nexnish.lovable.app/og-image-1200x630.png" },
       { name: "theme-color", content: "#F26A1F" },
-      { property: "og:image", content: "/og-image-1200x630.png" },
-      { name: "twitter:image", content: "/og-image-1200x630.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -193,6 +204,8 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <I18nProvider>
+          <SmoothScroll />
+          <ScrollProgress />
           <SplashLoader />
           <RouteProgress />
           <div className="flex min-h-screen flex-col">
@@ -204,6 +217,7 @@ function RootComponent() {
             </main>
             <Footer />
           </div>
+          <BackToTop />
           <MobileStickyCTA />
           <CommandPalette />
           <WhatsAppWidget />

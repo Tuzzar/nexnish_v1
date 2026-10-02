@@ -76,6 +76,28 @@ export function Hero() {
 
         {/* Hero Interactive Showcase Canvas */}
         <HeroCanvas />
+
+        {/* Interactive Scroll-Down Cue */}
+        <div className="mt-14 flex flex-col items-center justify-center animate-fade-in" style={{ animationDelay: "450ms" }}>
+          <button
+            type="button"
+            onClick={() => {
+              const lenis = (window as unknown as { lenis?: { scrollTo: (target: number) => void } }).lenis;
+              if (lenis) {
+                lenis.scrollTo(window.innerHeight * 0.92);
+              } else {
+                window.scrollTo({ top: window.innerHeight * 0.92, behavior: "smooth" });
+              }
+            }}
+            className="group flex flex-col items-center gap-2.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground/80 transition-colors hover:text-foreground"
+            aria-label="Scroll down to explore"
+          >
+            <span className="text-[11px] font-medium tracking-[0.25em]">Scroll to explore</span>
+            <div className="relative flex h-8 w-5 justify-center rounded-full border border-border/80 bg-surface/60 p-1 backdrop-blur-md transition-all group-hover:border-primary/60 group-hover:shadow-glow">
+              <span className="h-1.5 w-1 rounded-full bg-primary animate-bounce" />
+            </div>
+          </button>
+        </div>
       </div>
     </section>
   );

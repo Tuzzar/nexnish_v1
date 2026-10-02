@@ -14,7 +14,7 @@ import { HomeFAQ } from "@/components/home/HomeFAQ";
 import { CTABanner } from "@/components/home/CTABanner";
 import { Reveal } from "@/components/util/Reveal";
 import { SectionDivider } from "@/components/home/SectionDivider";
-import { ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
+import { ogImageUrl, ogImageMeta, jsonLdScript, SITE_URL } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -30,11 +30,33 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "Digital products, web services and free tools — all in one place.",
       },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: SITE_URL },
       ...ogImageMeta(ogImageUrl({ title: "Build · Sell · Grow", subtitle: "Digital products, web services & free tools — all in one place.", tag: "NexNish" })),
     ],
 
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: SITE_URL }],
+    scripts: [
+      jsonLdScript({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: "NexNish",
+        url: SITE_URL,
+        logo: `${SITE_URL}/nexnish-horizontal-white-text.svg`,
+        description:
+          "NexNish is a modern digital agency and platform offering digital products, web development services, and free browser tools.",
+      }),
+      jsonLdScript({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: "NexNish",
+        url: SITE_URL,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${SITE_URL}/blog?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      }),
+    ],
   }),
   component: Index,
 });

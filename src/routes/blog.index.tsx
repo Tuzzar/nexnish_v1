@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { listPublishedPosts, type PublicPost } from "@/lib/blog-posts.functions";
 import { getBlogIcon } from "@/lib/blog-icons";
+import { getBlogCover } from "@/lib/blog-covers";
 import {
   ArrowUpRight,
   Calendar,
@@ -199,18 +200,15 @@ function BlogPage() {
                 params={{ slug: p.slug }}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elevated"
               >
-                <div
-                  className={`relative flex h-44 items-center justify-center bg-gradient-to-br ${p.cover_color}`}
-                >
-                  <div
-                    className="absolute inset-0 opacity-25 mix-blend-overlay"
-                    style={{
-                      backgroundImage:
-                        "radial-gradient(circle at 30% 40%, white, transparent 50%), radial-gradient(circle at 70% 70%, white, transparent 40%)",
-                    }}
+                <div className="relative h-48 w-full overflow-hidden bg-muted/30">
+                  <img
+                    src={getBlogCover(p.slug)}
+                    alt={p.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <Icon className="relative h-14 w-14 text-foreground/80" strokeWidth={1.5} />
-                  <span className="absolute left-4 top-4 rounded-full bg-background/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur">
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent opacity-60" />
+                  <span className="absolute left-3.5 top-3.5 rounded-full bg-background/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur border border-border/50">
                     {p.category}
                   </span>
                 </div>
@@ -265,25 +263,21 @@ function BlogPage() {
 }
 
 function PostFeatured({ post }: { post: PublicPost }) {
-  const Icon = getBlogIcon(post.icon_key);
+  const coverUrl = getBlogCover(post.slug);
   return (
     <Link
       to="/blog/$slug"
       params={{ slug: post.slug }}
       className="group mt-12 grid overflow-hidden rounded-3xl border border-border bg-card transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elevated lg:grid-cols-2"
     >
-      <div
-        className={`relative flex min-h-[260px] items-center justify-center bg-gradient-to-br ${post.cover_color} p-10`}
-      >
-        <div
-          className="absolute inset-0 opacity-25 mix-blend-overlay"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 30% 40%, white, transparent 50%), radial-gradient(circle at 70% 70%, white, transparent 40%)",
-          }}
+      <div className="relative min-h-[260px] sm:min-h-[320px] overflow-hidden bg-muted/30">
+        <img
+          src={coverUrl}
+          alt={post.title}
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
-        <Icon className="relative h-24 w-24 text-foreground/80" strokeWidth={1.4} />
-        <span className="absolute left-5 top-5 rounded-full bg-background/85 px-3 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur">
+        <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent opacity-60" />
+        <span className="absolute left-5 top-5 rounded-full bg-background/85 px-3 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur border border-border/50">
           Featured · {post.category}
         </span>
       </div>
