@@ -2,7 +2,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 export function RouteProgress() {
-  const isLoading = useRouterState({ select: (s) => s.isLoading || s.isTransitioning });
+  const isLoading = useRouterState({ select: (s) => s.isLoading || s.status === "pending" });
   const [width, setWidth] = useState(0);
   const [visible, setVisible] = useState(false);
 

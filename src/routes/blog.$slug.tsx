@@ -5,9 +5,20 @@ import { getBlogCover } from "@/lib/blog-covers";
 import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { breadcrumbLd, articleLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
+import {
+  breadcrumbLd,
+  articleLd,
+  jsonLdScript,
+  ogImageUrl,
+  ogImageMeta,
+  SITE_URL,
+} from "@/lib/seo/jsonld";
 import { ReadingProgress } from "@/components/blog/ReadingProgress";
-import { TableOfContents, extractHeadings, slugifyHeading } from "@/components/blog/TableOfContents";
+import {
+  TableOfContents,
+  extractHeadings,
+  slugifyHeading,
+} from "@/components/blog/TableOfContents";
 import { ShareButtons } from "@/components/blog/ShareButtons";
 import { AuthorBio } from "@/components/blog/AuthorBio";
 import { RelatedPosts } from "@/components/blog/RelatedPosts";
@@ -56,7 +67,10 @@ export const Route = createFileRoute("/blog/$slug")({
         { title: `${post.title} — NexNish` },
         { name: "description", content: post.excerpt },
         { name: "author", content: post.author },
-        { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
+        {
+          name: "robots",
+          content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        },
         { property: "og:title", content: post.title },
         { property: "og:description", content: post.excerpt },
         { property: "og:url", content: url },
@@ -140,11 +154,7 @@ function PostPage() {
       <ReadingProgress />
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <Breadcrumbs
-          items={[
-            { name: "Home", to: "/" },
-            { name: "Blog", to: "/blog" },
-            { name: post.title },
-          ]}
+          items={[{ name: "Home", to: "/" }, { name: "Blog", to: "/blog" }, { name: post.title }]}
         />
 
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-10">
@@ -245,9 +255,7 @@ function PostPage() {
                       },
                       table: ({ children }) => (
                         <div className="my-6 w-full max-w-full overflow-x-auto rounded-xl border border-border">
-                          <table className="min-w-full border-collapse text-sm">
-                            {children}
-                          </table>
+                          <table className="min-w-full border-collapse text-sm">{children}</table>
                         </div>
                       ),
                       thead: ({ children }) => <thead className="bg-muted/60">{children}</thead>,
@@ -268,7 +276,6 @@ function PostPage() {
                 );
               })()}
             </div>
-
 
             <div className="mt-10">
               <ShareButtons url={shareUrl} title={post.title} />

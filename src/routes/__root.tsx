@@ -30,7 +30,10 @@ function NotFoundComponent() {
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
       <div className="pointer-events-none absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-[image:var(--gradient-sunset)] opacity-20 blur-3xl animate-orb-drift" />
-      <div className="pointer-events-none absolute -bottom-32 right-1/4 h-96 w-96 rounded-full bg-primary-glow opacity-15 blur-3xl animate-orb-drift" style={{ animationDelay: "-7s" }} />
+      <div
+        className="pointer-events-none absolute -bottom-32 right-1/4 h-96 w-96 rounded-full bg-primary-glow opacity-15 blur-3xl animate-orb-drift"
+        style={{ animationDelay: "-7s" }}
+      />
       <div className="relative z-10 max-w-md text-center">
         <div className="relative mx-auto mb-6 grid h-32 w-32 place-items-center">
           <div className="absolute inset-0 rounded-full bg-[image:var(--gradient-sunset)] opacity-30 blur-2xl animate-glow-pulse" />
@@ -43,11 +46,22 @@ function NotFoundComponent() {
           />
         </div>
         <h1 className="font-display text-7xl font-bold gradient-text animate-fade-in-up">404</h1>
-        <h2 className="mt-4 font-display text-xl font-semibold animate-fade-in-up" style={{ animationDelay: "100ms" }}>Lost in space</h2>
-        <p className="mt-2 text-sm text-muted-foreground animate-fade-in-up" style={{ animationDelay: "200ms" }}>
+        <h2
+          className="mt-4 font-display text-xl font-semibold animate-fade-in-up"
+          style={{ animationDelay: "100ms" }}
+        >
+          Lost in space
+        </h2>
+        <p
+          className="mt-2 text-sm text-muted-foreground animate-fade-in-up"
+          style={{ animationDelay: "200ms" }}
+        >
           The page you're looking for drifted off the map. Let's get you back home.
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2 animate-fade-in-up" style={{ animationDelay: "300ms" }}>
+        <div
+          className="mt-6 flex flex-wrap justify-center gap-2 animate-fade-in-up"
+          style={{ animationDelay: "300ms" }}
+        >
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-[image:var(--gradient-sunset)] px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-glow transition-all hover:opacity-90 hover:scale-[1.03]"
@@ -114,7 +128,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "NexNish is your launchpad — premium digital products, expert web services, and free tools for creators and businesses.",
       },
       { name: "author", content: "NexNish" },
-      { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
+      {
+        name: "robots",
+        content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      },
       { property: "og:site_name", content: "NexNish" },
       { property: "og:type", content: "website" },
       { property: "og:title", content: "NexNish — Digital Products, Services & Tools" },
@@ -140,7 +157,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/site.webmanifest" },
-      { rel: "preload", as: "image", href: "/nexnish-horizontal-white-text.svg", type: "image/svg+xml", fetchPriority: "high" },
+      {
+        rel: "preload",
+        as: "image",
+        href: "/nexnish-horizontal-white-text.svg",
+        type: "image/svg+xml",
+        fetchPriority: "high",
+      },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

@@ -31,7 +31,13 @@ export const Route = createFileRoute("/")({
         content: "Digital products, web services and free tools — all in one place.",
       },
       { property: "og:url", content: SITE_URL },
-      ...ogImageMeta(ogImageUrl({ title: "Build · Sell · Grow", subtitle: "Digital products, web services & free tools — all in one place.", tag: "NexNish" })),
+      ...ogImageMeta(
+        ogImageUrl({
+          title: "Build · Sell · Grow",
+          subtitle: "Digital products, web services & free tools — all in one place.",
+          tag: "NexNish",
+        }),
+      ),
     ],
 
     links: [{ rel: "canonical", href: SITE_URL }],
@@ -68,37 +74,59 @@ function Index() {
       <TechMarquee />
 
       <SectionDivider label="01 · Ecosystem" />
-      <Reveal><BentoGrid /></Reveal>
+      <Reveal>
+        <BentoGrid />
+      </Reveal>
 
       <SectionDivider label="02 · Free Tools" />
-      <Reveal><PopularTools /></Reveal>
+      <Reveal>
+        <PopularTools />
+      </Reveal>
 
       <SectionDivider label="03 · Digital Assets" />
-      <Reveal><FeaturedProducts /></Reveal>
+      <Reveal>
+        <FeaturedProducts />
+      </Reveal>
 
       <SectionDivider label="04 · Web Engineering" />
-      <Reveal><FeaturedServices /></Reveal>
+      <Reveal>
+        <FeaturedServices />
+      </Reveal>
 
       <SectionDivider label="05 · Project Estimator" />
-      <Reveal><ProjectEstimator /></Reveal>
+      <Reveal>
+        <ProjectEstimator />
+      </Reveal>
 
       <SectionDivider label="06 · Agile Process" />
-      <Reveal><WorkflowTimeline /></Reveal>
+      <Reveal>
+        <WorkflowTimeline />
+      </Reveal>
 
       <SectionDivider label="07 · The Difference" />
-      <Reveal><AgencyComparison /></Reveal>
+      <Reveal>
+        <AgencyComparison />
+      </Reveal>
 
       <SectionDivider label="08 · Insights" />
-      <Reveal><LatestBlog /></Reveal>
+      <Reveal>
+        <LatestBlog />
+      </Reveal>
 
       <SectionDivider label="09 · Client Feedback" />
-      <Reveal><Testimonials /></Reveal>
+      <Reveal>
+        <Testimonials />
+      </Reveal>
 
       <SectionDivider label="10 · Knowledge Base" />
-      <Reveal><HomeFAQ /></Reveal>
+      <Reveal>
+        <HomeFAQ />
+      </Reveal>
 
       <SectionDivider label="Next Step · Launch With Us" variant="glow" />
-      <Reveal variant="scale"><CTABanner /></Reveal>
+      <Reveal variant="scale">
+        <CTABanner />
+      </Reveal>
     </div>
   );
 }

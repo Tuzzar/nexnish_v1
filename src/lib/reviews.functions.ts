@@ -5,11 +5,17 @@ import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 function serverPublicClient() {
-  return createClient<Database>(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
-  );
+  const supabaseUrl = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
+  const publishableKey =
+    process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+
+  if (!supabaseUrl || !publishableKey) {
+    throw new Error("Reviews database connection is not configured.");
+  }
+
+  return createClient<Database>(supabaseUrl, publishableKey, {
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+  });
 }
 
 export type PublicReview = {
@@ -31,15 +37,19 @@ export type AdminReview = PublicReview & {
 
 export const listApprovedReviews = createServerFn({ method: "GET" }).handler(
   async (): Promise<PublicReview[]> => {
-    const supabase = serverPublicClient();
-    const { data, error } = await supabase
-      .from("reviews_public")
-      .select("id,name,role,rating,quote,featured,created_at")
-      .order("featured", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(60);
-    if (error) throw new Error(error.message);
-    return (data ?? []) as PublicReview[];
+    try {
+      const supabase = serverPublicClient();
+      const { data, error } = await supabase
+        .from("reviews_public")
+        .select("id,name,role,rating,quote,featured,created_at")
+        .order("featured", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(60);
+      if (error) return [];
+      return (data ?? []) as PublicReview[];
+    } catch {
+      return [];
+    }
   },
 );
 
@@ -68,7 +78,10 @@ export const submitReview = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
-async function requireAdmin(ctx: { supabase: ReturnType<typeof serverPublicClient>; userId: string }) {
+async function requireAdmin(ctx: {
+  supabase: ReturnType<typeof serverPublicClient>;
+  userId: string;
+}) {
   const { data, error } = await ctx.supabase
     .from("user_roles")
     .select("role")

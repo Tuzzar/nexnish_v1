@@ -132,29 +132,7 @@ function PassportPhotoPage() {
   }, [originalUrl, cutoutUrl]);
 
   // Load image whenever active image changes
-  useEffect(() => {
-    const activeUrl = useCutout && cutoutUrl ? cutoutUrl : originalUrl;
-    if (!activeUrl) {
-      loadedImageRef.current = null;
-      renderCanvas();
-      return;
-    }
-
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      loadedImageRef.current = img;
-      renderCanvas();
-    };
-    img.src = activeUrl;
-  }, [cutoutUrl, originalUrl, useCutout]);
-
-  // Re-render canvas when options change
-  useEffect(() => {
-    renderCanvas();
-  }, [selectedPreset, bgColor, zoom, panX, panY, showFaceGuide]);
-
-  const renderCanvas = () => {
+  const renderCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -192,7 +170,30 @@ function PassportPhotoPage() {
       ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
       ctx.restore();
     }
-  };
+  }, [selectedPreset, bgColor, zoom, panX, panY]);
+
+  // Load and render image when source changes
+  useEffect(() => {
+    const activeUrl = useCutout && cutoutUrl ? cutoutUrl : originalUrl;
+    if (!activeUrl) {
+      loadedImageRef.current = null;
+      renderCanvas();
+      return;
+    }
+
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      loadedImageRef.current = img;
+      renderCanvas();
+    };
+    img.src = activeUrl;
+  }, [cutoutUrl, originalUrl, useCutout, renderCanvas]);
+
+  // Re-render canvas when options change
+  useEffect(() => {
+    renderCanvas();
+  }, [renderCanvas, showFaceGuide]);
 
   const handleFileSelect = async (file: File) => {
     if (!file.type.startsWith("image/")) {
@@ -236,7 +237,9 @@ function PassportPhotoPage() {
       celebrate("Background removed!", "Ready for passport sizing");
     } catch (err) {
       console.error("AI background removal error:", err);
-      setError("Auto background removal failed. You can still use the original photo with zoom & crop.");
+      setError(
+        "Auto background removal failed. You can still use the original photo with zoom & crop.",
+      );
       setUseCutout(false);
     } finally {
       setIsProcessing(false);
@@ -337,18 +340,22 @@ function PassportPhotoPage() {
       sheetH - 25,
     );
 
-    sheetCanvas.toBlob((blob) => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${fileName}-printable-4x6-sheet.jpg`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      celebrate("Print Sheet Ready!", "4x6 photo sheet saved");
-    }, "image/jpeg", 0.95);
+    sheetCanvas.toBlob(
+      (blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${fileName}-printable-4x6-sheet.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        celebrate("Print Sheet Ready!", "4x6 photo sheet saved");
+      },
+      "image/jpeg",
+      0.95,
+    );
   };
 
   return (
@@ -363,7 +370,8 @@ function PassportPhotoPage() {
           to="/tools"
           className="group mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
         >
-          <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> All tools
+          <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> All
+          tools
         </Link>
 
         {/* Hero Header */}
@@ -375,7 +383,8 @@ function PassportPhotoPage() {
             Create <span className="gradient-text">Passport Photos</span> in Seconds
           </h1>
           <p className="mt-3 text-base text-muted-foreground sm:text-lg">
-            Upload your portrait — our browser-based AI removes the background, applies official white/blue colors, and formats exact passport sizes. 100% private.
+            Upload your portrait — our browser-based AI removes the background, applies official
+            white/blue colors, and formats exact passport sizes. 100% private.
           </p>
         </header>
 
@@ -419,14 +428,23 @@ function PassportPhotoPage() {
               </div>
               <h3 className="mt-5 font-display text-xl font-semibold">Upload your photo</h3>
               <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-                Drag & drop your portrait photo here, or click to browse. Supports JPG, PNG, and WebP.
+                Drag & drop your portrait photo here, or click to browse. Supports JPG, PNG, and
+                WebP.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
-                <span className="rounded-full bg-surface px-3 py-1 border border-border">AI Background Removal</span>
-                <span className="rounded-full bg-surface px-3 py-1 border border-border">BD 45x35mm</span>
-                <span className="rounded-full bg-surface px-3 py-1 border border-border">US 2x2 inch</span>
-                <span className="rounded-full bg-surface px-3 py-1 border border-border">Zero Server Uploads</span>
+                <span className="rounded-full bg-surface px-3 py-1 border border-border">
+                  AI Background Removal
+                </span>
+                <span className="rounded-full bg-surface px-3 py-1 border border-border">
+                  BD 45x35mm
+                </span>
+                <span className="rounded-full bg-surface px-3 py-1 border border-border">
+                  US 2x2 inch
+                </span>
+                <span className="rounded-full bg-surface px-3 py-1 border border-border">
+                  Zero Server Uploads
+                </span>
               </div>
             </div>
           ) : (
@@ -474,7 +492,9 @@ function PassportPhotoPage() {
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm">
                       <Loader2 className="h-10 w-10 animate-spin text-primary" />
                       <p className="mt-3 font-medium text-sm text-foreground">{processStatus}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">Running client-side AI...</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Running client-side AI...
+                      </p>
                     </div>
                   )}
                 </div>
@@ -524,7 +544,9 @@ function PassportPhotoPage() {
 
                   {/* 1. Passport Size Preset Selector */}
                   <div>
-                    <Label className="font-display text-sm font-semibold">1. Select Photo Size</Label>
+                    <Label className="font-display text-sm font-semibold">
+                      1. Select Photo Size
+                    </Label>
                     <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
                       {PRESETS.map((preset) => {
                         const isSelected = selectedPreset.id === preset.id;
@@ -550,13 +572,17 @@ function PassportPhotoPage() {
                         );
                       })}
                     </div>
-                    <p className="mt-1.5 text-xs text-muted-foreground">{selectedPreset.description}</p>
+                    <p className="mt-1.5 text-xs text-muted-foreground">
+                      {selectedPreset.description}
+                    </p>
                   </div>
 
                   {/* 2. Background Color Picker */}
                   <div>
                     <div className="flex items-center justify-between">
-                      <Label className="font-display text-sm font-semibold">2. Background Color</Label>
+                      <Label className="font-display text-sm font-semibold">
+                        2. Background Color
+                      </Label>
                       {cutoutUrl && (
                         <button
                           type="button"
@@ -597,7 +623,9 @@ function PassportPhotoPage() {
                           className="h-5 w-5 cursor-pointer rounded-full border-0 bg-transparent p-0"
                           title="Custom Color"
                         />
-                        <span className="text-[11px] uppercase font-mono text-muted-foreground">{bgColor}</span>
+                        <span className="text-[11px] uppercase font-mono text-muted-foreground">
+                          {bgColor}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -606,7 +634,9 @@ function PassportPhotoPage() {
                   <div>
                     <div className="flex items-center justify-between text-xs font-medium">
                       <Label className="font-display text-sm font-semibold">3. Zoom & Scale</Label>
-                      <span className="font-mono text-muted-foreground">{Math.round(zoom * 100)}%</span>
+                      <span className="font-mono text-muted-foreground">
+                        {Math.round(zoom * 100)}%
+                      </span>
                     </div>
                     <div className="mt-3 flex items-center gap-3">
                       <ZoomOut className="h-4 w-4 text-muted-foreground" />
@@ -677,7 +707,9 @@ function PassportPhotoPage() {
                   </div>
 
                   <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
-                    <span>File: {fileName} ({formatBytes(fileSize)})</span>
+                    <span>
+                      File: {fileName} ({formatBytes(fileSize)})
+                    </span>
                     <button
                       type="button"
                       onClick={() => {
@@ -704,7 +736,8 @@ function PassportPhotoPage() {
             </div>
             <h3 className="mt-4 font-display text-base font-semibold">Automatic AI Segmentation</h3>
             <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">
-              Detects hair, clothes, and shoulders with high accuracy and strips the background right in your browser.
+              Detects hair, clothes, and shoulders with high accuracy and strips the background
+              right in your browser.
             </p>
           </div>
 
@@ -712,9 +745,12 @@ function PassportPhotoPage() {
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
               <UserCheck className="h-5 w-5" />
             </div>
-            <h3 className="mt-4 font-display text-base font-semibold">Official Passport Guidelines</h3>
+            <h3 className="mt-4 font-display text-base font-semibold">
+              Official Passport Guidelines
+            </h3>
             <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">
-              Preset dimensions for Bangladesh e-Passport (45×35mm), US/Universal Visa (2×2"), and Stamp sizes at crisp 300 DPI.
+              Preset dimensions for Bangladesh e-Passport (45×35mm), US/Universal Visa (2×2"), and
+              Stamp sizes at crisp 300 DPI.
             </p>
           </div>
 
@@ -722,32 +758,49 @@ function PassportPhotoPage() {
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
               <Grid3X3 className="h-5 w-5" />
             </div>
-            <h3 className="mt-4 font-display text-base font-semibold">Printable 4×6" Photo Sheet</h3>
+            <h3 className="mt-4 font-display text-base font-semibold">
+              Printable 4×6" Photo Sheet
+            </h3>
             <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">
-              Export 6-8 photos laid out on a standard 4x6 inch studio paper size with cutting guides to save printing costs.
+              Export 6-8 photos laid out on a standard 4x6 inch studio paper size with cutting
+              guides to save printing costs.
             </p>
           </div>
         </section>
 
         {/* Tips for a Perfect Passport Photo */}
         <section className="mt-12 rounded-2xl border border-border bg-surface/50 p-6 sm:p-8">
-          <h2 className="font-display text-lg font-semibold">Tips for a 100% Compliant Passport Photo</h2>
+          <h2 className="font-display text-lg font-semibold">
+            Tips for a 100% Compliant Passport Photo
+          </h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 text-xs text-muted-foreground">
             <li className="flex items-start gap-2">
               <Check className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
-              <span><strong>Face Forward:</strong> Look directly into the camera with both ears and shoulders visible.</span>
+              <span>
+                <strong>Face Forward:</strong> Look directly into the camera with both ears and
+                shoulders visible.
+              </span>
             </li>
             <li className="flex items-start gap-2">
               <Check className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
-              <span><strong>Neutral Expression:</strong> Keep your mouth closed and eyes completely open.</span>
+              <span>
+                <strong>Neutral Expression:</strong> Keep your mouth closed and eyes completely
+                open.
+              </span>
             </li>
             <li className="flex items-start gap-2">
               <Check className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
-              <span><strong>Good Lighting:</strong> Ensure even lighting on your face with no heavy shadows on the cheeks or neck.</span>
+              <span>
+                <strong>Good Lighting:</strong> Ensure even lighting on your face with no heavy
+                shadows on the cheeks or neck.
+              </span>
             </li>
             <li className="flex items-start gap-2">
               <Check className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
-              <span><strong>Contrasting Clothes:</strong> Wear colored clothes so you stand out cleanly against a white or blue background.</span>
+              <span>
+                <strong>Contrasting Clothes:</strong> Wear colored clothes so you stand out cleanly
+                against a white or blue background.
+              </span>
             </li>
           </ul>
         </section>

@@ -20,17 +20,34 @@ export const Route = createFileRoute("/rss.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const supabase = createClient<Database>(
-          process.env.SUPABASE_URL!,
-          process.env.SUPABASE_PUBLISHABLE_KEY!,
-          { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
-        );
-        const { data } = await supabase
-          .from("blog_posts")
-          .select("slug,title,excerpt,category,author,published_at")
-          .eq("published", true)
-          .order("published_at", { ascending: false });
-        const posts = data ?? [];
+        const supabaseUrl = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
+        const supabaseKey =
+          process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+
+        let posts: {
+          slug: string;
+          title: string;
+          excerpt: string;
+          category: string;
+          author: string;
+          published_at: string | null;
+        }[] = [];
+
+        if (supabaseUrl && supabaseKey) {
+          try {
+            const supabase = createClient<Database>(supabaseUrl, supabaseKey, {
+              auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+            });
+            const { data } = await supabase
+              .from("blog_posts")
+              .select("slug,title,excerpt,category,author,published_at")
+              .eq("published", true)
+              .order("published_at", { ascending: false });
+            posts = data ?? [];
+          } catch {
+            posts = [];
+          }
+        }
 
         const items = posts.map((p) => {
           const link = `${BASE_URL}/blog/${p.slug}`;

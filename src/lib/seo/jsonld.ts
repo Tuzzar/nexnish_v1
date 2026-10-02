@@ -25,7 +25,6 @@ export function ogImageMeta(url: string) {
   ];
 }
 
-
 export interface Crumb {
   name: string;
   path: string; // absolute path like "/products"

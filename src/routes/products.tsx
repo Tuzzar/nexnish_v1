@@ -20,7 +20,13 @@ export const Route = createFileRoute("/products")({
         content: "Templates, e-books, AI prompts and ready-made scripts — instant download.",
       },
       { property: "og:url", content: "https://nexnish.lovable.app/products" },
-      ...ogImageMeta(ogImageUrl({ title: "Digital Products", subtitle: "Templates, e-books, AI prompts & scripts — instant download.", tag: "Products" })),
+      ...ogImageMeta(
+        ogImageUrl({
+          title: "Digital Products",
+          subtitle: "Templates, e-books, AI prompts & scripts — instant download.",
+          tag: "Products",
+        }),
+      ),
     ],
 
     links: [{ rel: "canonical", href: "https://nexnish.lovable.app/products" }],
@@ -79,7 +85,8 @@ function ProductsPage() {
           Build faster with <span className="gradient-text">ready-made assets</span>
         </h1>
         <p className="mt-4 text-muted-foreground">
-          Hand-crafted templates, e-books, AI prompts and scripts — instant download, lifetime updates.
+          Hand-crafted templates, e-books, AI prompts and scripts — instant download, lifetime
+          updates.
         </p>
       </header>
 
@@ -162,9 +169,13 @@ function ProductsPage() {
               <p className="mt-2 text-sm text-muted-foreground">{p.description}</p>
               <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
                 <div className="flex items-baseline gap-2">
-                  <span className="gradient-text font-display text-xl font-bold">৳ {p.price.toLocaleString()}</span>
+                  <span className="gradient-text font-display text-xl font-bold">
+                    ৳ {p.price.toLocaleString()}
+                  </span>
                   {p.oldPrice && (
-                    <span className="text-xs text-muted-foreground line-through">৳ {p.oldPrice.toLocaleString()}</span>
+                    <span className="text-xs text-muted-foreground line-through">
+                      ৳ {p.oldPrice.toLocaleString()}
+                    </span>
                   )}
                 </div>
                 <Link
