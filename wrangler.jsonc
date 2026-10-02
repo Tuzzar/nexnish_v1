@@ -3,9 +3,9 @@
   "name": "nexnish-your-project-playground",
   "compatibility_date": "2026-06-25",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "dist/server/server.js",
+  "main": ".output/server/index.mjs",
   "assets": {
-    "directory": "dist/client"
+    "directory": ".output/public"
   },
   "observability": {
     "enabled": true

@@ -20,6 +20,10 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Bun lockfiles (use npm package-lock.json)
+bun.lock*
+bunfig.toml
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
