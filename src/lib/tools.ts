@@ -1,4 +1,18 @@
-import { Type, Repeat, QrCode, Palette, ImageDown, Link as LinkIcon, Scissors, Camera, Focus, type LucideIcon } from "lucide-react";
+import {
+  Type,
+  Repeat,
+  QrCode,
+  Palette,
+  ImageDown,
+  Link as LinkIcon,
+  Scissors,
+  Camera,
+  Focus,
+  FileSpreadsheet,
+  Files,
+  PenTool,
+  type LucideIcon,
+} from "lucide-react";
 
 export type Tool = {
   slug: string;
@@ -9,6 +23,27 @@ export type Tool = {
 };
 
 export const TOOLS: Tool[] = [
+  {
+    slug: "invoice-generator",
+    to: "/tools/invoice-generator",
+    title: "Invoice Generator (PDF)",
+    description: "Generate clean, customizable PDF invoices for clients and freelancers in seconds.",
+    icon: FileSpreadsheet,
+  },
+  {
+    slug: "pdf-tools",
+    to: "/tools/pdf-tools",
+    title: "PDF Merger & Splitter",
+    description: "Combine multiple PDF documents or extract selected page ranges completely offline.",
+    icon: Files,
+  },
+  {
+    slug: "signature-pad",
+    to: "/tools/signature-pad",
+    title: "Digital Signature Pad",
+    description: "Draw and download crisp transparent digital signatures for contracts and documents.",
+    icon: PenTool,
+  },
   {
     slug: "image-compressor",
     to: "/tools/image-compressor",

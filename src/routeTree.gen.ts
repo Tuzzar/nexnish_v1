@@ -33,9 +33,12 @@ import { Route as ToolsBgRemoverRouteImport } from './routes/tools.bg-remover'
 import { Route as ToolsColorPaletteRouteImport } from './routes/tools.color-palette'
 import { Route as ToolsImageCompressorRouteImport } from './routes/tools.image-compressor'
 import { Route as ToolsImageConverterRouteImport } from './routes/tools.image-converter'
+import { Route as ToolsInvoiceGeneratorRouteImport } from './routes/tools.invoice-generator'
 import { Route as ToolsPassportPhotoRouteImport } from './routes/tools.passport-photo'
+import { Route as ToolsPdfToolsRouteImport } from './routes/tools.pdf-tools'
 import { Route as ToolsPhotoEnhancerRouteImport } from './routes/tools.photo-enhancer'
 import { Route as ToolsQrGeneratorRouteImport } from './routes/tools.qr-generator'
+import { Route as ToolsSignaturePadRouteImport } from './routes/tools.signature-pad'
 import { Route as ToolsSlugGeneratorRouteImport } from './routes/tools.slug-generator'
 import { Route as ToolsWordCounterRouteImport } from './routes/tools.word-counter'
 import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
@@ -160,9 +163,19 @@ const ToolsImageConverterRoute = ToolsImageConverterRouteImport.update({
   path: '/image-converter',
   getParentRoute: () => ToolsRoute,
 } as any)
+const ToolsInvoiceGeneratorRoute = ToolsInvoiceGeneratorRouteImport.update({
+  id: '/invoice-generator',
+  path: '/invoice-generator',
+  getParentRoute: () => ToolsRoute,
+} as any)
 const ToolsPassportPhotoRoute = ToolsPassportPhotoRouteImport.update({
   id: '/passport-photo',
   path: '/passport-photo',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsPdfToolsRoute = ToolsPdfToolsRouteImport.update({
+  id: '/pdf-tools',
+  path: '/pdf-tools',
   getParentRoute: () => ToolsRoute,
 } as any)
 const ToolsPhotoEnhancerRoute = ToolsPhotoEnhancerRouteImport.update({
@@ -173,6 +186,11 @@ const ToolsPhotoEnhancerRoute = ToolsPhotoEnhancerRouteImport.update({
 const ToolsQrGeneratorRoute = ToolsQrGeneratorRouteImport.update({
   id: '/qr-generator',
   path: '/qr-generator',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsSignaturePadRoute = ToolsSignaturePadRouteImport.update({
+  id: '/signature-pad',
+  path: '/signature-pad',
   getParentRoute: () => ToolsRoute,
 } as any)
 const ToolsSlugGeneratorRoute = ToolsSlugGeneratorRouteImport.update({
@@ -219,9 +237,12 @@ export interface FileRoutesByFullPath {
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
   '/tools/image-converter': typeof ToolsImageConverterRoute
+  '/tools/invoice-generator': typeof ToolsInvoiceGeneratorRoute
   '/tools/passport-photo': typeof ToolsPassportPhotoRoute
+  '/tools/pdf-tools': typeof ToolsPdfToolsRoute
   '/tools/photo-enhancer': typeof ToolsPhotoEnhancerRoute
   '/tools/qr-generator': typeof ToolsQrGeneratorRoute
+  '/tools/signature-pad': typeof ToolsSignaturePadRoute
   '/tools/slug-generator': typeof ToolsSlugGeneratorRoute
   '/tools/word-counter': typeof ToolsWordCounterRoute
   '/blog/': typeof BlogIndexRoute
@@ -250,9 +271,12 @@ export interface FileRoutesByTo {
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
   '/tools/image-converter': typeof ToolsImageConverterRoute
+  '/tools/invoice-generator': typeof ToolsInvoiceGeneratorRoute
   '/tools/passport-photo': typeof ToolsPassportPhotoRoute
+  '/tools/pdf-tools': typeof ToolsPdfToolsRoute
   '/tools/photo-enhancer': typeof ToolsPhotoEnhancerRoute
   '/tools/qr-generator': typeof ToolsQrGeneratorRoute
+  '/tools/signature-pad': typeof ToolsSignaturePadRoute
   '/tools/slug-generator': typeof ToolsSlugGeneratorRoute
   '/tools/word-counter': typeof ToolsWordCounterRoute
   '/blog': typeof BlogIndexRoute
@@ -284,9 +308,12 @@ export interface FileRoutesById {
   '/tools/color-palette': typeof ToolsColorPaletteRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
   '/tools/image-converter': typeof ToolsImageConverterRoute
+  '/tools/invoice-generator': typeof ToolsInvoiceGeneratorRoute
   '/tools/passport-photo': typeof ToolsPassportPhotoRoute
+  '/tools/pdf-tools': typeof ToolsPdfToolsRoute
   '/tools/photo-enhancer': typeof ToolsPhotoEnhancerRoute
   '/tools/qr-generator': typeof ToolsQrGeneratorRoute
+  '/tools/signature-pad': typeof ToolsSignaturePadRoute
   '/tools/slug-generator': typeof ToolsSlugGeneratorRoute
   '/tools/word-counter': typeof ToolsWordCounterRoute
   '/blog/': typeof BlogIndexRoute
@@ -318,9 +345,12 @@ export interface FileRouteTypes {
     | '/tools/color-palette'
     | '/tools/image-compressor'
     | '/tools/image-converter'
+    | '/tools/invoice-generator'
     | '/tools/passport-photo'
+    | '/tools/pdf-tools'
     | '/tools/photo-enhancer'
     | '/tools/qr-generator'
+    | '/tools/signature-pad'
     | '/tools/slug-generator'
     | '/tools/word-counter'
     | '/blog/'
@@ -349,9 +379,12 @@ export interface FileRouteTypes {
     | '/tools/color-palette'
     | '/tools/image-compressor'
     | '/tools/image-converter'
+    | '/tools/invoice-generator'
     | '/tools/passport-photo'
+    | '/tools/pdf-tools'
     | '/tools/photo-enhancer'
     | '/tools/qr-generator'
+    | '/tools/signature-pad'
     | '/tools/slug-generator'
     | '/tools/word-counter'
     | '/blog'
@@ -382,9 +415,12 @@ export interface FileRouteTypes {
     | '/tools/color-palette'
     | '/tools/image-compressor'
     | '/tools/image-converter'
+    | '/tools/invoice-generator'
     | '/tools/passport-photo'
+    | '/tools/pdf-tools'
     | '/tools/photo-enhancer'
     | '/tools/qr-generator'
+    | '/tools/signature-pad'
     | '/tools/slug-generator'
     | '/tools/word-counter'
     | '/blog/'
@@ -583,11 +619,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsImageConverterRouteImport
       parentRoute: typeof ToolsRoute
     }
+    '/tools/invoice-generator': {
+      id: '/tools/invoice-generator'
+      path: '/invoice-generator'
+      fullPath: '/tools/invoice-generator'
+      preLoaderRoute: typeof ToolsInvoiceGeneratorRouteImport
+      parentRoute: typeof ToolsRoute
+    }
     '/tools/passport-photo': {
       id: '/tools/passport-photo'
       path: '/passport-photo'
       fullPath: '/tools/passport-photo'
       preLoaderRoute: typeof ToolsPassportPhotoRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/pdf-tools': {
+      id: '/tools/pdf-tools'
+      path: '/pdf-tools'
+      fullPath: '/tools/pdf-tools'
+      preLoaderRoute: typeof ToolsPdfToolsRouteImport
       parentRoute: typeof ToolsRoute
     }
     '/tools/photo-enhancer': {
@@ -602,6 +652,13 @@ declare module '@tanstack/react-router' {
       path: '/qr-generator'
       fullPath: '/tools/qr-generator'
       preLoaderRoute: typeof ToolsQrGeneratorRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/signature-pad': {
+      id: '/tools/signature-pad'
+      path: '/signature-pad'
+      fullPath: '/tools/signature-pad'
+      preLoaderRoute: typeof ToolsSignaturePadRouteImport
       parentRoute: typeof ToolsRoute
     }
     '/tools/slug-generator': {
@@ -667,9 +724,12 @@ interface ToolsRouteChildren {
   ToolsColorPaletteRoute: typeof ToolsColorPaletteRoute
   ToolsImageCompressorRoute: typeof ToolsImageCompressorRoute
   ToolsImageConverterRoute: typeof ToolsImageConverterRoute
+  ToolsInvoiceGeneratorRoute: typeof ToolsInvoiceGeneratorRoute
   ToolsPassportPhotoRoute: typeof ToolsPassportPhotoRoute
+  ToolsPdfToolsRoute: typeof ToolsPdfToolsRoute
   ToolsPhotoEnhancerRoute: typeof ToolsPhotoEnhancerRoute
   ToolsQrGeneratorRoute: typeof ToolsQrGeneratorRoute
+  ToolsSignaturePadRoute: typeof ToolsSignaturePadRoute
   ToolsSlugGeneratorRoute: typeof ToolsSlugGeneratorRoute
   ToolsWordCounterRoute: typeof ToolsWordCounterRoute
   ToolsIndexRoute: typeof ToolsIndexRoute
@@ -680,9 +740,12 @@ const ToolsRouteChildren: ToolsRouteChildren = {
   ToolsColorPaletteRoute: ToolsColorPaletteRoute,
   ToolsImageCompressorRoute: ToolsImageCompressorRoute,
   ToolsImageConverterRoute: ToolsImageConverterRoute,
+  ToolsInvoiceGeneratorRoute: ToolsInvoiceGeneratorRoute,
   ToolsPassportPhotoRoute: ToolsPassportPhotoRoute,
+  ToolsPdfToolsRoute: ToolsPdfToolsRoute,
   ToolsPhotoEnhancerRoute: ToolsPhotoEnhancerRoute,
   ToolsQrGeneratorRoute: ToolsQrGeneratorRoute,
+  ToolsSignaturePadRoute: ToolsSignaturePadRoute,
   ToolsSlugGeneratorRoute: ToolsSlugGeneratorRoute,
   ToolsWordCounterRoute: ToolsWordCounterRoute,
   ToolsIndexRoute: ToolsIndexRoute,
