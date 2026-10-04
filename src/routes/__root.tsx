@@ -213,11 +213,17 @@ function RootShell({ children }: { children: ReactNode }) {
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                var theme = localStorage.getItem('nexnish-theme');
+                var legacy = localStorage.getItem('nexnish-theme');
+                if (legacy) {
+                  localStorage.removeItem('nexnish-theme');
+                }
+                var theme = localStorage.getItem('nexnish-theme-v2');
                 if (theme === 'light') {
                   document.documentElement.classList.remove('dark');
+                  document.documentElement.classList.add('light');
                 } else {
                   document.documentElement.classList.add('dark');
+                  document.documentElement.classList.remove('light');
                 }
               } catch (e) {}
             `,
