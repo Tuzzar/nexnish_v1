@@ -16,6 +16,7 @@ import {
   Check,
   ExternalLink,
 } from "lucide-react";
+import { ToolArtwork } from "@/components/tools/ToolArtwork";
 
 type TabId = "engineering" | "tools" | "products";
 
@@ -238,38 +239,36 @@ export function HeroCanvas() {
 
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4">
                 <span className="text-xs text-muted-foreground">
-                  + 8 more instant utilities: Image Compressor, AI Photo Enhancer, BG Remover, QR Generator...
+                  + 8 more instant utilities: Image Compressor, BG Remover, QR Generator, Color Palette...
                 </span>
                 <Link
                   to="/tools"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
                 >
-                  View All Free Tools <ExternalLink className="h-3.5 w-3.5" />
+                  View All 12 Free Tools <ExternalLink className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
 
-            {/* Quick Tool Showcase Grid */}
+            {/* Quick Tool Showcase Grid with Digital Art */}
             <div className="grid grid-cols-2 gap-3 lg:col-span-5">
               {[
-                { title: "Photo Enhancer", desc: "Sharpen & upscale low-res photos", to: "/tools/photo-enhancer", icon: Focus },
-                { title: "Passport Photo", desc: "Auto background & 300 DPI crop", to: "/tools/passport-photo", icon: Cpu },
-                { title: "Image Compressor", desc: "Shrink up to 90% in browser", to: "/tools/image-compressor", icon: Layers },
-                { title: "Background Remover", desc: "Erase photo backgrounds locally", to: "/tools/bg-remover", icon: Scissors },
+                { title: "Invoice Generator", desc: "PDF invoices with auto calculation", to: "/tools/invoice-generator", slug: "invoice-generator" },
+                { title: "Signature Pad", desc: "Transparent digital signatures", to: "/tools/signature-pad", slug: "signature-pad" },
+                { title: "PDF Merger", desc: "Combine & split PDFs offline", to: "/tools/pdf-tools", slug: "pdf-tools" },
+                { title: "Photo Enhancer", desc: "Sharpen & upscale low-res photos", to: "/tools/photo-enhancer", slug: "photo-enhancer" },
               ].map((tool) => (
                 <Link
                   key={tool.title}
                   to={tool.to}
-                  className="group flex flex-col justify-between rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/50 hover:shadow-soft"
+                  className="group flex flex-col justify-between rounded-xl border border-border/80 bg-card p-3 transition-all hover:border-primary/50 hover:shadow-soft"
                 >
-                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                    <tool.icon className="h-4 w-4" />
-                  </div>
-                  <div className="mt-3">
+                  <ToolArtwork slug={tool.slug} className="mb-2 !p-2 !h-24 flex items-center justify-center" />
+                  <div className="mt-1">
                     <p className="font-display text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
                       {tool.title}
                     </p>
-                    <p className="mt-1 text-[10px] text-muted-foreground line-clamp-2">{tool.desc}</p>
+                    <p className="mt-0.5 text-[10px] text-muted-foreground line-clamp-1">{tool.desc}</p>
                   </div>
                 </Link>
               ))}

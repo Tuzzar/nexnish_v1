@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { TOOLS } from "@/lib/tools";
+import { ToolArtwork } from "@/components/tools/ToolArtwork";
 import { breadcrumbLd, itemListLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/tools/")({
@@ -75,32 +76,36 @@ function ToolsIndex() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search all 10 tools..."
+            placeholder={`Search all ${TOOLS.length} tools...`}
             className="w-full rounded-xl border border-border bg-card py-2.5 pl-10 pr-4 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary shadow-soft"
           />
         </div>
       </div>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {filteredTools.map((tool) => (
           <Link
             key={tool.slug}
             to={tool.to}
-            className="group flex flex-col gap-3 rounded-2xl border border-border bg-card p-6 transition-all hover:-translate-y-1 hover:border-primary/50 hover:shadow-elevated"
+            className="group flex flex-col rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-elevated"
           >
+            {/* Visual Digital Art Illustration Header */}
+            <ToolArtwork slug={tool.slug} className="mb-4" />
+
             <div className="flex items-center justify-between">
-              <div className="grid h-12 w-12 place-items-center rounded-xl bg-accent text-primary transition-colors group-hover:bg-[image:var(--gradient-sunset)] group-hover:text-primary-foreground">
+              <div className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-primary transition-colors group-hover:bg-[image:var(--gradient-sunset)] group-hover:text-primary-foreground">
                 <tool.icon className="h-5 w-5" />
               </div>
               <span className="rounded-full bg-surface px-2.5 py-1 text-[10px] font-medium text-muted-foreground group-hover:text-primary transition-colors">
-                Free · No signup
+                Free · In-Browser
               </span>
             </div>
-            <h2 className="mt-2 font-display text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
+
+            <h2 className="mt-3 font-display text-base font-bold text-foreground group-hover:text-primary transition-colors">
               {tool.title}
             </h2>
-            <p className="text-xs text-muted-foreground leading-relaxed">{tool.description}</p>
-            <span className="mt-auto pt-3 text-xs font-semibold text-primary inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+            <p className="mt-1 text-xs text-muted-foreground leading-relaxed line-clamp-2">{tool.description}</p>
+            <span className="mt-auto pt-4 text-xs font-semibold text-primary inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
               Open Tool →
             </span>
           </Link>
