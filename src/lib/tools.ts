@@ -1,4 +1,4 @@
-import { Type, Repeat, QrCode, Palette, ImageDown, Link as LinkIcon, Scissors, ShieldCheck, Camera, Focus, type LucideIcon } from "lucide-react";
+import { Type, Repeat, QrCode, Palette, ImageDown, Link as LinkIcon, Scissors, Camera, Focus, type LucideIcon } from "lucide-react";
 
 export type Tool = {
   slug: string;
@@ -29,13 +29,6 @@ export const TOOLS: Tool[] = [
     title: "Background Remover",
     description: "Remove image backgrounds instantly in your browser — no signup.",
     icon: Scissors,
-  },
-  {
-    slug: "courier-check",
-    to: "/tools/courier-check",
-    title: "Courier Fraud Check (BD)",
-    description: "Check any BD phone number's parcel history across Pathao, Steadfast, RedX & more.",
-    icon: ShieldCheck,
   },
   {
     slug: "word-counter",

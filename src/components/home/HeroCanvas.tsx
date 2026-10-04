@@ -10,7 +10,7 @@ import {
   ArrowRight,
   Terminal,
   Zap,
-  ShieldCheck,
+  Scissors,
   Cpu,
   Copy,
   Check,
@@ -238,13 +238,13 @@ export function HeroCanvas() {
 
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4">
                 <span className="text-xs text-muted-foreground">
-                  + 9 more instant utilities: Image Compressor, AI Photo Enhancer, BG Remover, Courier Check...
+                  + 8 more instant utilities: Image Compressor, AI Photo Enhancer, BG Remover, QR Generator...
                 </span>
                 <Link
                   to="/tools"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
                 >
-                  View All 10 Free Tools <ExternalLink className="h-3.5 w-3.5" />
+                  View All Free Tools <ExternalLink className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
@@ -255,7 +255,7 @@ export function HeroCanvas() {
                 { title: "Photo Enhancer", desc: "Sharpen & upscale low-res photos", to: "/tools/photo-enhancer", icon: Focus },
                 { title: "Passport Photo", desc: "Auto background & 300 DPI crop", to: "/tools/passport-photo", icon: Cpu },
                 { title: "Image Compressor", desc: "Shrink up to 90% in browser", to: "/tools/image-compressor", icon: Layers },
-                { title: "Courier Fraud Check", desc: "Check BD parcel history", to: "/tools/courier-check", icon: ShieldCheck },
+                { title: "Background Remover", desc: "Erase photo backgrounds locally", to: "/tools/bg-remover", icon: Scissors },
               ].map((tool) => (
                 <Link
                   key={tool.title}

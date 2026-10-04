@@ -35,7 +35,6 @@ const staticEntries: SitemapEntry[] = [
   { path: "/tools/image-compressor", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
   { path: "/tools/image-converter", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
   { path: "/tools/bg-remover", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
-  { path: "/tools/courier-check", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
   { path: "/tools/word-counter", lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
   { path: "/tools/qr-generator", lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
   { path: "/tools/color-palette", lastmod: todayIso, changefreq: "monthly", priority: "0.7" },

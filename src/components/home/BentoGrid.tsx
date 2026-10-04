@@ -98,10 +98,10 @@ export function BentoGrid() {
             </div>
 
             <h3 className="mt-4 font-display text-xl font-bold tracking-tight text-foreground">
-              10+ Client-Side Tools
+              Client-Side Browser Tools
             </h3>
             <p className="mt-2 text-xs text-muted-foreground leading-relaxed sm:text-sm">
-              Image compressor, passport photo maker, AI photo enhancer, and BD courier fraud checks. Everything executes directly inside your browser.
+              Image compressor, passport photo maker, AI photo enhancer, and background remover. Everything executes directly inside your browser.
             </p>
 
             <div className="mt-5 space-y-2 rounded-xl border border-border/70 bg-surface/60 p-3.5 text-xs">

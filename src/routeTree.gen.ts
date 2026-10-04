@@ -31,7 +31,6 @@ import { Route as PortfolioSlugRouteImport } from './routes/portfolio.$slug'
 import { Route as ToolsIndexRouteImport } from './routes/tools.index'
 import { Route as ToolsBgRemoverRouteImport } from './routes/tools.bg-remover'
 import { Route as ToolsColorPaletteRouteImport } from './routes/tools.color-palette'
-import { Route as ToolsCourierCheckRouteImport } from './routes/tools.courier-check'
 import { Route as ToolsImageCompressorRouteImport } from './routes/tools.image-compressor'
 import { Route as ToolsImageConverterRouteImport } from './routes/tools.image-converter'
 import { Route as ToolsPassportPhotoRouteImport } from './routes/tools.passport-photo'
@@ -151,11 +150,6 @@ const ToolsColorPaletteRoute = ToolsColorPaletteRouteImport.update({
   path: '/color-palette',
   getParentRoute: () => ToolsRoute,
 } as any)
-const ToolsCourierCheckRoute = ToolsCourierCheckRouteImport.update({
-  id: '/courier-check',
-  path: '/courier-check',
-  getParentRoute: () => ToolsRoute,
-} as any)
 const ToolsImageCompressorRoute = ToolsImageCompressorRouteImport.update({
   id: '/image-compressor',
   path: '/image-compressor',
@@ -223,7 +217,6 @@ export interface FileRoutesByFullPath {
   '/portfolio/$slug': typeof PortfolioSlugRoute
   '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
-  '/tools/courier-check': typeof ToolsCourierCheckRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
   '/tools/image-converter': typeof ToolsImageConverterRoute
   '/tools/passport-photo': typeof ToolsPassportPhotoRoute
@@ -255,7 +248,6 @@ export interface FileRoutesByTo {
   '/portfolio/$slug': typeof PortfolioSlugRoute
   '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
-  '/tools/courier-check': typeof ToolsCourierCheckRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
   '/tools/image-converter': typeof ToolsImageConverterRoute
   '/tools/passport-photo': typeof ToolsPassportPhotoRoute
@@ -290,7 +282,6 @@ export interface FileRoutesById {
   '/portfolio/$slug': typeof PortfolioSlugRoute
   '/tools/bg-remover': typeof ToolsBgRemoverRoute
   '/tools/color-palette': typeof ToolsColorPaletteRoute
-  '/tools/courier-check': typeof ToolsCourierCheckRoute
   '/tools/image-compressor': typeof ToolsImageCompressorRoute
   '/tools/image-converter': typeof ToolsImageConverterRoute
   '/tools/passport-photo': typeof ToolsPassportPhotoRoute
@@ -325,7 +316,6 @@ export interface FileRouteTypes {
     | '/portfolio/$slug'
     | '/tools/bg-remover'
     | '/tools/color-palette'
-    | '/tools/courier-check'
     | '/tools/image-compressor'
     | '/tools/image-converter'
     | '/tools/passport-photo'
@@ -357,7 +347,6 @@ export interface FileRouteTypes {
     | '/portfolio/$slug'
     | '/tools/bg-remover'
     | '/tools/color-palette'
-    | '/tools/courier-check'
     | '/tools/image-compressor'
     | '/tools/image-converter'
     | '/tools/passport-photo'
@@ -391,7 +380,6 @@ export interface FileRouteTypes {
     | '/portfolio/$slug'
     | '/tools/bg-remover'
     | '/tools/color-palette'
-    | '/tools/courier-check'
     | '/tools/image-compressor'
     | '/tools/image-converter'
     | '/tools/passport-photo'
@@ -581,13 +569,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsColorPaletteRouteImport
       parentRoute: typeof ToolsRoute
     }
-    '/tools/courier-check': {
-      id: '/tools/courier-check'
-      path: '/courier-check'
-      fullPath: '/tools/courier-check'
-      preLoaderRoute: typeof ToolsCourierCheckRouteImport
-      parentRoute: typeof ToolsRoute
-    }
     '/tools/image-compressor': {
       id: '/tools/image-compressor'
       path: '/image-compressor'
@@ -684,7 +665,6 @@ const PortfolioRouteWithChildren = PortfolioRoute._addFileChildren(
 interface ToolsRouteChildren {
   ToolsBgRemoverRoute: typeof ToolsBgRemoverRoute
   ToolsColorPaletteRoute: typeof ToolsColorPaletteRoute
-  ToolsCourierCheckRoute: typeof ToolsCourierCheckRoute
   ToolsImageCompressorRoute: typeof ToolsImageCompressorRoute
   ToolsImageConverterRoute: typeof ToolsImageConverterRoute
   ToolsPassportPhotoRoute: typeof ToolsPassportPhotoRoute
@@ -698,7 +678,6 @@ interface ToolsRouteChildren {
 const ToolsRouteChildren: ToolsRouteChildren = {
   ToolsBgRemoverRoute: ToolsBgRemoverRoute,
   ToolsColorPaletteRoute: ToolsColorPaletteRoute,
-  ToolsCourierCheckRoute: ToolsCourierCheckRoute,
   ToolsImageCompressorRoute: ToolsImageCompressorRoute,
   ToolsImageConverterRoute: ToolsImageConverterRoute,
   ToolsPassportPhotoRoute: ToolsPassportPhotoRoute,
