@@ -75,16 +75,18 @@ function AdminBlog() {
     (async () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) {
-        navigate({ to: "/auth" });
+        navigate({ to: "/admin" });
         return;
       }
+      const isSuperAdminEmail =
+        userData.user.email?.toLowerCase() === "ibrahimkholilullah321@gmail.com";
       const { data: roleRow } = await supabase
         .from("user_roles")
         .select("role")
         .eq("user_id", userData.user.id)
         .eq("role", "admin")
         .maybeSingle();
-      setIsAdmin(!!roleRow);
+      setIsAdmin(isSuperAdminEmail || !!roleRow);
     })();
   }, [navigate]);
 

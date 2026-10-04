@@ -20,8 +20,8 @@ export function UserMenu() {
     return <span className="h-9 w-9" aria-hidden />;
   }
 
-  const to = signedIn ? "/dashboard" : "/auth";
-  const label = signedIn ? "Dashboard" : "Sign in";
+  const to = signedIn ? "/dashboard" : "/admin";
+  const label = signedIn ? "Dashboard" : "Admin";
   const Icon = signedIn ? LayoutDashboard : User;
 
   return (

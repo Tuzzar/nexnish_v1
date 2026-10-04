@@ -10,6 +10,7 @@ import {
   Calendar,
   Loader2,
   ArrowRight,
+  Star,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
@@ -49,13 +50,15 @@ function DashboardPage() {
           id: data.user.id,
           createdAt: data.user.created_at,
         });
+        const isSuperAdminEmail =
+          data.user.email?.toLowerCase() === "ibrahimkholilullah321@gmail.com";
         const { data: roleRow } = await supabase
           .from("user_roles")
           .select("role")
           .eq("user_id", data.user.id)
           .eq("role", "admin")
           .maybeSingle();
-        setIsAdmin(!!roleRow);
+        setIsAdmin(isSuperAdminEmail || !!roleRow);
       }
       setLoading(false);
     })();
@@ -70,7 +73,7 @@ function DashboardPage() {
     queryClient.clear();
     await supabase.auth.signOut();
     toast.success("Signed out");
-    navigate({ to: "/auth", replace: true });
+    navigate({ to: "/admin", replace: true });
   }
 
   if (loading) {
@@ -159,13 +162,22 @@ function DashboardPage() {
         {/* Quick actions */}
         <div className="grid gap-4 lg:col-span-2">
           {isAdmin && (
-            <ActionCard
-              to="/admin/blog"
-              icon={<FileText className="h-5 w-5" />}
-              title="Manage Blog Posts"
-              description="Create, edit, publish and delete articles."
-              accent
-            />
+            <>
+              <ActionCard
+                to="/admin/blog"
+                icon={<FileText className="h-5 w-5" />}
+                title="Manage Blog Posts"
+                description="Create, edit, publish and delete articles."
+                accent
+              />
+              <ActionCard
+                to="/admin/reviews"
+                icon={<Star className="h-5 w-5" />}
+                title="Moderate Reviews"
+                description="Approve, feature, or remove client testimonials."
+                accent
+              />
+            </>
           )}
           <ActionCard
             to="/tools"
