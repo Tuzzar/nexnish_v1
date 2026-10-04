@@ -261,10 +261,10 @@ export function HeroCanvas() {
                 <Link
                   key={tool.title}
                   to={tool.to}
-                  className="group flex flex-col justify-between rounded-xl border border-border/80 bg-card p-3 transition-all hover:border-primary/50 hover:shadow-soft"
+                  className="group flex flex-col justify-between overflow-hidden rounded-xl border border-border/80 bg-card transition-all hover:border-primary/50 hover:shadow-soft"
                 >
-                  <ToolArtwork slug={tool.slug} className="mb-2 !p-2 !h-24 flex items-center justify-center" />
-                  <div className="mt-1">
+                  <ToolArtwork slug={tool.slug} className="!h-24" />
+                  <div className="p-3">
                     <p className="font-display text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
                       {tool.title}
                     </p>

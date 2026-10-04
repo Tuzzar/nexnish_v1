@@ -82,32 +82,43 @@ function ToolsIndex() {
         </div>
       </div>
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {filteredTools.map((tool) => (
           <Link
             key={tool.slug}
             to={tool.to}
-            className="group flex flex-col rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-elevated"
+            className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-elevated"
           >
-            {/* Visual Digital Art Illustration Header */}
-            <ToolArtwork slug={tool.slug} className="mb-4" />
+            {/* Top Visual Stage - Seamless bleed without nested box */}
+            <ToolArtwork slug={tool.slug} />
 
-            <div className="flex items-center justify-between">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-primary transition-colors group-hover:bg-[image:var(--gradient-sunset)] group-hover:text-primary-foreground">
-                <tool.icon className="h-5 w-5" />
+            {/* Card Content Body */}
+            <div className="flex flex-1 flex-col p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                    <tool.icon className="h-4 w-4" />
+                  </div>
+                  <h2 className="font-display text-base font-bold text-foreground group-hover:text-primary transition-colors truncate">
+                    {tool.title}
+                  </h2>
+                </div>
+                <span className="shrink-0 rounded-full bg-surface px-2 py-0.5 text-[10px] font-medium text-muted-foreground group-hover:text-primary transition-colors">
+                  Free
+                </span>
               </div>
-              <span className="rounded-full bg-surface px-2.5 py-1 text-[10px] font-medium text-muted-foreground group-hover:text-primary transition-colors">
-                Free · In-Browser
-              </span>
-            </div>
 
-            <h2 className="mt-3 font-display text-base font-bold text-foreground group-hover:text-primary transition-colors">
-              {tool.title}
-            </h2>
-            <p className="mt-1 text-xs text-muted-foreground leading-relaxed line-clamp-2">{tool.description}</p>
-            <span className="mt-auto pt-4 text-xs font-semibold text-primary inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-              Open Tool →
-            </span>
+              <p className="mt-2.5 text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                {tool.description}
+              </p>
+
+              <div className="mt-auto pt-4 flex items-center justify-between border-t border-border/40 text-xs">
+                <span className="text-[11px] text-muted-foreground/75">In-Browser · Private</span>
+                <span className="font-semibold text-primary inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                  Open Tool →
+                </span>
+              </div>
+            </div>
           </Link>
         ))}
       </div>
