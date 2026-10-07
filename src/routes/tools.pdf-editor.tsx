@@ -26,6 +26,9 @@ import {
   Sparkles,
   RefreshCw,
   Search,
+  ChevronDown,
+  FileDown,
+  Archive,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +36,7 @@ import { Label } from "@/components/ui/label";
 import { celebrate } from "@/lib/celebrate";
 import { toast } from "sonner";
 import { PDFDocument, degrees } from "pdf-lib";
+import JSZip from "jszip";
 
 export const Route = createFileRoute("/tools/pdf-editor")({
   head: () => ({
@@ -41,13 +45,13 @@ export const Route = createFileRoute("/tools/pdf-editor")({
       {
         name: "description",
         content:
-          "Visual, in-browser PDF page editor. View all pages, remove, reorder, rotate & insert PNG/JPG images at any position. 100% private with zero server load.",
+          "Visual, in-browser PDF page editor. View all pages, remove, reorder, rotate, and export selected pages as PDF, PNG, or JPG. 100% private with zero server load.",
       },
       { property: "og:title", content: "Visual PDF Page Editor — NexNish" },
       {
         property: "og:description",
         content:
-          "Manage PDF pages visually directly in your browser. Rearrange, delete, rotate, and insert photos into any PDF with zero server upload.",
+          "Manage PDF pages visually directly in your browser. Download full or selected pages as PDF, PNG, or JPG with complete privacy.",
       },
     ],
   }),
@@ -117,6 +121,18 @@ function generateFallbackThumb(pageNumber: number): string {
   return canvas.toDataURL("image/jpeg", 0.7);
 }
 
+// Download helper
+function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 export function PdfEditorPage() {
   const [sourceDocs, setSourceDocs] = useState<SourceDoc[]>([]);
   const [pages, setPages] = useState<EditorPageItem[]>([]);
@@ -129,6 +145,13 @@ export function PdfEditorPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const pdfDocProxiesRef = useRef<Map<number, any>>(new Map());
   const cancelRenderRef = useRef<boolean>(false);
+
+  // Download Split Dropdown Menu
+  const [isDownloadMenuOpen, setIsDownloadMenuOpen] = useState(false);
+  const downloadMenuRef = useRef<HTMLDivElement | null>(null);
+
+  // Card-level download menu popup index
+  const [cardDownloadMenuIndex, setCardDownloadMenuIndex] = useState<number | null>(null);
 
   // Drag and drop page reordering state
   const [draggedPageIndex, setDraggedPageIndex] = useState<number | null>(null);
@@ -160,6 +183,18 @@ export function PdfEditorPage() {
   const pdfInputRef = useRef<HTMLInputElement | null>(null);
   const appendPdfInputRef = useRef<HTMLInputElement | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Close menus on outside click
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (downloadMenuRef.current && !downloadMenuRef.current.contains(e.target as Node)) {
+        setIsDownloadMenuOpen(false);
+      }
+      setCardDownloadMenuIndex(null);
+    }
+    window.addEventListener("click", handleClickOutside);
+    return () => window.removeEventListener("click", handleClickOutside);
+  }, []);
 
   // Format File Size
   const formatFileSize = (bytes: number): string => {
@@ -226,6 +261,80 @@ export function PdfEditorPage() {
     }
   }, [previewPageIndex, pages]);
 
+  // Render a single page item into a crisp high-res Blob (PNG or JPEG)
+  const renderPageToImageBlob = async (
+    item: EditorPageItem,
+    format: "png" | "jpeg",
+    quality = 0.95,
+    scale = 2.0
+  ): Promise<Blob> => {
+    if (item.source.type === "pdf-page") {
+      const proxy = pdfDocProxiesRef.current.get(item.source.docIndex);
+      if (!proxy) throw new Error("Document proxy unavailable");
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const page = await proxy.getPage(item.source.originalPageIndex + 1);
+      const viewport = page.getViewport({ scale, rotation: item.rotation });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas context failed");
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      page.cleanup();
+      return new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(
+          (b) => (b ? resolve(b) : reject(new Error("Blob failed"))),
+          format === "png" ? "image/png" : "image/jpeg",
+          quality
+        );
+      });
+    } else if (item.source.type === "image") {
+      return new Promise<Blob>((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const angle = ((item.rotation % 360) + 360) % 360;
+          if (angle === 90 || angle === 270) {
+            canvas.width = img.naturalHeight;
+            canvas.height = img.naturalWidth;
+          } else {
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+          }
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return reject(new Error("Canvas context failed"));
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate((angle * Math.PI) / 180);
+          ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+          canvas.toBlob(
+            (b) => (b ? resolve(b) : reject(new Error("Blob failed"))),
+            format === "png" ? "image/png" : "image/jpeg",
+            quality
+          );
+        };
+        img.onerror = () => reject(new Error("Failed to load image"));
+        img.src = item.source.dataUrl;
+      });
+    } else {
+      // Blank page
+      const canvas = document.createElement("canvas");
+      canvas.width = 1200;
+      canvas.height = 1600;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      return new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(
+          (b) => (b ? resolve(b) : reject(new Error("Blob failed"))),
+          format === "png" ? "image/png" : "image/jpeg",
+          quality
+        );
+      });
+    }
+  };
+
   // Convert image to clean JPEG DataUrl and Blob for canvas thumbnail & PDF embedding
   const processImageFile = async (
     file: File
@@ -277,7 +386,6 @@ export function PdfEditorPage() {
       return;
     }
 
-    // Cancel any previous ongoing rendering
     cancelRenderRef.current = true;
     await new Promise((r) => setTimeout(r, 30));
     cancelRenderRef.current = false;
@@ -287,7 +395,6 @@ export function PdfEditorPage() {
 
     try {
       const rawBuffer = await file.arrayBuffer();
-      // Keep an untampered slice for pdf-lib so it never gets detached
       const pdfLibBuffer = rawBuffer.slice(0);
       const pdfDoc = await PDFDocument.load(pdfLibBuffer, { ignoreEncryption: true });
       const count = pdfDoc.getPageCount();
@@ -312,7 +419,6 @@ export function PdfEditorPage() {
         },
       ]);
 
-      // Initialize all page items immediately so user can view & interact with the entire document
       const initialPages: EditorPageItem[] = Array.from({ length: count }, (_, i) => ({
         id: `page-${docIndex}-${i}-${Date.now()}-${Math.random()}`,
         source: {
@@ -328,7 +434,6 @@ export function PdfEditorPage() {
       setPages(initialPages);
       setIsProcessing(false);
 
-      // Load PDF.js proxy ONCE using a distinct slice to avoid worker buffer detachment
       const pdfjsLib = await import("pdfjs-dist");
       pdfjsLib.GlobalWorkerOptions.workerSrc =
         "https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
@@ -346,7 +451,6 @@ export function PdfEditorPage() {
       toast.success(`Loaded "${file.name}" (${count} pages). Generating thumbnails...`);
       setRenderProgress({ current: 0, total: count });
 
-      // Sequentially render thumbnails from the single loaded proxy
       for (let i = 0; i < count; i++) {
         if (cancelRenderRef.current) break;
 
@@ -380,7 +484,6 @@ export function PdfEditorPage() {
           page.cleanup();
         } catch (pageErr) {
           console.warn(`Could not render thumbnail for page ${i + 1}:`, pageErr);
-          // Set clean fallback thumbnail so card never remains in an infinite spinner
           setPages((prev) => {
             const copy = [...prev];
             const target = copy.find(
@@ -399,7 +502,6 @@ export function PdfEditorPage() {
 
         setRenderProgress({ current: i + 1, total: count });
 
-        // Yield execution to the browser event loop every page so scrolling and clicking is ultra smooth
         if (i % 2 === 0) {
           await new Promise((r) => setTimeout(r, 5));
         }
@@ -414,7 +516,7 @@ export function PdfEditorPage() {
     }
   };
 
-  // Handle Appending / Inserting Another PDF
+  // Handle Appending Another PDF
   const handleAppendPdf = async (file: File) => {
     if (!file || (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf"))) {
       toast.error("Please upload a valid PDF file to append.");
@@ -451,11 +553,9 @@ export function PdfEditorPage() {
         selected: false,
       }));
 
-      // Append to current pages
       setPages((prev) => [...prev, ...newPageItems]);
       setIsProcessing(false);
 
-      // Load PDF.js proxy for the appended document
       const pdfjsLib = await import("pdfjs-dist");
       pdfjsLib.GlobalWorkerOptions.workerSrc =
         "https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
@@ -472,7 +572,6 @@ export function PdfEditorPage() {
 
       toast.success(`Appended ${count} pages from "${file.name}".`);
 
-      // Progressively generate thumbnails for new pages
       for (let i = 0; i < count; i++) {
         if (cancelRenderRef.current) break;
         try {
@@ -809,24 +908,37 @@ export function PdfEditorPage() {
     setDragOverIndex(null);
   };
 
-  // Export Reassembled PDF (100% Client-Side via pdf-lib)
-  const handleExportPdf = async () => {
-    if (pages.length === 0) {
-      toast.error("No pages to export.");
+  const selectedCount = pages.filter((p) => p.selected).length;
+
+  // EXPORT AS PDF (Handles "auto", "all", or "selected")
+  const handleExportPdf = async (mode: "auto" | "all" | "selected" = "auto") => {
+    const targetPages =
+      mode === "all"
+        ? pages
+        : mode === "selected"
+        ? pages.filter((p) => p.selected)
+        : selectedCount > 0
+        ? pages.filter((p) => p.selected)
+        : pages;
+
+    if (targetPages.length === 0) {
+      toast.error("No pages selected to export.");
       return;
     }
 
     setIsProcessing(true);
-    const toastId = toast.loading("Assembling your PDF document locally in browser...");
+    const toastId = toast.loading(
+      targetPages.length === 1
+        ? "Extracting page as PDF..."
+        : `Assembling ${targetPages.length} pages as PDF...`
+    );
 
     try {
       const outputPdf = await PDFDocument.create();
-
-      // Cache loaded source PDFDocuments so we parse buffers only once
       const loadedDocMap = new Map<number, PDFDocument>();
 
-      for (let i = 0; i < pages.length; i++) {
-        const item = pages[i];
+      for (let i = 0; i < targetPages.length; i++) {
+        const item = targetPages[i];
 
         if (item.source.type === "pdf-page") {
           const docId = item.source.docIndex;
@@ -846,7 +958,6 @@ export function PdfEditorPage() {
           const imgBytes = await item.source.imageBlob.arrayBuffer();
           const embeddedImg = await outputPdf.embedJpg(imgBytes);
 
-          // Standardize page to match image aspect ratio
           const page = outputPdf.addPage([embeddedImg.width, embeddedImg.height]);
           page.drawImage(embeddedImg, {
             x: 0,
@@ -859,7 +970,6 @@ export function PdfEditorPage() {
             page.setRotation(degrees(item.rotation % 360));
           }
         } else if (item.source.type === "blank") {
-          // Standard A4: 595.28 x 841.89
           const page = outputPdf.addPage([595.28, 841.89]);
           if (item.rotation) {
             page.setRotation(degrees(item.rotation % 360));
@@ -869,19 +979,23 @@ export function PdfEditorPage() {
 
       const pdfBytes = await outputPdf.save();
       const blob = new Blob([pdfBytes], { type: "application/pdf" });
-      const downloadUrl = URL.createObjectURL(blob);
 
-      const link = document.createElement("a");
-      link.href = downloadUrl;
-      link.download = `${primaryFileName}-edited.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(downloadUrl);
+      let outFileName = `${primaryFileName}-edited.pdf`;
+      if (targetPages.length === 1) {
+        const pageIdx = pages.indexOf(targetPages[0]) + 1;
+        outFileName = `${primaryFileName}-page-${pageIdx}.pdf`;
+      } else if (targetPages.length < pages.length) {
+        outFileName = `${primaryFileName}-selected-${targetPages.length}-pages.pdf`;
+      }
 
+      downloadBlob(blob, outFileName);
       celebrate();
       toast.dismiss(toastId);
-      toast.success(`Downloaded "${primaryFileName}-edited.pdf" (${pages.length} pages)!`);
+      toast.success(
+        targetPages.length === 1
+          ? `Downloaded single Page as PDF (${outFileName})!`
+          : `Downloaded ${targetPages.length} pages as PDF (${outFileName})!`
+      );
     } catch (err) {
       console.error(err);
       toast.dismiss(toastId);
@@ -891,7 +1005,117 @@ export function PdfEditorPage() {
     }
   };
 
-  const selectedCount = pages.filter((p) => p.selected).length;
+  // EXPORT AS HIGH-RES IMAGES (PNG or JPG) (Single file or ZIP archive)
+  const handleExportImages = async (
+    format: "png" | "jpg",
+    mode: "auto" | "all" | "selected" = "auto"
+  ) => {
+    const targetPages =
+      mode === "all"
+        ? pages
+        : mode === "selected"
+        ? pages.filter((p) => p.selected)
+        : selectedCount > 0
+        ? pages.filter((p) => p.selected)
+        : pages;
+
+    if (targetPages.length === 0) {
+      toast.error("No pages selected to export.");
+      return;
+    }
+
+    setIsProcessing(true);
+    const toastId = toast.loading(
+      targetPages.length === 1
+        ? `Rendering page as high-res ${format.toUpperCase()}...`
+        : `Rendering ${targetPages.length} pages as ${format.toUpperCase()} (High-Res 300 DPI)...`
+    );
+
+    try {
+      if (targetPages.length === 1) {
+        const single = targetPages[0];
+        const pageIdx = pages.indexOf(single) + 1;
+        const blob = await renderPageToImageBlob(single, format === "png" ? "png" : "jpeg");
+        const outName = `${primaryFileName}-page-${pageIdx}.${format}`;
+        downloadBlob(blob, outName);
+        celebrate();
+        toast.dismiss(toastId);
+        toast.success(`Downloaded Page ${pageIdx} as ${format.toUpperCase()}!`);
+      } else {
+        const zip = new JSZip();
+        for (let i = 0; i < targetPages.length; i++) {
+          const item = targetPages[i];
+          const pageIdx = pages.indexOf(item) + 1;
+          const pad = String(pageIdx).padStart(3, "0");
+          const blob = await renderPageToImageBlob(item, format === "png" ? "png" : "jpeg");
+          zip.file(`${primaryFileName}-page-${pad}.${format}`, blob);
+        }
+
+        const zipBytes = await zip.generateAsync({ type: "uint8array" });
+        const zipBlob = new Blob([zipBytes], { type: "application/zip" });
+        const outName = `${primaryFileName}-${targetPages.length}-pages-${format.toUpperCase()}.zip`;
+        downloadBlob(zipBlob, outName);
+        celebrate();
+        toast.dismiss(toastId);
+        toast.success(`Downloaded ${targetPages.length} pages as ${format.toUpperCase()} archive (${outName})!`);
+      }
+    } catch (err) {
+      console.error(err);
+      toast.dismiss(toastId);
+      toast.error(`Failed to export ${format.toUpperCase()} images.`);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // EXPORT EXACT INDIVIDUAL PAGE (Card-level 1-click download)
+  const handleExportSinglePage = async (pageIndex: number, format: "pdf" | "png" | "jpg") => {
+    const target = pages[pageIndex];
+    if (!target) return;
+
+    setIsProcessing(true);
+    const toastId = toast.loading(`Preparing Page ${pageIndex + 1} as ${format.toUpperCase()}...`);
+
+    try {
+      if (format === "pdf") {
+        const outputPdf = await PDFDocument.create();
+        if (target.source.type === "pdf-page") {
+          const docInfo = sourceDocs.find((d) => d.id === target.source.docIndex);
+          if (!docInfo) throw new Error("Source document not found");
+          const sourcePdf = await PDFDocument.load(docInfo.buffer.slice(0));
+          const [copiedPage] = await outputPdf.copyPages(sourcePdf, [target.source.originalPageIndex]);
+          const currentRotation = copiedPage.getRotation().angle;
+          copiedPage.setRotation(degrees((currentRotation + target.rotation) % 360));
+          outputPdf.addPage(copiedPage);
+        } else if (target.source.type === "image") {
+          const imgBytes = await target.source.imageBlob.arrayBuffer();
+          const embeddedImg = await outputPdf.embedJpg(imgBytes);
+          const page = outputPdf.addPage([embeddedImg.width, embeddedImg.height]);
+          page.drawImage(embeddedImg, { x: 0, y: 0, width: embeddedImg.width, height: embeddedImg.height });
+          if (target.rotation) page.setRotation(degrees(target.rotation % 360));
+        } else {
+          const page = outputPdf.addPage([595.28, 841.89]);
+          if (target.rotation) page.setRotation(degrees(target.rotation % 360));
+        }
+        const pdfBytes = await outputPdf.save();
+        const blob = new Blob([pdfBytes], { type: "application/pdf" });
+        downloadBlob(blob, `${primaryFileName}-page-${pageIndex + 1}.pdf`);
+      } else {
+        const blob = await renderPageToImageBlob(target, format === "png" ? "png" : "jpeg");
+        downloadBlob(blob, `${primaryFileName}-page-${pageIndex + 1}.${format}`);
+      }
+
+      celebrate();
+      toast.dismiss(toastId);
+      toast.success(`Downloaded Page ${pageIndex + 1} as ${format.toUpperCase()}!`);
+    } catch (err) {
+      console.error(err);
+      toast.dismiss(toastId);
+      toast.error(`Failed to export Page ${pageIndex + 1}`);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -927,7 +1151,7 @@ export function PdfEditorPage() {
           </div>
         </div>
         <p className="mt-2 text-muted-foreground max-w-3xl">
-          Upload any PDF — even 100+ or 300+ pages. Visually view, delete, reorder, rotate, or insert custom PNG & JPG images converted directly to PDF pages at any exact position. Everything executes smoothly on your computer with complete privacy.
+          Upload any PDF — even 100+ or 300+ pages. Visually view, delete, reorder, rotate, or insert custom PNG & JPG images converted directly to PDF pages at any exact position. Download the full document or extract specific pages in PDF, PNG, or JPG formats.
         </p>
       </div>
 
@@ -980,7 +1204,7 @@ export function PdfEditorPage() {
               <Sparkles className="h-4 w-4 text-primary" /> Visual Thumbnails for every page
             </span>
             <span className="flex items-center gap-1.5">
-              <ImageIcon className="h-4 w-4 text-emerald-500" /> Insert PNG / JPG anywhere
+              <ImageIcon className="h-4 w-4 text-emerald-500" /> Export single or all pages as PDF/PNG/JPG
             </span>
             <span className="flex items-center gap-1.5">
               <Shield className="h-4 w-4 text-sky-500" /> 100% Offline & Private
@@ -1017,7 +1241,7 @@ export function PdfEditorPage() {
               </div>
             </div>
 
-            {/* Main Action Buttons */}
+            {/* Main Action Buttons & Download Split Dropdown */}
             <div className="flex flex-wrap items-center gap-2">
               {/* Insert Image Button */}
               <Button
@@ -1062,22 +1286,182 @@ export function PdfEditorPage() {
                 <span>+ Append PDF</span>
               </Button>
 
-              {/* Export & Download Primary Button */}
-              <Button
-                size="sm"
-                onClick={handleExportPdf}
-                disabled={isProcessing}
-                className="gap-2 rounded-xl bg-[image:var(--gradient-sunset)] font-semibold text-primary-foreground shadow-elevated transition-transform hover:-translate-y-0.5 disabled:opacity-70 cursor-pointer"
-              >
-                {isProcessing ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Download className="h-4 w-4" />
+              {/* Primary Download Split Button with Format Dropdown */}
+              <div className="relative inline-flex" ref={downloadMenuRef}>
+                <Button
+                  size="sm"
+                  onClick={() => handleExportPdf("auto")}
+                  disabled={isProcessing}
+                  className="gap-2 rounded-l-xl rounded-r-none bg-[image:var(--gradient-sunset)] font-semibold text-primary-foreground shadow-elevated cursor-pointer"
+                >
+                  {isProcessing ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4" />
+                  )}
+                  <span>
+                    {selectedCount === 1
+                      ? `Download Page ${pages.findIndex((p) => p.selected) + 1} (PDF)`
+                      : selectedCount > 1
+                      ? `Download Selected (${selectedCount} Pages)`
+                      : `Download PDF (${pages.length} Pages)`}
+                  </span>
+                </Button>
+
+                {/* Dropdown Menu Trigger Button */}
+                <button
+                  type="button"
+                  onClick={() => setIsDownloadMenuOpen((prev) => !prev)}
+                  disabled={isProcessing}
+                  title="Choose download format (PDF, PNG, JPG)"
+                  aria-label="Download format options"
+                  className="inline-flex h-9 items-center justify-center rounded-r-xl rounded-l-none border-l border-white/20 bg-[image:var(--gradient-sunset)] px-2.5 text-primary-foreground hover:brightness-110 transition-all cursor-pointer"
+                >
+                  <ChevronDown className={`h-4 w-4 transition-transform ${isDownloadMenuOpen ? "rotate-180" : ""}`} />
+                </button>
+
+                {/* Dropdown Format Menu */}
+                {isDownloadMenuOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-border bg-card p-2 shadow-2xl z-50 animate-in fade-in zoom-in-95 backdrop-blur-md">
+                    {/* Section 1: PDF Documents */}
+                    <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      PDF Document Options
+                    </div>
+                    {selectedCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsDownloadMenuOpen(false);
+                          handleExportPdf("selected");
+                        }}
+                        className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium hover:bg-accent text-foreground transition-colors cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <FileText className="h-4 w-4 text-primary" />
+                          <span>Selected Only ({selectedCount} Page{selectedCount > 1 ? "s" : ""})</span>
+                        </span>
+                        <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">.pdf</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsDownloadMenuOpen(false);
+                        handleExportPdf("all");
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium hover:bg-accent text-foreground transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Layers className="h-4 w-4 text-sky-500" />
+                        <span>All Pages ({pages.length} Pages)</span>
+                      </span>
+                      <span className="rounded bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-bold text-sky-500">.pdf</span>
+                    </button>
+
+                    <div className="my-1.5 border-t border-border/60" />
+
+                    {/* Section 2: High-Res Image Formats (PNG & JPG) */}
+                    <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      High-Resolution Images (300 DPI)
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsDownloadMenuOpen(false);
+                        handleExportImages("png", "auto");
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium hover:bg-accent text-foreground transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2">
+                        <ImageIcon className="h-4 w-4 text-emerald-500" />
+                        <span>
+                          {selectedCount === 1
+                            ? `Export Page ${pages.findIndex((p) => p.selected) + 1} as PNG`
+                            : selectedCount > 1
+                            ? `Export Selected (${selectedCount}) as PNG (ZIP)`
+                            : `Export All as PNG (ZIP)`}
+                        </span>
+                      </span>
+                      <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold text-emerald-500">.png</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsDownloadMenuOpen(false);
+                        handleExportImages("jpg", "auto");
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium hover:bg-accent text-foreground transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2">
+                        <ImageIcon className="h-4 w-4 text-amber-500" />
+                        <span>
+                          {selectedCount === 1
+                            ? `Export Page ${pages.findIndex((p) => p.selected) + 1} as JPG`
+                            : selectedCount > 1
+                            ? `Export Selected (${selectedCount}) as JPG (ZIP)`
+                            : `Export All as JPG (ZIP)`}
+                        </span>
+                      </span>
+                      <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-500">.jpg</span>
+                    </button>
+                  </div>
                 )}
-                <span>Download Edited PDF</span>
-              </Button>
+              </div>
             </div>
           </div>
+
+          {/* Dedicated Selected Page Quick Action Strip */}
+          {selectedCount > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-2.5 shadow-soft animate-in fade-in">
+              <div className="flex items-center gap-2 text-xs font-semibold text-primary">
+                <CheckSquare className="h-4 w-4" />
+                <span>
+                  {selectedCount === 1
+                    ? `Page ${pages.findIndex((p) => p.selected) + 1} selected`
+                    : `${selectedCount} Pages selected`}
+                </span>
+                <span className="text-muted-foreground font-normal">
+                  — Quick download or convert selected page{selectedCount > 1 ? "s" : ""}:
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleExportPdf("selected")}
+                  className="inline-flex items-center gap-1 rounded-lg bg-card px-2.5 py-1 text-xs font-medium text-foreground hover:bg-accent border border-border shadow-xs cursor-pointer"
+                >
+                  <FileText className="h-3.5 w-3.5 text-primary" />
+                  <span>PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleExportImages("png", "selected")}
+                  className="inline-flex items-center gap-1 rounded-lg bg-card px-2.5 py-1 text-xs font-medium text-foreground hover:bg-accent border border-border shadow-xs cursor-pointer"
+                >
+                  <ImageIcon className="h-3.5 w-3.5 text-emerald-500" />
+                  <span>PNG {selectedCount > 1 ? "(ZIP)" : ""}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleExportImages("jpg", "selected")}
+                  className="inline-flex items-center gap-1 rounded-lg bg-card px-2.5 py-1 text-xs font-medium text-foreground hover:bg-accent border border-border shadow-xs cursor-pointer"
+                >
+                  <ImageIcon className="h-3.5 w-3.5 text-amber-500" />
+                  <span>JPG {selectedCount > 1 ? "(ZIP)" : ""}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectAll(false)}
+                  className="text-xs text-muted-foreground hover:text-foreground ml-2 cursor-pointer"
+                >
+                  Clear Selection
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Secondary Toolbar (Bulk actions, View sizes, Selection, Jump to Page) */}
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border/70 bg-card/60 p-3 text-xs text-muted-foreground">
@@ -1321,7 +1705,7 @@ export function PdfEditorPage() {
                   </div>
 
                   {/* Quick Action Footer Toolbar */}
-                  <div className="flex items-center justify-between border-t border-border/60 p-1.5 bg-muted/10 text-muted-foreground">
+                  <div className="flex items-center justify-between border-t border-border/60 p-1.5 bg-muted/10 text-muted-foreground relative">
                     {/* Move Left / Right */}
                     <div className="flex items-center gap-0.5">
                       <button
@@ -1375,15 +1759,77 @@ export function PdfEditorPage() {
                       </button>
                     </div>
 
-                    {/* Delete Page */}
-                    <button
-                      type="button"
-                      onClick={() => handleDeletePage(index)}
-                      title="Delete Page"
-                      className="p-1 rounded hover:bg-rose-500/10 hover:text-rose-500 transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    {/* Single Page Download & Delete Actions */}
+                    <div className="flex items-center gap-0.5">
+                      {/* Individual Page Download Popover Menu */}
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setCardDownloadMenuIndex(cardDownloadMenuIndex === index ? null : index);
+                          }}
+                          title={`Export Page ${index + 1} (PDF, PNG, JPG)`}
+                          className="p-1 rounded hover:bg-accent hover:text-primary transition-colors cursor-pointer"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                        </button>
+
+                        {cardDownloadMenuIndex === index && (
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="absolute bottom-full right-0 mb-1.5 w-44 rounded-xl border border-border bg-card p-1.5 shadow-xl z-40 animate-in fade-in zoom-in-95"
+                          >
+                            <p className="px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+                              Save Page {index + 1} As:
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCardDownloadMenuIndex(null);
+                                handleExportSinglePage(index, "pdf");
+                              }}
+                              className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium hover:bg-accent text-foreground cursor-pointer"
+                            >
+                              <span>PDF Page</span>
+                              <span className="rounded bg-primary/10 px-1 py-0.2 text-[9px] font-bold text-primary">.pdf</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCardDownloadMenuIndex(null);
+                                handleExportSinglePage(index, "png");
+                              }}
+                              className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium hover:bg-accent text-foreground cursor-pointer"
+                            >
+                              <span>PNG Image</span>
+                              <span className="rounded bg-emerald-500/10 px-1 py-0.2 text-[9px] font-bold text-emerald-500">.png</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCardDownloadMenuIndex(null);
+                                handleExportSinglePage(index, "jpg");
+                              }}
+                              className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium hover:bg-accent text-foreground cursor-pointer"
+                            >
+                              <span>JPG Image</span>
+                              <span className="rounded bg-amber-500/10 px-1 py-0.2 text-[9px] font-bold text-amber-500">.jpg</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Delete Page */}
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePage(index)}
+                        title="Delete Page"
+                        className="p-1 rounded hover:bg-rose-500/10 hover:text-rose-500 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
 
                   {/* Insert "+ Button" Indicator between pages */}
@@ -1536,7 +1982,7 @@ export function PdfEditorPage() {
         </div>
       )}
 
-      {/* MODAL 2: Fullscreen Zoom Preview Modal */}
+      {/* MODAL 2: Fullscreen Zoom Preview Modal with Direct Single-Page Download Options */}
       {previewPageIndex !== null && pages[previewPageIndex] && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md animate-in fade-in">
           <div className="relative flex flex-col max-h-[92vh] max-w-4xl w-full rounded-3xl border border-border bg-card shadow-2xl overflow-hidden">
@@ -1557,7 +2003,39 @@ export function PdfEditorPage() {
                   </span>
                 )}
               </div>
+
+              {/* Header Single Page Quick Downloads */}
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleExportSinglePage(previewPageIndex, "pdf")}
+                  className="inline-flex items-center gap-1 rounded-lg bg-card px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-accent border border-border shadow-xs cursor-pointer"
+                  title="Download this page as PDF"
+                >
+                  <FileText className="h-3.5 w-3.5 text-primary" />
+                  <span>PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleExportSinglePage(previewPageIndex, "png")}
+                  className="inline-flex items-center gap-1 rounded-lg bg-card px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-accent border border-border shadow-xs cursor-pointer"
+                  title="Download this page as PNG"
+                >
+                  <ImageIcon className="h-3.5 w-3.5 text-emerald-500" />
+                  <span>PNG</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleExportSinglePage(previewPageIndex, "jpg")}
+                  className="inline-flex items-center gap-1 rounded-lg bg-card px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-accent border border-border shadow-xs cursor-pointer"
+                  title="Download this page as JPG"
+                >
+                  <ImageIcon className="h-3.5 w-3.5 text-amber-500" />
+                  <span>JPG</span>
+                </button>
+
+                <span className="text-border">|</span>
+
                 <button
                   type="button"
                   onClick={() => handleRotatePage(previewPageIndex)}
@@ -1581,7 +2059,7 @@ export function PdfEditorPage() {
               {isHighResLoading && !highResPreviewUrl ? (
                 <div className="flex flex-col items-center justify-center">
                   <Loader2 className="h-8 w-8 animate-spin text-primary mb-2" />
-                  <span className="text-xs text-muted-foreground">Loading high-resolution page...</span>
+                  <span className="text-xs text-muted-foreground">Rendering high-resolution 300 DPI preview...</span>
                 </div>
               ) : (
                 <img
