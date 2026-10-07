@@ -12,33 +12,23 @@ import {
   Rss,
   Search,
   User,
-  Cpu,
-  TrendingUp,
-  Megaphone,
-  Bot,
-  GraduationCap,
   Star,
 } from "lucide-react";
-import { breadcrumbLd, articleLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
-
-const BLOG_CATEGORIES = [
-  { key: "All", label: "All", icon: Star },
-  { key: "Tech", label: "Tech", icon: Cpu },
-  { key: "Business", label: "Business", icon: TrendingUp },
-  { key: "Marketing", label: "Marketing", icon: Megaphone },
-  { key: "AI", label: "AI", icon: Bot },
-  { key: "Tutorials", label: "Tutorials", icon: GraduationCap },
-  { key: "Reviews", label: "Reviews", icon: Star },
-] as const;
-
-function formatBlogDate(iso: string | null) {
-  if (!iso) return "";
-  return new Date(iso).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
+import {
+  BLOG_CATEGORIES,
+  formatBlogDate,
+  formatReadTime,
+  getCategoryIcon,
+  isBanglaPost,
+} from "@/lib/blog";
+import {
+  breadcrumbLd,
+  articleLd,
+  jsonLdScript,
+  ogImageUrl,
+  ogImageMeta,
+  SITE_URL,
+} from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/blog/")({
   loader: async (): Promise<PublicPost[]> => {
@@ -54,7 +44,7 @@ export const Route = createFileRoute("/blog/")({
       {
         name: "description",
         content:
-          "Insights on tech, business, marketing and AI from the NexNish team — tutorials, reviews and field notes.",
+          "Practical guides in English and Bangla on freelancing, online business in Bangladesh, AI tools and free web tools — from the NexNish team.",
       },
       { property: "og:title", content: "Blog — NexNish" },
       {
@@ -107,22 +97,37 @@ export const Route = createFileRoute("/blog/")({
 function BlogPage() {
   const posts = Route.useLoaderData() as PublicPost[];
   const [filter, setFilter] = useState<string>("All");
+  const [lang, setLang] = useState<"all" | "en" | "bn">("all");
   const [query, setQuery] = useState("");
 
   const featured = posts.find((p) => p.featured) ?? posts[0];
+  const isDefaultView = filter === "All" && lang === "all" && !query.trim();
+
+  // Only show categories that actually have posts (known ones first, then any new ones).
+  const categories = useMemo(() => {
+    const used = new Set(posts.map((p) => p.category));
+    const known = BLOG_CATEGORIES.filter((c) => used.has(c.key));
+    const extra = [...used]
+      .filter((c) => !BLOG_CATEGORIES.some((k) => k.key === c))
+      .map((c) => ({ key: c, label: c, icon: getCategoryIcon(c) }));
+    return [{ key: "All", label: "All", icon: Star }, ...known, ...extra];
+  }, [posts]);
 
   const filtered = useMemo(() => {
     return posts.filter((p) => {
+      // The featured post is already shown in the hero on the default view.
+      if (isDefaultView && featured && p.slug === featured.slug) return false;
       const matchesCat = filter === "All" || p.category === filter;
+      const matchesLang = lang === "all" || (lang === "bn") === isBanglaPost(p);
       const q = query.trim().toLowerCase();
       const matchesQ =
         !q ||
         p.title.toLowerCase().includes(q) ||
         p.excerpt.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q);
-      return matchesCat && matchesQ;
+      return matchesCat && matchesLang && matchesQ;
     });
-  }, [filter, query, posts]);
+  }, [filter, lang, query, posts, featured, isDefaultView]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
@@ -134,8 +139,8 @@ function BlogPage() {
           Field notes from <span className="gradient-text">builders & creators</span>
         </h1>
         <p className="mt-4 text-muted-foreground">
-          Tutorials, deep-dives and honest reviews on tech, business, marketing and AI — written by
-          the NexNish team.
+          Practical guides in English and বাংলা — freelancing, online business in Bangladesh, AI
+          tools and web tools, written by the NexNish team.
         </p>
         <div className="mt-5 flex justify-center">
           <a
@@ -149,13 +154,11 @@ function BlogPage() {
         </div>
       </header>
 
-      {featured && (
-        <PostFeatured post={featured} />
-      )}
+      {featured && <PostFeatured post={featured} />}
 
       <div className="mt-14 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2">
-          {BLOG_CATEGORIES.map((c) => {
+          {categories.map((c) => {
             const active = filter === c.key;
             return (
               <button
@@ -173,15 +176,40 @@ function BlogPage() {
             );
           })}
         </div>
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search articles…"
-            className="w-full rounded-full border border-border bg-card pl-9 pr-4 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
-          />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="inline-flex shrink-0 rounded-full border border-border bg-card p-1 text-xs font-semibold">
+            {(
+              [
+                ["all", "All languages"],
+                ["en", "English"],
+                ["bn", "বাংলা"],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setLang(key)}
+                aria-pressed={lang === key}
+                className={`rounded-full px-3 py-1 transition-colors ${
+                  lang === key
+                    ? "bg-accent text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="relative w-full sm:w-72">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search articles…"
+              className="w-full rounded-full border border-border bg-card pl-9 pr-4 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
+            />
+          </div>
         </div>
       </div>
 
@@ -211,9 +239,17 @@ function BlogPage() {
                   <span className="absolute left-3.5 top-3.5 rounded-full bg-background/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur border border-border/50">
                     {p.category}
                   </span>
+                  {isBanglaPost(p) && (
+                    <span className="absolute right-3.5 top-3.5 rounded-full bg-background/85 px-2.5 py-1 text-[10px] font-bold backdrop-blur border border-border/50">
+                      বাংলা
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-1 flex-col p-6">
-                  <h3 className="font-display text-lg font-semibold leading-snug transition-colors group-hover:text-primary">
+                  <h3
+                    lang={isBanglaPost(p) ? "bn" : "en"}
+                    className="font-display text-lg font-semibold leading-snug transition-colors group-hover:text-primary"
+                  >
                     {p.title}
                   </h3>
                   <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{p.excerpt}</p>
@@ -222,7 +258,7 @@ function BlogPage() {
                       <Calendar className="h-3 w-3" /> {formatBlogDate(p.published_at)}
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <Clock className="h-3 w-3" /> {p.read_time}
+                      <Clock className="h-3 w-3" /> {formatReadTime(p.read_time)}
                     </span>
                   </div>
                 </div>
@@ -238,7 +274,8 @@ function BlogPage() {
           Get new posts in your inbox
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm opacity-90">
-          One thoughtful email a week on building, shipping and growing. No spam, unsubscribe anytime.
+          One thoughtful email a week on building, shipping and growing. No spam, unsubscribe
+          anytime.
         </p>
         <form
           onSubmit={(e) => e.preventDefault()}
@@ -294,7 +331,7 @@ function PostFeatured({ post }: { post: PublicPost }) {
             <Calendar className="h-3.5 w-3.5" /> {formatBlogDate(post.published_at)}
           </span>
           <span className="flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5" /> {post.read_time}
+            <Clock className="h-3.5 w-3.5" /> {formatReadTime(post.read_time)}
           </span>
         </div>
         <span className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-primary">

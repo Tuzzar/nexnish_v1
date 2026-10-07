@@ -73,15 +73,23 @@ Status: ⬜ todo · 🟨 in progress · ✅ done
 
 ---
 
-## Phase 6 — Blog Strategy Cleanup (~2–3 days)
-- ⬜ Duplicate posts merge (12 ways ↔ 15 ways, image compress EN ↔ BN → hreflang pair)
-- ⬜ Beginner "অনলাইনে আয়" posts: রাখা/সরানো সিদ্ধান্ত — বা আলাদা "Learn" section
-- ⬜ Category list ঠিক করা (Freelancing, Tools filter-এ যোগ)
-- ⬜ Publish date ঠিক করা
-- ⬜ Unused hardcoded `BLOG_POSTS` (`src/lib/blog.ts`) cleanup
-- ⬜ নতুন agency-focused content plan (case study, technical guide, tool tutorial)
+## Phase 6 — Blog Strategy Cleanup 🟨 (code ✅, content সিদ্ধান্ত বাকি)
+- ✅ Category filter শুধু যেগুলোতে post আছে (Freelancing, Tools সহ) — `src/lib/blog.ts`
+- ✅ ভাষা filter (English / বাংলা) + বাংলা badge, `lang` attribute, Article schema `inLanguage`
+- ✅ Featured post grid-এ আর দুইবার দেখায় না
+- ✅ Read time format এক রকম ("12 min read"), admin-এ "Auto" read time বাটন
+- ✅ Admin category list-এ Freelancing/Tools যোগ (আগে edit করলে ভুল দেখাত)
+- ✅ Bug fix: search (Ctrl+K)-এ আগে ভুয়া/নেই এমন blog post দেখাত — এখন আসল post, সরাসরি post-এ যায়
+- ✅ Bug fix: blog heading ID hydration mismatch (TOC link ভুল হতে পারত)
+- ✅ প্রতিটা post-এর শেষে প্রাসঙ্গিক CTA (tool / product / service) — internal linking
+- ✅ EN ↔ BN একই বিষয়ের post-এ "বাংলায় পড়ুন / Read in English" link
+- ✅ Unused hardcoded `BLOG_POSTS` সরানো
+- ⬜ (Admin থেকে, আপনার সিদ্ধান্ত) ১০টার মধ্যে ১০টাই "featured" — ১–২টা রাখা
+- ⬜ (Admin থেকে) Category ঠিক করা: freelancing/income post-গুলো → Freelancing
+- ⬜ (সিদ্ধান্ত) Beginner "অনলাইনে আয়" post রাখা হবে কিনা — আমার পরামর্শ: রাখুন (traffic আনে)
+- ⬜ নতুন content plan: case study, technical guide, tool tutorial
 
-**আপনার কাছ থেকে লাগবে:** কোন posts রাখবেন / সরাবেন সিদ্ধান্ত
+**Note:** Publish date সব একই দিনে (Jul 10) — এটা আসল তারিখ, তাই বদলানো হয়নি।
 
 ---
 

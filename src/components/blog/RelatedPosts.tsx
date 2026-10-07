@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Calendar, Clock } from "lucide-react";
 import type { PublicPost } from "@/lib/blog-posts.functions";
+import { formatReadTime } from "@/lib/blog";
 import { getBlogCover } from "@/lib/blog-covers";
 
 function formatDate(iso: string | null) {
@@ -47,7 +48,7 @@ export function RelatedPosts({ posts }: { posts: PublicPost[] }) {
                     <Calendar className="h-3 w-3" /> {formatDate(p.published_at)}
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <Clock className="h-3 w-3" /> {p.read_time}
+                    <Clock className="h-3 w-3" /> {formatReadTime(p.read_time)}
                   </span>
                 </div>
               </div>

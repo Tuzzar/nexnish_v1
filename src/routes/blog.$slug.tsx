@@ -24,6 +24,8 @@ import { AuthorBio } from "@/components/blog/AuthorBio";
 import { RelatedPosts } from "@/components/blog/RelatedPosts";
 import { PrevNextNav } from "@/components/blog/PrevNextNav";
 import { Breadcrumbs } from "@/components/blog/Breadcrumbs";
+import { PostCta } from "@/components/blog/PostCta";
+import { formatBlogDate, formatReadTime, getLanguagePair, isBanglaPost } from "@/lib/blog";
 
 type LoaderData = {
   post: PublicPost;
@@ -106,6 +108,7 @@ export const Route = createFileRoute("/blog/$slug")({
             category: post.category,
             image: coverUrl,
             datePublished: post.published_at ?? new Date().toISOString(),
+            inLanguage: isBanglaPost(post) ? "bn-BD" : "en-US",
           }),
         ),
       ],
@@ -148,6 +151,8 @@ function PostPage() {
   const content = post.content || post.excerpt;
   const headings = extractHeadings(content);
   const shareUrl = `${SITE_URL}/blog/${post.slug}`;
+  const lang = isBanglaPost(post) ? "bn" : "en";
+  const pair = getLanguagePair(post.slug);
 
   return (
     <>
@@ -158,7 +163,7 @@ function PostPage() {
         />
 
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-10">
-          <article className="min-w-0">
+          <article className="min-w-0" lang={lang}>
             <div className="relative mb-10 h-64 sm:h-80 md:h-96 w-full overflow-hidden rounded-3xl border border-border/80 shadow-card bg-muted/20">
               <img
                 src={getBlogCover(post.slug)}
@@ -182,18 +187,23 @@ function PostPage() {
               </span>
               <span className="flex items-center gap-1.5">
                 <Calendar className="h-4 w-4" />
-                {post.published_at
-                  ? new Date(post.published_at).toLocaleDateString("en-US", {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                    })
-                  : ""}
+                {formatBlogDate(post.published_at)}
               </span>
               <span className="flex items-center gap-1.5">
-                <Clock className="h-4 w-4" /> {post.read_time}
+                <Clock className="h-4 w-4" /> {formatReadTime(post.read_time)}
               </span>
             </div>
+
+            {pair && (
+              <Link
+                to="/blog/$slug"
+                params={{ slug: pair.slug }}
+                lang={lang === "bn" ? "en" : "bn"}
+                className="mt-4 inline-flex items-center rounded-full border border-border bg-card px-4 py-1.5 text-sm font-semibold text-primary transition-colors hover:border-primary/40"
+              >
+                {pair.label}
+              </Link>
+            )}
 
             {/* Mobile TOC + share */}
             <div className="mt-8 space-y-4 lg:hidden">
@@ -204,18 +214,25 @@ function PostPage() {
             <div className="prose dark:prose-invert mt-10 max-w-none prose-headings:font-display prose-headings:tracking-tight prose-headings:text-foreground prose-p:text-foreground/90 prose-li:text-foreground/90 prose-a:text-primary prose-strong:text-foreground prose-code:text-primary prose-blockquote:text-foreground/80 prose-blockquote:border-primary scroll-mt-24">
               {(() => {
                 const seen = new Map<string, number>();
-                const nextId = (text: string) => {
+                // Cache by source position: React may render a heading more than once
+                // (StrictMode, re-renders), which must not bump the duplicate counter.
+                const idsByOffset = new Map<number, string>();
+                const nextId = (text: string, offset?: number) => {
+                  if (offset !== undefined && idsByOffset.has(offset))
+                    return idsByOffset.get(offset)!;
                   const base = slugifyHeading(text);
                   if (!base) return base;
                   const n = seen.get(base) ?? 0;
                   seen.set(base, n + 1);
-                  return n === 0 ? base : `${base}-${n}`;
+                  const id = n === 0 ? base : `${base}-${n}`;
+                  if (offset !== undefined) idsByOffset.set(offset, id);
+                  return id;
                 };
                 return (
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
                     components={{
-                      h1: ({ children, ...props }) => {
+                      h1: ({ children, node: _node, ...props }) => {
                         const id = slugifyHeading(headingText(children));
                         return (
                           <h1 id={id} className="scroll-mt-24" {...props}>
@@ -223,23 +240,23 @@ function PostPage() {
                           </h1>
                         );
                       },
-                      h2: ({ children, ...props }) => {
-                        const id = nextId(headingText(children));
+                      h2: ({ children, node, ...props }) => {
+                        const id = nextId(headingText(children), node?.position?.start.offset);
                         return (
                           <h2 id={id} className="scroll-mt-24" {...props}>
                             {children}
                           </h2>
                         );
                       },
-                      h3: ({ children, ...props }) => {
-                        const id = nextId(headingText(children));
+                      h3: ({ children, node, ...props }) => {
+                        const id = nextId(headingText(children), node?.position?.start.offset);
                         return (
                           <h3 id={id} className="scroll-mt-24" {...props}>
                             {children}
                           </h3>
                         );
                       },
-                      a: ({ href, children, ...props }) => {
+                      a: ({ href, children, node: _node, ...props }) => {
                         const isExternal = !!href && /^https?:\/\//.test(href);
                         return (
                           <a
@@ -276,6 +293,8 @@ function PostPage() {
                 );
               })()}
             </div>
+
+            <PostCta slug={post.slug} title={post.title} category={post.category} />
 
             <div className="mt-10">
               <ShareButtons url={shareUrl} title={post.title} />

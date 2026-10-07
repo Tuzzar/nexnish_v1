@@ -13,7 +13,9 @@ import { Search } from "lucide-react";
 import { TOOLS } from "@/lib/tools";
 import { PRODUCTS } from "@/lib/products";
 import { SERVICES } from "@/lib/services";
-import { BLOG_POSTS } from "@/lib/blog";
+import { useQuery } from "@tanstack/react-query";
+import { FileText } from "lucide-react";
+import { listPublishedPosts } from "@/lib/blog-posts.functions";
 
 const PAGES = [
   { title: "Home", to: "/" },
@@ -42,7 +44,8 @@ export function CommandPalette() {
       }
     };
     window.addEventListener("keydown", onKey);
-    (window as unknown as { openCommandPalette?: () => void }).openCommandPalette = () => setOpen(true);
+    (window as unknown as { openCommandPalette?: () => void }).openCommandPalette = () =>
+      setOpen(true);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
@@ -54,7 +57,14 @@ export function CommandPalette() {
   const tools = useMemo(() => TOOLS, []);
   const products = useMemo(() => PRODUCTS.slice(0, 8), []);
   const services = useMemo(() => SERVICES.slice(0, 8), []);
-  const posts = useMemo(() => BLOG_POSTS.slice(0, 8), []);
+  // Real posts from the database, fetched only once the palette is opened.
+  const { data: allPosts = [] } = useQuery({
+    queryKey: ["blog", "published"],
+    queryFn: () => listPublishedPosts(),
+    enabled: open,
+    staleTime: 5 * 60 * 1000,
+  });
+  const posts = allPosts.slice(0, 12);
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
@@ -71,7 +81,11 @@ export function CommandPalette() {
         <CommandSeparator />
         <CommandGroup heading="Tools">
           {tools.map((t) => (
-            <CommandItem key={t.slug} value={`tool ${t.title} ${t.description}`} onSelect={() => go(t.to)}>
+            <CommandItem
+              key={t.slug}
+              value={`tool ${t.title} ${t.description}`}
+              onSelect={() => go(t.to)}
+            >
               <t.icon className="mr-2 h-4 w-4 text-primary" />
               {t.title}
             </CommandItem>
@@ -80,7 +94,11 @@ export function CommandPalette() {
         <CommandSeparator />
         <CommandGroup heading="Products">
           {products.map((p) => (
-            <CommandItem key={p.slug} value={`product ${p.title} ${p.description}`} onSelect={() => go("/products")}>
+            <CommandItem
+              key={p.slug}
+              value={`product ${p.title} ${p.description}`}
+              onSelect={() => go(`/products/${p.slug}`)}
+            >
               <p.icon className="mr-2 h-4 w-4 text-primary" />
               {p.title}
             </CommandItem>
@@ -89,7 +107,11 @@ export function CommandPalette() {
         <CommandSeparator />
         <CommandGroup heading="Services">
           {services.map((s) => (
-            <CommandItem key={s.slug} value={`service ${s.title} ${s.description}`} onSelect={() => go("/services")}>
+            <CommandItem
+              key={s.slug}
+              value={`service ${s.title} ${s.description}`}
+              onSelect={() => go(`/services/${s.slug}`)}
+            >
               <s.icon className="mr-2 h-4 w-4 text-primary" />
               {s.title}
             </CommandItem>
@@ -98,8 +120,12 @@ export function CommandPalette() {
         <CommandSeparator />
         <CommandGroup heading="Blog">
           {posts.map((b) => (
-            <CommandItem key={b.slug} value={`blog ${b.title} ${b.excerpt}`} onSelect={() => go("/blog")}>
-              <b.icon className="mr-2 h-4 w-4 text-primary" />
+            <CommandItem
+              key={b.slug}
+              value={`blog ${b.title} ${b.excerpt}`}
+              onSelect={() => go(`/blog/${b.slug}`)}
+            >
+              <FileText className="mr-2 h-4 w-4 text-primary" />
               {b.title}
             </CommandItem>
           ))}
@@ -110,7 +136,8 @@ export function CommandPalette() {
 }
 
 export function CommandPaletteTrigger() {
-  const open = () => (window as unknown as { openCommandPalette?: () => void }).openCommandPalette?.();
+  const open = () =>
+    (window as unknown as { openCommandPalette?: () => void }).openCommandPalette?.();
   return (
     <button
       onClick={open}
@@ -119,7 +146,9 @@ export function CommandPaletteTrigger() {
     >
       <Search className="h-3.5 w-3.5" />
       <span>Search</span>
-      <kbd className="ml-2 rounded border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">⌘K</kbd>
+      <kbd className="ml-2 rounded border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+        ⌘K
+      </kbd>
     </button>
   );
 }

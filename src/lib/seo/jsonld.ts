@@ -52,6 +52,7 @@ export interface ArticleInput {
   dateModified?: string; // ISO
   image?: string;
   category?: string;
+  inLanguage?: string;
 }
 
 export function articleLd(a: ArticleInput) {
@@ -60,7 +61,7 @@ export function articleLd(a: ArticleInput) {
     "@type": "Article",
     headline: a.title,
     description: a.description,
-    inLanguage: "en-US",
+    inLanguage: a.inLanguage ?? "en-US",
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": `${SITE_URL}/blog/${a.slug}`,

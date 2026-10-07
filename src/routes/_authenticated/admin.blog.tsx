@@ -16,9 +16,11 @@ import {
 } from "lucide-react";
 import { BLOG_ICON_KEYS } from "@/lib/blog-icons";
 
+import { BLOG_CATEGORIES, estimateReadTime } from "@/lib/blog";
+
 type Post = Database["public"]["Tables"]["blog_posts"]["Row"];
 
-const CATEGORIES = ["Tech", "Business", "Marketing", "AI", "Tutorials", "Reviews"];
+const CATEGORIES = BLOG_CATEGORIES.map((c) => c.key);
 const COVERS = [
   "from-fuchsia-500/30 to-violet-500/10",
   "from-emerald-500/30 to-teal-500/10",
@@ -32,10 +34,7 @@ const COVERS = [
 
 export const Route = createFileRoute("/_authenticated/admin/blog")({
   head: () => ({
-    meta: [
-      { title: "Admin · Blog — NexNish" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Admin · Blog — NexNish" }, { name: "robots", content: "noindex" }],
   }),
   component: AdminBlog,
 });
@@ -45,9 +44,9 @@ const emptyDraft = {
   title: "",
   excerpt: "",
   content: "",
-  category: "Tech",
+  category: "Business",
   author: "NexNish Team",
-  read_time: "5 min",
+  read_time: "5 min read",
   cover_color: COVERS[3],
   icon_key: "cpu",
   featured: false,
@@ -135,10 +134,7 @@ function AdminBlog() {
       };
 
       if ("id" in editing && editing.id) {
-        const { error } = await supabase
-          .from("blog_posts")
-          .update(payload)
-          .eq("id", editing.id);
+        const { error } = await supabase.from("blog_posts").update(payload).eq("id", editing.id);
         if (error) throw error;
         toast.success("Post updated");
       } else {
@@ -351,7 +347,9 @@ function AdminBlog() {
                     className="input"
                     value={editing.slug}
                     onChange={(e) =>
-                      setEditing((prev) => (prev ? { ...prev, slug: slugify(e.target.value) } : prev))
+                      setEditing((prev) =>
+                        prev ? { ...prev, slug: slugify(e.target.value) } : prev,
+                      )
                     }
                   />
                 </Field>
@@ -363,7 +361,10 @@ function AdminBlog() {
                       setEditing((prev) => (prev ? { ...prev, category: e.target.value } : prev))
                     }
                   >
-                    {CATEGORIES.map((c) => (
+                    {(CATEGORIES.includes(editing.category)
+                      ? CATEGORIES
+                      : [editing.category, ...CATEGORIES]
+                    ).map((c) => (
                       <option key={c}>{c}</option>
                     ))}
                   </select>
@@ -398,13 +399,27 @@ function AdminBlog() {
                   />
                 </Field>
                 <Field label="Read time">
-                  <input
-                    className="input"
-                    value={editing.read_time}
-                    onChange={(e) =>
-                      setEditing((prev) => (prev ? { ...prev, read_time: e.target.value } : prev))
-                    }
-                  />
+                  <div className="flex gap-2">
+                    <input
+                      className="input"
+                      value={editing.read_time}
+                      onChange={(e) =>
+                        setEditing((prev) => (prev ? { ...prev, read_time: e.target.value } : prev))
+                      }
+                    />
+                    <button
+                      type="button"
+                      title="Calculate from content (~200 words/min)"
+                      onClick={() =>
+                        setEditing((prev) =>
+                          prev ? { ...prev, read_time: estimateReadTime(prev.content) } : prev,
+                        )
+                      }
+                      className="shrink-0 rounded-md border border-border px-2 text-xs font-semibold hover:border-primary"
+                    >
+                      Auto
+                    </button>
+                  </div>
                 </Field>
                 <Field label="Icon">
                   <select
