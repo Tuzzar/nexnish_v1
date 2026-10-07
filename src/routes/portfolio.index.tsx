@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PORTFOLIO, PORTFOLIO_CATEGORIES, type PortfolioCategory } from "@/lib/portfolio";
-import { Briefcase, ExternalLink, Rocket, TrendingUp, Star, Quote } from "lucide-react";
+import { ArrowRight, Briefcase, ExternalLink, Rocket } from "lucide-react";
 import { AnimatedCounter } from "@/components/util/AnimatedCounter";
 import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
-export const Route = createFileRoute("/portfolio")({
+export const Route = createFileRoute("/portfolio/")({
   head: () => ({
     meta: [
       { title: "Portfolio — NexNish" },
@@ -17,10 +17,17 @@ export const Route = createFileRoute("/portfolio")({
       { property: "og:title", content: "Portfolio — NexNish" },
       {
         property: "og:description",
-        content: "Selected web apps, e-commerce stores, landing pages and brands shipped by NexNish.",
+        content:
+          "Selected web apps, e-commerce stores, landing pages and brands shipped by NexNish.",
       },
       { property: "og:url", content: `${SITE_URL}/portfolio` },
-      ...ogImageMeta(ogImageUrl({ title: "Our Portfolio", subtitle: "Web apps, e-commerce, landing pages & brands we've shipped.", tag: "Portfolio" })),
+      ...ogImageMeta(
+        ogImageUrl({
+          title: "Our Portfolio",
+          subtitle: "Web apps, e-commerce, landing pages & brands we've shipped.",
+          tag: "Portfolio",
+        }),
+      ),
     ],
 
     links: [{ rel: "canonical", href: `${SITE_URL}/portfolio` }],
@@ -67,16 +74,17 @@ function PortfolioPage() {
           Work we're <span className="gradient-text">proud of</span>
         </h1>
         <p className="mt-4 text-sm text-muted-foreground sm:text-base">
-          A selection of projects we've shipped — from quick landing pages to full-scale platforms.
+          Real, live websites we've designed and built — e-commerce stores, institutes, studios and
+          portfolios.
         </p>
       </header>
 
       {/* Stats */}
       <div className="mt-10 grid gap-3 sm:grid-cols-4">
         {[
-          { value: String(PORTFOLIO.length), label: "Case studies" },
-          { value: String(PORTFOLIO_CATEGORIES.length - 1), label: "Project types" },
-          { value: String(new Set(PORTFOLIO.flatMap((p) => p.tags)).size), label: "Technologies used" },
+          { value: String(PORTFOLIO.length), label: "Live projects" },
+          { value: String(PORTFOLIO.filter((p) => p.caseStudy).length), label: "Case studies" },
+          { value: String(PORTFOLIO_CATEGORIES.length - 1), label: "Industries" },
           { value: "100%", label: "Code ownership" },
         ].map((s) => (
           <div
@@ -133,19 +141,13 @@ function PortfolioPage() {
               className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elevated"
             >
               {/* Cover */}
-              <div
-                className={`relative h-44 overflow-hidden bg-gradient-to-br ${p.gradient}`}
-              >
-                <div className="absolute inset-0 grid place-items-center">
-                  <span className="font-display text-3xl font-bold text-foreground/30">
-                    {p.client
-                      .split(" ")
-                      .map((w) => w[0])
-                      .join("")
-                      .slice(0, 2)
-                      .toUpperCase()}
-                  </span>
-                </div>
+              <div className={`relative h-48 overflow-hidden bg-gradient-to-br ${p.gradient}`}>
+                <img
+                  src={p.image}
+                  alt={`${p.title} website`}
+                  loading="lazy"
+                  className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                />
                 <span className="absolute left-4 top-4 rounded-full bg-background/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-foreground backdrop-blur">
                   {p.category}
                 </span>
@@ -161,7 +163,7 @@ function PortfolioPage() {
                 <h2 className="mt-1 font-display text-lg font-semibold">{p.title}</h2>
                 <p className="mt-2 text-sm text-muted-foreground">{p.description}</p>
 
-                <div className="mt-4 flex flex-wrap gap-1.5">
+                <div className="mb-5 mt-4 flex flex-wrap gap-1.5">
                   {p.tags.map((t) => (
                     <span
                       key={t}
@@ -172,24 +174,21 @@ function PortfolioPage() {
                   ))}
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
-                  {p.metric ? (
-                    <div className="flex items-center gap-2">
-                      <TrendingUp className="h-4 w-4 text-primary" />
-                      <div>
-                        <div className="font-display text-sm font-bold">{p.metric.value}</div>
-                        <div className="text-[10px] text-muted-foreground">{p.metric.label}</div>
-                      </div>
-                    </div>
-                  ) : (
-                    <span className="text-xs text-muted-foreground">Case study</span>
-                  )}
+                <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-4">
+                  <a
+                    href={p.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="relative z-10 inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary"
+                  >
+                    Live site <ExternalLink className="h-3 w-3" />
+                  </a>
                   <Link
                     to="/portfolio/$slug"
                     params={{ slug: p.slug }}
-                    className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-foreground transition-colors group-hover:bg-[image:var(--gradient-sunset)] group-hover:text-primary-foreground"
+                    className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-foreground transition-colors group-hover:bg-[image:var(--gradient-sunset)] group-hover:text-primary-foreground after:absolute after:inset-0 after:content-['']"
                   >
-                    Case study <ExternalLink className="h-3 w-3" />
+                    {p.caseStudy ? "Case study" : "View project"} <ArrowRight className="h-3 w-3" />
                   </Link>
                 </div>
               </div>
@@ -198,33 +197,11 @@ function PortfolioPage() {
         </div>
       )}
 
-      {/* Testimonial */}
-      <section className="mt-20 rounded-3xl border border-border bg-card/60 p-8 sm:p-12">
-        <Quote className="h-8 w-8 text-primary" />
-        <p className="mt-4 font-display text-xl leading-relaxed sm:text-2xl">
-          "NexNish delivered far beyond what we expected — fast, thoughtful, and genuinely invested in our success. Easily the best team we've worked with."
-        </p>
-        <div className="mt-6 flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-full bg-[image:var(--gradient-sunset)] font-bold text-primary-foreground">
-            A
-          </div>
-          <div>
-            <div className="text-sm font-semibold">Arif Hossain</div>
-            <div className="text-xs text-muted-foreground">Founder, ShopNest BD</div>
-          </div>
-          <div className="ml-auto flex gap-0.5 text-primary">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star key={i} className="h-4 w-4 fill-current" />
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* CTA */}
       <section className="mt-12 overflow-hidden rounded-3xl border border-border bg-[image:var(--gradient-sunset)] p-8 text-center text-primary-foreground sm:p-12">
         <Rocket className="mx-auto h-7 w-7" />
         <h2 className="mt-3 font-display text-2xl font-bold sm:text-3xl">
-          Ready to be our next success story?
+          Want a website like these?
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm opacity-90">
           Tell us about your project and we'll get back with a plan within 24 hours.

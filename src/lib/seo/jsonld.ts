@@ -123,6 +123,52 @@ export function productLd(p: ProductInput) {
   };
 }
 
+export interface ServiceInput {
+  name: string;
+  description: string;
+  slug: string;
+  price: number;
+  currency?: string;
+  category?: string;
+}
+
+export function serviceLd(s: ServiceInput) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: s.name,
+    description: s.description,
+    serviceType: s.category,
+    url: `${SITE_URL}/services/${s.slug}`,
+    areaServed: ["BD", "Worldwide"],
+    provider: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    offers: {
+      "@type": "Offer",
+      price: s.price,
+      priceCurrency: s.currency ?? "BDT",
+      url: `${SITE_URL}/services/${s.slug}`,
+    },
+  };
+}
+
+export function softwareAppLd(a: { name: string; description: string; path: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: a.name,
+    description: a.description,
+    url: `${SITE_URL}${a.path}`,
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any (runs in the browser)",
+    offers: { "@type": "Offer", price: 0, priceCurrency: "BDT" },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+  };
+}
+
 export function itemListLd(name: string, urls: string[]) {
   return {
     "@context": "https://schema.org",

@@ -2,26 +2,19 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowRight,
-  Calendar,
+  Building2,
   CheckCircle2,
   ExternalLink,
+  Globe,
   Layers,
-  Quote,
   FileText,
   Rocket,
   Target,
-  TrendingUp,
   UserCheck,
   type LucideIcon,
 } from "lucide-react";
 import { PORTFOLIO, type PortfolioItem } from "@/lib/portfolio";
-import {
-  breadcrumbLd,
-  jsonLdScript,
-  ogImageMeta,
-  ogImageUrl,
-  SITE_URL,
-} from "@/lib/seo/jsonld";
+import { breadcrumbLd, jsonLdScript, ogImageMeta, ogImageUrl, SITE_URL } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/portfolio/$slug")({
   loader: ({ params }) => {
@@ -40,9 +33,7 @@ export const Route = createFileRoute("/portfolio/$slug")({
         { property: "og:title", content: `${p.title} — Case Study` },
         { property: "og:description", content: p.description },
         { property: "og:url", content: url },
-        ...ogImageMeta(
-          ogImageUrl({ title: p.title, subtitle: p.client, tag: p.category }),
-        ),
+        ...ogImageMeta(ogImageUrl({ title: p.title, subtitle: p.client, tag: p.category })),
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
@@ -59,9 +50,7 @@ export const Route = createFileRoute("/portfolio/$slug")({
   notFoundComponent: () => (
     <div className="mx-auto max-w-2xl px-4 py-24 text-center">
       <h1 className="font-display text-3xl font-bold">Project not found</h1>
-      <p className="mt-3 text-muted-foreground">
-        The case study you're looking for doesn't exist.
-      </p>
+      <p className="mt-3 text-muted-foreground">The case study you're looking for doesn't exist.</p>
       <Link
         to="/portfolio"
         className="mt-6 inline-flex items-center gap-2 rounded-full bg-[image:var(--gradient-sunset)] px-5 py-2.5 text-sm font-semibold text-primary-foreground"
@@ -74,10 +63,7 @@ export const Route = createFileRoute("/portfolio/$slug")({
     <div className="mx-auto max-w-2xl px-4 py-24 text-center">
       <h1 className="font-display text-2xl font-bold">Something went wrong</h1>
       <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
-      <button
-        onClick={reset}
-        className="mt-6 rounded-full border border-border px-5 py-2 text-sm"
-      >
+      <button onClick={reset} className="mt-6 rounded-full border border-border px-5 py-2 text-sm">
         Try again
       </button>
     </div>
@@ -97,9 +83,13 @@ function CaseStudyPage() {
     <article className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
       {/* Breadcrumb */}
       <nav className="mb-6 flex items-center gap-2 text-xs text-muted-foreground">
-        <Link to="/" className="hover:text-foreground">Home</Link>
+        <Link to="/" className="hover:text-foreground">
+          Home
+        </Link>
         <span>/</span>
-        <Link to="/portfolio" className="hover:text-foreground">Portfolio</Link>
+        <Link to="/portfolio" className="hover:text-foreground">
+          Portfolio
+        </Link>
         <span>/</span>
         <span className="text-foreground">{p.title}</span>
       </nav>
@@ -122,11 +112,11 @@ function CaseStudyPage() {
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          {p.liveUrl && p.liveUrl !== "#" && (
+          {p.liveUrl && (
             <a
               href={p.liveUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-[image:var(--gradient-sunset)] px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-elevated hover:-translate-y-0.5"
             >
               Visit live site <ExternalLink className="h-4 w-4" />
@@ -143,34 +133,31 @@ function CaseStudyPage() {
 
       {/* Cover */}
       <div
-        className={`relative mt-10 h-56 overflow-hidden rounded-3xl border border-border bg-gradient-to-br sm:h-80 ${p.gradient}`}
+        className={`relative mt-10 overflow-hidden rounded-3xl border border-border bg-gradient-to-br ${p.gradient}`}
       >
-        <div className="absolute inset-0 grid place-items-center">
-          <span className="font-display text-6xl font-bold text-foreground/25 sm:text-8xl">
-            {p.client
-              .split(" ")
-              .map((w) => w[0])
-              .join("")
-              .slice(0, 2)
-              .toUpperCase()}
-          </span>
-        </div>
+        <img
+          src={p.image}
+          alt={`${p.title} website`}
+          className="aspect-[16/9] w-full object-cover object-top"
+        />
       </div>
 
       {/* Meta strip */}
-      {cs && (
-        <div className="mt-8 grid gap-3 rounded-2xl border border-border bg-card/60 p-5 sm:grid-cols-3">
-          <MetaItem icon={Calendar} label="Timeline" value={cs.timeline} />
-          <MetaItem icon={UserCheck} label="Our role" value={cs.role} />
-          <MetaItem icon={Layers} label="Stack" value={cs.stack.join(" · ")} />
-        </div>
-      )}
+      <div className="mt-8 grid gap-3 rounded-2xl border border-border bg-card/60 p-5 sm:grid-cols-3">
+        <MetaItem icon={Building2} label="Client" value={p.client} />
+        <MetaItem
+          icon={UserCheck}
+          label={cs ? "Our role" : "Project"}
+          value={cs?.role ?? p.tags.join(" · ")}
+        />
+        <MetaItem icon={Globe} label="Live site" value={new URL(p.liveUrl).host} />
+      </div>
 
       {!cs ? (
         <section className="mt-12 rounded-2xl border border-dashed border-border bg-card/40 p-10 text-center">
           <FileText className="mx-auto h-6 w-6 text-primary" />
           <p className="mt-3 text-sm text-muted-foreground">
-            Detailed case study coming soon. Want to hear more about this project?
+            Detailed case study coming soon. Visit the live site or ask us about this project.
           </p>
           <Link
             to="/contact"
@@ -205,70 +192,19 @@ function CaseStudyPage() {
             </ul>
           </Section>
 
-          {/* Results */}
-          <Section title="Results" icon={TrendingUp}>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {cs.results.map((r) => (
-                <div
-                  key={r.label}
-                  className="rounded-2xl border border-border bg-card p-4 text-center"
-                >
-                  <div className="gradient-text font-display text-2xl font-bold">{r.value}</div>
-                  <div className="mt-1 text-xs text-muted-foreground">{r.label}</div>
+          {/* What was built */}
+          <Section title="What we built" icon={Layers}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {cs.features.map((f) => (
+                <div key={f.title} className="rounded-2xl border border-border bg-card p-5">
+                  <h3 className="flex items-center gap-2 text-sm font-semibold">
+                    <CheckCircle2 className="h-4 w-4 text-primary" /> {f.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm text-muted-foreground">{f.note}</p>
                 </div>
               ))}
             </div>
           </Section>
-
-          {/* Gallery */}
-          {cs.gallery && cs.gallery.length > 0 && (
-            <Section title="Inside the project" icon={Layers}>
-              <div className="grid gap-4 sm:grid-cols-3">
-                {cs.gallery.map((g) => (
-                  <div key={g.title} className="overflow-hidden rounded-2xl border border-border bg-card">
-                    <div className={`h-32 bg-gradient-to-br ${p.gradient}`} />
-                    <div className="p-4">
-                      <h4 className="text-sm font-semibold">{g.title}</h4>
-                      <p className="mt-1 text-xs text-muted-foreground">{g.note}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Section>
-          )}
-
-          {/* Tech stack chips */}
-          <Section title="Tech stack" icon={Layers}>
-            <div className="flex flex-wrap gap-2">
-              {cs.stack.map((s) => (
-                <span
-                  key={s}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground"
-                >
-                  <CheckCircle2 className="h-3 w-3 text-primary" /> {s}
-                </span>
-              ))}
-            </div>
-          </Section>
-
-          {/* Testimonial */}
-          {cs.testimonial && (
-            <section className="mt-12 rounded-3xl border border-border bg-card/60 p-6 sm:p-10">
-              <Quote className="h-7 w-7 text-primary" />
-              <p className="mt-3 font-display text-lg leading-relaxed sm:text-xl">
-                "{cs.testimonial.quote}"
-              </p>
-              <div className="mt-5 flex items-center gap-3">
-                <div className="grid h-10 w-10 place-items-center rounded-full bg-[image:var(--gradient-sunset)] font-bold text-primary-foreground">
-                  {cs.testimonial.author[0]}
-                </div>
-                <div>
-                  <div className="text-sm font-semibold">{cs.testimonial.author}</div>
-                  <div className="text-xs text-muted-foreground">{cs.testimonial.role}</div>
-                </div>
-              </div>
-            </section>
-          )}
         </>
       )}
 
@@ -327,7 +263,7 @@ function MetaItem({
   label,
   value,
 }: {
-  icon: typeof Calendar;
+  icon: LucideIcon;
   label: string;
   value: string;
 }) {

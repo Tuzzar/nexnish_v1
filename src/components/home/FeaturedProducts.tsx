@@ -17,7 +17,8 @@ export function FeaturedProducts() {
         {PRODUCTS.map((p) => (
           <Link
             key={p.slug}
-            to="/products"
+            to="/products/$slug"
+            params={{ slug: p.slug }}
             className="card-sweep group relative flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card p-5 shadow-card transition-all hover:-translate-y-1 hover:border-primary/50 hover:shadow-elevated"
           >
             <div className="relative z-[2] mb-5 h-36 w-full overflow-hidden rounded-xl border border-border/60 bg-muted/20">

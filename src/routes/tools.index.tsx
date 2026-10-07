@@ -12,7 +12,7 @@ export const Route = createFileRoute("/tools/")({
       {
         name: "description",
         content:
-          "Free, fast, privacy-friendly online tools — password generator, QR code, word counter, color palette, image compressor and more.",
+          "Free, fast, privacy-friendly online tools — PDF editor, invoice generator, background remover, image compressor, QR code generator and more.",
       },
       { property: "og:title", content: "Free Online Tools — NexNish" },
       {

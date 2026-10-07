@@ -5,7 +5,7 @@ import { getProductCover } from "@/lib/product-covers";
 import { ShoppingBag, BadgeCheck, ShieldCheck, Download } from "lucide-react";
 import { breadcrumbLd, productLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
-export const Route = createFileRoute("/products")({
+export const Route = createFileRoute("/products/")({
   head: () => ({
     meta: [
       { title: "Digital Products — NexNish" },
@@ -179,10 +179,11 @@ function ProductsPage() {
                   )}
                 </div>
                 <Link
-                  to="/contact"
-                  className="rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-foreground transition-colors group-hover:bg-[image:var(--gradient-sunset)] group-hover:text-primary-foreground"
+                  to="/products/$slug"
+                  params={{ slug: p.slug }}
+                  className="rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-foreground transition-colors group-hover:bg-[image:var(--gradient-sunset)] group-hover:text-primary-foreground after:absolute after:inset-0 after:content-['']"
                 >
-                  Get it →
+                  View details →
                 </Link>
               </div>
             </article>

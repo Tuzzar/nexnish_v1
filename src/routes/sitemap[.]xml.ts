@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { SITE_URL } from "@/lib/seo/jsonld";
 import { PORTFOLIO } from "@/lib/portfolio";
+import { PRODUCTS } from "@/lib/products";
+import { SERVICES } from "@/lib/services";
 import { BLOG_COVERS } from "@/lib/blog-covers";
 
 const BASE_URL = SITE_URL;
@@ -20,6 +22,18 @@ const staticEntries: SitemapEntry[] = [
   { path: "/about", lastmod: todayIso, changefreq: "monthly", priority: "0.6" },
   { path: "/products", lastmod: todayIso, changefreq: "weekly", priority: "0.8" },
   { path: "/services", lastmod: todayIso, changefreq: "weekly", priority: "0.8" },
+  ...PRODUCTS.map((p) => ({
+    path: `/products/${p.slug}`,
+    lastmod: todayIso,
+    changefreq: "monthly" as const,
+    priority: "0.7",
+  })),
+  ...SERVICES.map((s) => ({
+    path: `/services/${s.slug}`,
+    lastmod: todayIso,
+    changefreq: "monthly" as const,
+    priority: "0.7",
+  })),
   { path: "/pricing", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
   { path: "/portfolio", lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
   ...PORTFOLIO.map((p) => ({

@@ -4,7 +4,7 @@ import { SERVICES, SERVICE_CATEGORIES, type ServiceCategory } from "@/lib/servic
 import { Briefcase, Check, Clock, BadgeCheck, ShieldCheck } from "lucide-react";
 import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
-export const Route = createFileRoute("/services")({
+export const Route = createFileRoute("/services/")({
   head: () => ({
     meta: [
       { title: "Services — NexNish" },
@@ -165,10 +165,11 @@ function ServicesPage() {
                   </div>
                 </div>
                 <Link
-                  to="/contact"
-                  className="rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-foreground transition-colors group-hover:bg-[image:var(--gradient-sunset)] group-hover:text-primary-foreground"
+                  to="/services/$slug"
+                  params={{ slug: s.slug }}
+                  className="rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-foreground transition-colors group-hover:bg-[image:var(--gradient-sunset)] group-hover:text-primary-foreground after:absolute after:inset-0 after:content-['']"
                 >
-                  Hire us →
+                  View service →
                 </Link>
               </div>
             </article>

@@ -36,36 +36,40 @@ Status: ⬜ todo · 🟨 in progress · ✅ done
 
 ---
 
-## Phase 3 — Products & Services Detail Pages (~3–4 days)
-এখন সব "Get it →" শুধু Contact-এ যায়।
+## Phase 3 — Products & Services Detail Pages ✅
+- ✅ `/products/$slug` — overview, what's included, formats, ideal for, order steps, related products
+- ✅ Order flow: WhatsApp / email pre-filled order (bKash, Nagad, Rocket, bank, PayPal, Wise)
+- ✅ `/services/$slug` — overview, deliverables, ideal for, process, related case studies, FAQ, quote CTA
+- ✅ Product & Service JSON-LD (+ FAQ schema), sitemap-এ সব detail page
+- ✅ List cards + homepage cards → detail page link
+- ✅ Prices aligned: Landing ৳18,500 · Web Dev ৳38,000 · E-commerce ৳58,000 (Estimator-এর সাথে মিলিয়ে)
+- ✅ Bug fix: `/portfolio/$slug` case study page আগে list page দেখাত — ঠিক করা হয়েছে
+- ⬜ (পরে) Online payment gateway (bKash/SSLCommerz) + auto download
 
-- ⬜ `/products/$slug` — preview images, what's included, file format, FAQ, related products
-- ⬜ Buy flow: bKash/Nagad manual order form বা WhatsApp order (pre-filled) — পরে payment gateway
-- ⬜ `/services/$slug` — scope, deliverables, process, timeline, pricing tiers, related case study, FAQ
-- ⬜ Service features generic থেকে specific করা
-- ⬜ Pricing ↔ Services ↔ Estimator-এর দাম consistent করা
-- ⬜ Product/Service schema (JSON-LD) detail page-এ
-
-**আপনার কাছ থেকে লাগবে:** কোন products আসলে বিক্রির জন্য রেডি, payment পদ্ধতি
-
----
-
-## Phase 4 — Portfolio & About (Proof) (~2 days)
-- ⬜ Portfolio: আসল project screenshot, client link, অথবা "Concept project" লেবেল
-- ⬜ About: founder/team পরিচিতি, ছবি, গল্প, timeline
-- ⬜ Case study ↔ Service cross-link
-
-**আপনার কাছ থেকে লাগবে:** আসল project list, screenshot, team info
+**Review দরকার:** প্রতিটা product-এর "What's included" ও "Formats" আসল ফাইলের সাথে মেলে কিনা
 
 ---
 
-## Phase 5 — Tools Upgrade + Tool SEO (~4–5 days)
-- ⬜ ToolShell-এ SEO content block: How to use, Features, FAQ (+ FAQ schema), related tools, canonical
-- ⬜ QR Generator: color, logo, size, error-correction, SVG/PNG export, WiFi/vCard/WhatsApp type
-- ⬜ Color Palette: lock colors, harmony modes, contrast (WCAG) check, export CSS/Tailwind/JSON
-- ⬜ Word Counter: keyword density, Bangla support, reading/speaking time, char limits (Twitter/meta)
-- ⬜ Slug Generator: bulk mode, separator option, stop-word removal, transliteration
-- ⬜ Tools index: category filter, search
+## Phase 4 — Portfolio & About (Proof) ✅
+- ✅ বানানো ৮টা project সরিয়ে ibrahimkholilullah.com-এর ৭টা আসল project (live link + আসল screenshot)
+- ✅ ৪টা পূর্ণ case study (Nuqtah Naturals, Nuqtah Institute, Byat Al-Qalam, Osman Al Ahnaf)
+- ✅ Fake testimonial ও metric (+42% ইত্যাদি) সরানো
+- ✅ About: founder section (Ibrahim Kholilullah), recent work, আসল stats
+- ✅ Service page → related আসল project
+- ⬜ (পরে) Ibn Mobarak, WithU BD, NexNish-এর case study লেখা
+- ⬜ (পরে) Founder-এর ছবি, client testimonial (অনুমতি নিয়ে)
+
+---
+
+## Phase 5 — Tools Upgrade + Tool SEO ✅
+- ✅ সব ১৩টা tool page-এ How to use, Features, FAQ, related tools (`ToolGuide` + `src/lib/tool-content.ts`)
+- ✅ সব tool page-এ canonical, OG image, breadcrumb, WebApplication + FAQ schema (`src/routes/tools.tsx`)
+- ✅ QR Generator: Link/Text/Wi-Fi/WhatsApp/Email/Phone, color, size, margin, error correction, PNG + SVG
+- ✅ Color Palette: harmony modes, lock, Space shortcut, WCAG contrast, CSS/Tailwind/JSON export
+- ✅ Word Counter: reading + speaking time, unique words, keyword density, platform limits, Bangla sentence (।)
+- ✅ Slug Generator: bulk mode, separator, stop words, max length, Bangla → English transliteration
+- ✅ Tools index meta description ঠিক (নেই এমন "password generator" সরানো)
+- ⬜ (পরে) Tools index: category filter
 
 ---
 
