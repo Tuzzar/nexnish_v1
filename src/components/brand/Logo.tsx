@@ -30,12 +30,19 @@ export function Logo({
     heightClass = "h-7 w-7";
   }
 
+  const height = size ?? (variant === "footer" ? 36 : 30);
+
   return (
-    <Link to="/" aria-label="NexNish home" className={`group inline-flex items-center ${className}`}>
+    <Link
+      to="/"
+      aria-label="NexNish home"
+      className={`group inline-flex items-center ${className}`}
+    >
       <img
         src={src}
         alt="NexNish"
-        height={size ?? (variant === "footer" ? 36 : 30)}
+        height={height}
+        width={variant === "icon" ? height : Math.round((height * 765) / 240)}
         decoding="async"
         fetchPriority={variant === "header" ? "high" : "low"}
         loading={variant === "header" ? "eager" : "lazy"}
@@ -48,4 +55,3 @@ export function Logo({
     </Link>
   );
 }
-

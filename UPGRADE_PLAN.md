@@ -93,11 +93,18 @@ Status: ⬜ todo · 🟨 in progress · ✅ done
 
 ---
 
-## Phase 7 — UX & Performance (~2 days)
-- ⬜ Splash screen: শুধু প্রথম visit-এ / খুব ছোট করা
-- ⬜ Homepage ১০ section → ৬–৭ (Estimator/Comparison/Workflow overlap কমানো)
-- ⬜ Mobile layout pass, Lighthouse audit ও fix
-- ⬜ 404 / empty states polish
+## Phase 7 — UX & Performance ✅
+- ✅ Splash screen সরানো — প্রতিটা নতুন session-এ পুরো page ঢেকে রাখত (LCP 7.9s-এর প্রধান কারণ)
+- ✅ Hero heading-এর opacity-0 fade animation সরানো (LCP element সাথে সাথে দেখায়)
+- ✅ Homepage ১০ → ৮ section: BentoGrid ও AgencyComparison ("95–100 PageSpeed Guaranteed" দাবি) সরানো
+- ✅ নতুন "Recent Work" section — আসল ৩টা project
+- ✅ Testimonials section শুধু আসল review থাকলেই দেখায়
+- ✅ Mobile (375px) সব page-এ horizontal overflow চেক — tool page-এর overflow ঠিক
+- ✅ Accessibility: hidden mobile menu/CTA-তে `inert`, contrast, footer heading order, scroll button label
+- ✅ Logo-তে width/height (layout shift কমায়)
+- ⬜ (পরে) Google Fonts self-host / preload (render-blocking)
+
+Lighthouse (live, deploy-এর আগে, mobile): Performance 59 · Accessibility 91 · Best Practices 100 · SEO 100
 
 ---
 

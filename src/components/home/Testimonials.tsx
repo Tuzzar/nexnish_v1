@@ -2,6 +2,7 @@ import { Quote, Star, ArrowRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Section, SectionHeader } from "./Section";
+import { SectionDivider } from "./SectionDivider";
 import { listApprovedReviews } from "@/lib/reviews.functions";
 
 export function Testimonials() {
@@ -14,24 +15,18 @@ export function Testimonials() {
   const featured = approved.filter((r) => r.featured);
   const items = (featured.length >= 3 ? featured : approved).slice(0, 3);
 
+  // Only real, approved reviews are shown — hide the section until there are some.
+  if (items.length === 0) return null;
+
   return (
-    <Section>
-      <SectionHeader
-        eyebrow="Testimonials"
-        titleKey="section.testimonials.title"
-        subKey="section.testimonials.sub"
-      />
-      {items.length === 0 ? (
-        <div className="mx-auto max-w-xl rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center">
-          <Quote className="mx-auto h-6 w-6 text-primary/40" />
-          <p className="mt-3 font-display text-lg font-semibold">
-            Worked with us or used our tools?
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            We only show verified reviews from real clients. Yours could be the first.
-          </p>
-        </div>
-      ) : (
+    <>
+      <SectionDivider label="Client Feedback" />
+      <Section>
+        <SectionHeader
+          eyebrow="Testimonials"
+          titleKey="section.testimonials.title"
+          subKey="section.testimonials.sub"
+        />
         <div className="grid gap-5 md:grid-cols-3">
           {items.map((t) => (
             <figure
@@ -61,15 +56,15 @@ export function Testimonials() {
             </figure>
           ))}
         </div>
-      )}
-      <div className="mt-8 text-center">
-        <Link
-          to="/reviews"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-        >
-          Share your experience <ArrowRight className="h-4 w-4" />
-        </Link>
-      </div>
-    </Section>
+        <div className="mt-8 text-center">
+          <Link
+            to="/reviews"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+          >
+            Share your experience <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </Section>
+    </>
   );
 }

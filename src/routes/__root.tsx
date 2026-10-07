@@ -17,7 +17,6 @@ import { SITE_URL } from "../lib/seo/jsonld";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
 import { Toaster } from "sonner";
-import { SplashLoader } from "../components/brand/SplashLoader";
 import { RouteProgress } from "../components/layout/RouteProgress";
 import { PageTransition } from "../components/layout/PageTransition";
 import { MobileStickyCTA } from "../components/layout/MobileStickyCTA";
@@ -249,7 +248,6 @@ function RootComponent() {
         <I18nProvider>
           <SmoothScroll />
           <ScrollProgress />
-          <SplashLoader />
           <RouteProgress />
           <div className="flex min-h-screen flex-col">
             <Header />

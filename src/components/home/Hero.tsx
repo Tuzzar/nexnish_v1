@@ -53,33 +53,62 @@ export function Hero() {
             <span>{t("hero.badge")}</span>
             <ArrowRight className="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
           </Link>
-          <h1 className="mt-6 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl animate-fade-in-up drop-shadow-[0_2px_12px_rgba(0,0,0,0.15)] dark:drop-shadow-[0_4px_24px_rgba(0,0,0,0.7)]" style={{ animationDelay: "80ms" }}>
+          <h1 className="mt-6 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.15)] dark:drop-shadow-[0_4px_24px_rgba(0,0,0,0.7)]">
             {t("hero.title1")}
             <br />
             <span className="gradient-text">{t("hero.title2")}</span>
             <br />
             {t("hero.title3")}
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground leading-relaxed sm:text-lg animate-fade-in-up drop-shadow-sm" style={{ animationDelay: "160ms" }}>{t("hero.sub")}</p>
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row animate-fade-in-up" style={{ animationDelay: "240ms" }}>
-            <Button asChild size="lg" className="btn-shine bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow transition-transform hover:opacity-95 hover:scale-[1.03]">
+          <p
+            className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground leading-relaxed sm:text-lg animate-fade-in-up drop-shadow-sm"
+            style={{ animationDelay: "160ms" }}
+          >
+            {t("hero.sub")}
+          </p>
+          <div
+            className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row animate-fade-in-up"
+            style={{ animationDelay: "240ms" }}
+          >
+            <Button
+              asChild
+              size="lg"
+              className="btn-shine bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow transition-transform hover:opacity-95 hover:scale-[1.03]"
+            >
               <Link to="/products">
                 {t("cta.getStarted")} <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="border-border/80 bg-card/80 text-foreground transition-transform hover:scale-[1.03] hover:border-primary/40">
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="border-border/80 bg-card/80 text-foreground transition-transform hover:scale-[1.03] hover:border-primary/40"
+            >
               <Link to="/services">{t("cta.explore")}</Link>
             </Button>
           </div>
 
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs font-medium uppercase tracking-wider text-muted-foreground animate-fade-in" style={{ animationDelay: "320ms" }}>
-            <span className="font-semibold text-foreground"><AnimatedCounter value={String(PRODUCTS.length)} /> Products</span>
+          <div
+            className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs font-medium uppercase tracking-wider text-muted-foreground animate-fade-in"
+            style={{ animationDelay: "320ms" }}
+          >
+            <span className="font-semibold text-foreground">
+              <AnimatedCounter value={String(PRODUCTS.length)} /> Products
+            </span>
             <span className="h-1 w-1 rounded-full bg-border" />
-            <span className="font-semibold text-foreground"><AnimatedCounter value="100%" /> Code Ownership</span>
+            <span className="font-semibold text-foreground">
+              <AnimatedCounter value="100%" /> Code Ownership
+            </span>
             <span className="h-1 w-1 rounded-full bg-border" />
-            <span className="font-semibold text-foreground"><AnimatedCounter value={String(TOOLS.length)} /> Free Tools</span>
+            <span className="font-semibold text-foreground">
+              <AnimatedCounter value={String(TOOLS.length)} /> Free Tools
+            </span>
             <span className="h-1 w-1 rounded-full bg-border" />
-            <span className="font-semibold text-foreground"><AnimatedCounter value="30" />-Day Free Support</span>
+            <span className="font-semibold text-foreground">
+              <AnimatedCounter value="30" />
+              -Day Free Support
+            </span>
           </div>
         </div>
 
@@ -87,11 +116,16 @@ export function Hero() {
         <HeroCanvas />
 
         {/* Interactive Scroll-Down Cue */}
-        <div className="mt-14 flex flex-col items-center justify-center animate-fade-in" style={{ animationDelay: "450ms" }}>
+        <div
+          className="mt-14 flex flex-col items-center justify-center animate-fade-in"
+          style={{ animationDelay: "450ms" }}
+        >
           <button
             type="button"
             onClick={() => {
-              const lenis = (window as unknown as { lenis?: { scrollTo: (target: number) => void } }).lenis;
+              const lenis = (
+                window as unknown as { lenis?: { scrollTo: (target: number) => void } }
+              ).lenis;
               if (lenis) {
                 lenis.scrollTo(window.innerHeight * 0.92);
               } else {
@@ -99,7 +133,6 @@ export function Hero() {
               }
             }}
             className="group flex flex-col items-center gap-2.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground/80 transition-colors hover:text-foreground"
-            aria-label="Scroll down to explore"
           >
             <span className="text-[11px] font-medium tracking-[0.25em]">Scroll to explore</span>
             <div className="relative flex h-8 w-5 justify-center rounded-full border border-border/80 bg-surface/60 p-1 backdrop-blur-md transition-all group-hover:border-primary/60 group-hover:shadow-glow">

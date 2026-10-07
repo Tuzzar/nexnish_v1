@@ -50,6 +50,11 @@ export const dict = {
     en: "Useful little utilities you can use right now — no signup needed.",
     bn: "এখনই ব্যবহার করার মতো ছোট ছোট দরকারি টুলস — সাইনআপ লাগবে না।",
   },
+  "section.work.title": { en: "Recent client work", bn: "সাম্প্রতিক কাজ" },
+  "section.work.sub": {
+    en: "Real, live websites we've designed and built for businesses, institutes and creators.",
+    bn: "ব্যবসা, প্রতিষ্ঠান ও ক্রিয়েটরদের জন্য আমাদের ডিজাইন ও তৈরি করা আসল, লাইভ ওয়েবসাইট।",
+  },
   "section.blog.title": { en: "Latest from the blog", bn: "ব্লগ থেকে নতুন" },
   "section.blog.sub": {
     en: "Tutorials, deep-dives, and field notes from building on the web.",
@@ -61,11 +66,6 @@ export const dict = {
     bn: "যাদের সাথে কাজ করেছি, তাদের আসল মন্তব্য।",
   },
 
-  "section.bento.title": { en: "Engineered for speed, built for conversion", bn: "গতি ও কনভার্শনের জন্য পারফেক্ট আর্কিটেকচার" },
-  "section.bento.sub": {
-    en: "The three pillars of NexNish: cutting-edge web engineering, free client-side browser utilities, and digital assets.",
-    bn: "NexNish-এর মূল ৩টি স্তম্ভ: আধুনিক ওয়েব ইঞ্জিনিয়ারিং, ফ্রি ক্লায়েন্ট-সাইড ব্রাউজার টুলস এবং রেডিমেড ডিজিটাল অ্যাসেট।",
-  },
 
   "section.estimator.title": { en: "Interactive Project Estimator", bn: "ইন্টারঅ্যাক্টিভ প্রজেক্ট ক্যালকুলেটর" },
   "section.estimator.sub": {
@@ -79,11 +79,6 @@ export const dict = {
     bn: "ব্লুপ্রিন্ট থেকে প্রোডাকশন লঞ্চ — ৪টি স্বচ্ছ ও প্রফেশনাল ধাপে ডেলিভারি।",
   },
 
-  "section.comparison.title": { en: "Why Choose NexNish", bn: "কেন NexNish বেছে নেবেন" },
-  "section.comparison.sub": {
-    en: "See how our modern engineering stacks up against traditional agencies and freelancers.",
-    bn: "অন্যান্য ট্র্যাডিশনাল এজেন্সি ও ফ্রিল্যান্সারদের তুলনায় আমাদের কাজের পার্থক্য দেখুন।",
-  },
 
   "section.faq.title": { en: "Frequently Asked Questions", bn: "সাধারণ জিজ্ঞাসা ও উত্তর" },
   "section.faq.sub": {

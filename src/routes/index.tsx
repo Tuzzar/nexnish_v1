@@ -1,13 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Hero } from "@/components/home/Hero";
 import { TechMarquee } from "@/components/home/TechMarquee";
-import { BentoGrid } from "@/components/home/BentoGrid";
+import { FeaturedWork } from "@/components/home/FeaturedWork";
 import { PopularTools } from "@/components/home/PopularTools";
 import { FeaturedProducts } from "@/components/home/FeaturedProducts";
 import { FeaturedServices } from "@/components/home/FeaturedServices";
 import { ProjectEstimator } from "@/components/home/ProjectEstimator";
 import { WorkflowTimeline } from "@/components/home/WorkflowTimeline";
-import { AgencyComparison } from "@/components/home/AgencyComparison";
 import { LatestBlog } from "@/components/home/LatestBlog";
 import { Testimonials } from "@/components/home/Testimonials";
 import { HomeFAQ } from "@/components/home/HomeFAQ";
@@ -76,24 +75,24 @@ function Index() {
       <div className="relative z-10 bg-background">
         <TechMarquee />
 
-        <SectionDivider label="01 · Ecosystem" />
+        <SectionDivider label="01 · Web Services" />
         <Reveal>
-          <BentoGrid />
+          <FeaturedServices />
         </Reveal>
 
-        <SectionDivider label="02 · Free Tools" />
+        <SectionDivider label="02 · Recent Work" />
+        <Reveal>
+          <FeaturedWork />
+        </Reveal>
+
+        <SectionDivider label="03 · Free Tools" />
         <Reveal>
           <PopularTools />
         </Reveal>
 
-        <SectionDivider label="03 · Digital Assets" />
+        <SectionDivider label="04 · Digital Products" />
         <Reveal>
           <FeaturedProducts />
-        </Reveal>
-
-        <SectionDivider label="04 · Web Engineering" />
-        <Reveal>
-          <FeaturedServices />
         </Reveal>
 
         <SectionDivider label="05 · Project Estimator" />
@@ -101,27 +100,20 @@ function Index() {
           <ProjectEstimator />
         </Reveal>
 
-        <SectionDivider label="06 · Agile Process" />
+        <SectionDivider label="06 · How We Work" />
         <Reveal>
           <WorkflowTimeline />
         </Reveal>
 
-        <SectionDivider label="07 · The Difference" />
-        <Reveal>
-          <AgencyComparison />
-        </Reveal>
-
-        <SectionDivider label="08 · Insights" />
+        <SectionDivider label="07 · Insights" />
         <Reveal>
           <LatestBlog />
         </Reveal>
 
-        <SectionDivider label="09 · Client Feedback" />
-        <Reveal>
-          <Testimonials />
-        </Reveal>
+        {/* Renders only when there are approved reviews. */}
+        <Testimonials />
 
-        <SectionDivider label="10 · Knowledge Base" />
+        <SectionDivider label="08 · Questions" />
         <Reveal>
           <HomeFAQ />
         </Reveal>

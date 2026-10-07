@@ -19,6 +19,7 @@ export function MobileStickyCTA() {
   return (
     <div
       aria-hidden={!show}
+      inert={!show}
       className={`fixed inset-x-3 bottom-3 z-40 sm:hidden transition-all duration-300 ${
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
       }`}

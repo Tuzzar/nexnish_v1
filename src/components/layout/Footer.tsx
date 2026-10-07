@@ -45,7 +45,7 @@ export function Footer() {
         </div>
 
         <div className="min-w-0">
-          <h4 className="text-sm font-semibold">{t("footer.explore")}</h4>
+          <h2 className="text-sm font-semibold">{t("footer.explore")}</h2>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li>
               <Link to="/products" className="hover:text-foreground">
@@ -71,7 +71,7 @@ export function Footer() {
         </div>
 
         <div className="min-w-0">
-          <h4 className="text-sm font-semibold">{t("footer.company")}</h4>
+          <h2 className="text-sm font-semibold">{t("footer.company")}</h2>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li>
               <Link to="/about" className="hover:text-foreground">

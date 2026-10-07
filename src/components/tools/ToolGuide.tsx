@@ -81,7 +81,7 @@ export function ToolGuide({ slug }: { slug: string }) {
             <Link
               key={t.slug}
               to={t.to}
-              className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+              className="group flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
             >
               <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-accent">
                 <t.icon className="h-5 w-5 text-primary" />

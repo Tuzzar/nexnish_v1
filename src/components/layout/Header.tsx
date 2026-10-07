@@ -322,6 +322,7 @@ export function Header() {
           <div
             className={`fixed inset-0 z-[100] lg:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`}
             aria-hidden={!open}
+            inert={!open}
           >
             {/* Backdrop */}
             <button

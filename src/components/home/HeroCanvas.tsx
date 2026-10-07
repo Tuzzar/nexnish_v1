@@ -116,14 +116,14 @@ export function HeroCanvas() {
                   <Terminal className="h-3.5 w-3.5 text-primary" />
                   src/routes/app.edge.ts
                 </span>
-                <span className="text-[10px] text-neutral-500">React 19 · Server Fn</span>
+                <span className="text-[10px] text-neutral-400">React 19 · Server Fn</span>
               </div>
               <pre className="overflow-x-auto text-[11px] sm:text-xs leading-relaxed">
                 <code>
                   <span className="text-purple-400">import</span> &#123; createServerFn &#125; <span className="text-purple-400">from</span> <span className="text-emerald-300">"@tanstack/start"</span>;<br />
                   <span className="text-purple-400">import</span> &#123; db &#125; <span className="text-purple-400">from</span> <span className="text-emerald-300">"@/lib/supabase"</span>;<br />
                   <br />
-                  <span className="text-neutral-500">// Ultra-fast zero-latency Edge API</span><br />
+                  <span className="text-neutral-400">// Ultra-fast zero-latency Edge API</span><br />
                   <span className="text-blue-400">export const</span> <span className="text-amber-300">getProjectStats</span> = <span className="text-blue-400">createServerFn</span>()<br />
                   &nbsp;&nbsp;.<span className="text-amber-300">handler</span>(<span className="text-blue-400">async</span> () =&gt; &#123;<br />
                   &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-purple-400">return</span> &#123;<br />
@@ -137,7 +137,7 @@ export function HeroCanvas() {
               </pre>
               <div className="mt-4 flex items-center justify-between border-t border-neutral-800 pt-3 text-[11px]">
                 <span className="text-emerald-400">✓ TypeCheck Passed: 0 errors</span>
-                <span className="text-neutral-500">Built in 240ms</span>
+                <span className="text-neutral-400">Built in 240ms</span>
               </div>
             </div>
 
