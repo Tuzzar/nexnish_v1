@@ -36,6 +36,7 @@ import { Route as ToolsImageCompressorRouteImport } from './routes/tools.image-c
 import { Route as ToolsImageConverterRouteImport } from './routes/tools.image-converter'
 import { Route as ToolsInvoiceGeneratorRouteImport } from './routes/tools.invoice-generator'
 import { Route as ToolsPassportPhotoRouteImport } from './routes/tools.passport-photo'
+import { Route as ToolsPdfEditorRouteImport } from './routes/tools.pdf-editor'
 import { Route as ToolsPdfToolsRouteImport } from './routes/tools.pdf-tools'
 import { Route as ToolsPhotoEnhancerRouteImport } from './routes/tools.photo-enhancer'
 import { Route as ToolsQrGeneratorRouteImport } from './routes/tools.qr-generator'
@@ -179,6 +180,11 @@ const ToolsPassportPhotoRoute = ToolsPassportPhotoRouteImport.update({
   path: '/passport-photo',
   getParentRoute: () => ToolsRoute,
 } as any)
+const ToolsPdfEditorRoute = ToolsPdfEditorRouteImport.update({
+  id: '/pdf-editor',
+  path: '/pdf-editor',
+  getParentRoute: () => ToolsRoute,
+} as any)
 const ToolsPdfToolsRoute = ToolsPdfToolsRouteImport.update({
   id: '/pdf-tools',
   path: '/pdf-tools',
@@ -246,6 +252,7 @@ export interface FileRoutesByFullPath {
   '/tools/image-converter': typeof ToolsImageConverterRoute
   '/tools/invoice-generator': typeof ToolsInvoiceGeneratorRoute
   '/tools/passport-photo': typeof ToolsPassportPhotoRoute
+  '/tools/pdf-editor': typeof ToolsPdfEditorRoute
   '/tools/pdf-tools': typeof ToolsPdfToolsRoute
   '/tools/photo-enhancer': typeof ToolsPhotoEnhancerRoute
   '/tools/qr-generator': typeof ToolsQrGeneratorRoute
@@ -281,6 +288,7 @@ export interface FileRoutesByTo {
   '/tools/image-converter': typeof ToolsImageConverterRoute
   '/tools/invoice-generator': typeof ToolsInvoiceGeneratorRoute
   '/tools/passport-photo': typeof ToolsPassportPhotoRoute
+  '/tools/pdf-editor': typeof ToolsPdfEditorRoute
   '/tools/pdf-tools': typeof ToolsPdfToolsRoute
   '/tools/photo-enhancer': typeof ToolsPhotoEnhancerRoute
   '/tools/qr-generator': typeof ToolsQrGeneratorRoute
@@ -319,6 +327,7 @@ export interface FileRoutesById {
   '/tools/image-converter': typeof ToolsImageConverterRoute
   '/tools/invoice-generator': typeof ToolsInvoiceGeneratorRoute
   '/tools/passport-photo': typeof ToolsPassportPhotoRoute
+  '/tools/pdf-editor': typeof ToolsPdfEditorRoute
   '/tools/pdf-tools': typeof ToolsPdfToolsRoute
   '/tools/photo-enhancer': typeof ToolsPhotoEnhancerRoute
   '/tools/qr-generator': typeof ToolsQrGeneratorRoute
@@ -357,6 +366,7 @@ export interface FileRouteTypes {
     | '/tools/image-converter'
     | '/tools/invoice-generator'
     | '/tools/passport-photo'
+    | '/tools/pdf-editor'
     | '/tools/pdf-tools'
     | '/tools/photo-enhancer'
     | '/tools/qr-generator'
@@ -392,6 +402,7 @@ export interface FileRouteTypes {
     | '/tools/image-converter'
     | '/tools/invoice-generator'
     | '/tools/passport-photo'
+    | '/tools/pdf-editor'
     | '/tools/pdf-tools'
     | '/tools/photo-enhancer'
     | '/tools/qr-generator'
@@ -429,6 +440,7 @@ export interface FileRouteTypes {
     | '/tools/image-converter'
     | '/tools/invoice-generator'
     | '/tools/passport-photo'
+    | '/tools/pdf-editor'
     | '/tools/pdf-tools'
     | '/tools/photo-enhancer'
     | '/tools/qr-generator'
@@ -653,6 +665,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsPassportPhotoRouteImport
       parentRoute: typeof ToolsRoute
     }
+    '/tools/pdf-editor': {
+      id: '/tools/pdf-editor'
+      path: '/pdf-editor'
+      fullPath: '/tools/pdf-editor'
+      preLoaderRoute: typeof ToolsPdfEditorRouteImport
+      parentRoute: typeof ToolsRoute
+    }
     '/tools/pdf-tools': {
       id: '/tools/pdf-tools'
       path: '/pdf-tools'
@@ -746,6 +765,7 @@ interface ToolsRouteChildren {
   ToolsImageConverterRoute: typeof ToolsImageConverterRoute
   ToolsInvoiceGeneratorRoute: typeof ToolsInvoiceGeneratorRoute
   ToolsPassportPhotoRoute: typeof ToolsPassportPhotoRoute
+  ToolsPdfEditorRoute: typeof ToolsPdfEditorRoute
   ToolsPdfToolsRoute: typeof ToolsPdfToolsRoute
   ToolsPhotoEnhancerRoute: typeof ToolsPhotoEnhancerRoute
   ToolsQrGeneratorRoute: typeof ToolsQrGeneratorRoute
@@ -762,6 +782,7 @@ const ToolsRouteChildren: ToolsRouteChildren = {
   ToolsImageConverterRoute: ToolsImageConverterRoute,
   ToolsInvoiceGeneratorRoute: ToolsInvoiceGeneratorRoute,
   ToolsPassportPhotoRoute: ToolsPassportPhotoRoute,
+  ToolsPdfEditorRoute: ToolsPdfEditorRoute,
   ToolsPdfToolsRoute: ToolsPdfToolsRoute,
   ToolsPhotoEnhancerRoute: ToolsPhotoEnhancerRoute,
   ToolsQrGeneratorRoute: ToolsQrGeneratorRoute,

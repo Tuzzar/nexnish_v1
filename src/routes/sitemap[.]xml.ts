@@ -32,6 +32,7 @@ const staticEntries: SitemapEntry[] = [
   { path: "/faq", lastmod: todayIso, changefreq: "monthly", priority: "0.6" },
   { path: "/reviews", lastmod: todayIso, changefreq: "weekly", priority: "0.6" },
   { path: "/tools", lastmod: todayIso, changefreq: "weekly", priority: "0.9" },
+  { path: "/tools/pdf-editor", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
   { path: "/tools/invoice-generator", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
   { path: "/tools/pdf-tools", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
   { path: "/tools/signature-pad", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },

@@ -11,6 +11,7 @@ import {
   FileSpreadsheet,
   Files,
   PenTool,
+  FileEdit,
   type LucideIcon,
 } from "lucide-react";
 
@@ -23,6 +24,13 @@ export type Tool = {
 };
 
 export const TOOLS: Tool[] = [
+  {
+    slug: "pdf-editor",
+    to: "/tools/pdf-editor",
+    title: "Visual PDF Page Editor",
+    description: "View all pages, remove, reorder, rotate & insert PNG/JPG images at any position. 100% in browser with zero server load.",
+    icon: FileEdit,
+  },
   {
     slug: "invoice-generator",
     to: "/tools/invoice-generator",

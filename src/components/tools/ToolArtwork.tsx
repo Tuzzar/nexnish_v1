@@ -344,6 +344,49 @@ function PhotoEnhancerArtwork() {
   );
 }
 
+function PdfEditorArtwork() {
+  return (
+    <div className="relative flex items-center justify-center gap-1.5">
+      {/* Page 1 */}
+      <div className="-rotate-3 w-14 rounded-md border border-border/80 bg-card/90 p-1.5 shadow-sm transition-transform duration-300 group-hover:-translate-x-1 group-hover:-rotate-6">
+        <div className="flex items-center justify-between mb-1">
+          <span className="text-[6px] font-mono font-bold text-muted-foreground">#1</span>
+          <div className="h-1 w-1 rounded-full bg-rose-500" />
+        </div>
+        <div className="space-y-1">
+          <div className="h-1 w-8 rounded bg-muted-foreground/30" />
+          <div className="h-1 w-6 rounded bg-muted-foreground/20" />
+        </div>
+      </div>
+
+      {/* Center Image Page (Inserted) */}
+      <div className="z-10 w-16 -translate-y-1 rounded-md border-2 border-primary/80 bg-primary/10 p-1.5 shadow-glow transition-transform duration-300 group-hover:scale-105">
+        <div className="flex items-center justify-between mb-1">
+          <span className="text-[6px] font-mono font-bold text-primary">#2 (IMG)</span>
+          <span className="text-[6px] font-bold text-primary">✦ NEW</span>
+        </div>
+        <div className="h-7 w-full rounded bg-primary/20 flex items-center justify-center">
+          <svg className="h-3.5 w-3.5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+      </div>
+
+      {/* Page 3 */}
+      <div className="rotate-3 w-14 rounded-md border border-border/80 bg-card/90 p-1.5 shadow-sm transition-transform duration-300 group-hover:translate-x-1 group-hover:rotate-6">
+        <div className="flex items-center justify-between mb-1">
+          <span className="text-[6px] font-mono font-bold text-muted-foreground">#3</span>
+          <div className="h-1 w-1 rounded-full bg-rose-500" />
+        </div>
+        <div className="space-y-1">
+          <div className="h-1 w-7 rounded bg-muted-foreground/30" />
+          <div className="h-1 w-5 rounded bg-muted-foreground/20" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function DefaultArtwork() {
   return (
     <div className="h-10 w-10 rounded-xl bg-accent text-primary flex items-center justify-center font-bold">
@@ -353,6 +396,7 @@ function DefaultArtwork() {
 }
 
 const ARTWORK_MAP: Record<string, ComponentType> = {
+  "pdf-editor": PdfEditorArtwork,
   "invoice-generator": InvoiceArtwork,
   "pdf-tools": PdfToolsArtwork,
   "signature-pad": SignaturePadArtwork,
