@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "../lib/i18n";
 import { ThemeProvider } from "../lib/theme";
+import { SITE_URL } from "../lib/seo/jsonld";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
 import { Toaster } from "sonner";
@@ -139,7 +140,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "NexNish is your launchpad — premium digital products, expert web services, and free tools for creators and businesses.",
       },
-      { property: "og:image", content: "https://nexnish.lovable.app/og-image-1200x630.png" },
+      { property: "og:image", content: `${SITE_URL}/og-image-1200x630.png` },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "NexNish — Digital Products, Services & Tools" },
       {
@@ -147,7 +148,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "NexNish is your launchpad — premium digital products, expert web services, and free tools for creators and businesses.",
       },
-      { name: "twitter:image", content: "https://nexnish.lovable.app/og-image-1200x630.png" },
+      { name: "twitter:image", content: `${SITE_URL}/og-image-1200x630.png` },
       { name: "theme-color", content: "#F26A1F" },
     ],
     links: [
@@ -173,7 +174,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "alternate",
         type: "application/rss+xml",
         title: "NexNish Blog RSS Feed",
-        href: "https://nexnish.lovable.app/rss.xml",
+        href: `${SITE_URL}/rss.xml`,
       },
     ],
     scripts: [
@@ -183,9 +184,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "NexNish",
-          url: "https://nexnish.com",
+          url: SITE_URL,
           description: "Digital products, web services and free tools.",
-          logo: "https://nexnish.com/favicon.svg",
+          logo: `${SITE_URL}/favicon.svg`,
         }),
       },
       {
@@ -194,7 +195,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: "NexNish",
-          url: "https://nexnish.lovable.app",
+          url: SITE_URL,
         }),
       },
     ],

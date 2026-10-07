@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { PORTFOLIO, PORTFOLIO_CATEGORIES, type PortfolioCategory } from "@/lib/portfolio";
 import { Briefcase, ExternalLink, Rocket, TrendingUp, Star, Quote } from "lucide-react";
 import { AnimatedCounter } from "@/components/util/AnimatedCounter";
-import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
+import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/portfolio")({
   head: () => ({
@@ -19,11 +19,11 @@ export const Route = createFileRoute("/portfolio")({
         property: "og:description",
         content: "Selected web apps, e-commerce stores, landing pages and brands shipped by NexNish.",
       },
-      { property: "og:url", content: "https://nexnish.lovable.app/portfolio" },
+      { property: "og:url", content: `${SITE_URL}/portfolio` },
       ...ogImageMeta(ogImageUrl({ title: "Our Portfolio", subtitle: "Web apps, e-commerce, landing pages & brands we've shipped.", tag: "Portfolio" })),
     ],
 
-    links: [{ rel: "canonical", href: "https://nexnish.lovable.app/portfolio" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/portfolio` }],
     scripts: [
       jsonLdScript(
         breadcrumbLd([
@@ -74,10 +74,10 @@ function PortfolioPage() {
       {/* Stats */}
       <div className="mt-10 grid gap-3 sm:grid-cols-4">
         {[
-          { value: "50+", label: "Projects shipped" },
-          { value: "30+", label: "Happy clients" },
-          { value: "12", label: "Countries" },
-          { value: "4.9★", label: "Avg. rating" },
+          { value: String(PORTFOLIO.length), label: "Case studies" },
+          { value: String(PORTFOLIO_CATEGORIES.length - 1), label: "Project types" },
+          { value: String(new Set(PORTFOLIO.flatMap((p) => p.tags)).size), label: "Technologies used" },
+          { value: "100%", label: "Code ownership" },
         ].map((s) => (
           <div
             key={s.label}

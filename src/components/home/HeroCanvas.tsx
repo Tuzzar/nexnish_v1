@@ -17,6 +17,9 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { ToolArtwork } from "@/components/tools/ToolArtwork";
+import { SITE_URL } from "@/lib/seo/jsonld";
+
+const SITE_HOST = new URL(SITE_URL).host;
 
 type TabId = "engineering" | "tools" | "products";
 
@@ -232,7 +235,7 @@ export function HeroCanvas() {
                     </button>
                   </div>
                   <p className="mt-1.5 font-mono text-xs font-semibold text-primary break-all">
-                    nexnish.com/{generatedSlug || "your-slug-here"}
+                    {SITE_HOST}/{generatedSlug || "your-slug-here"}
                   </p>
                 </div>
               </div>

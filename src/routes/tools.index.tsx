@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import { TOOLS } from "@/lib/tools";
 import { ToolArtwork } from "@/components/tools/ToolArtwork";
-import { breadcrumbLd, itemListLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
+import { breadcrumbLd, itemListLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/tools/")({
   head: () => ({
@@ -19,11 +19,11 @@ export const Route = createFileRoute("/tools/")({
         property: "og:description",
         content: "A growing collection of free tools — no signup, no tracking.",
       },
-      { property: "og:url", content: "https://nexnish.lovable.app/tools" },
+      { property: "og:url", content: `${SITE_URL}/tools` },
       ...ogImageMeta(ogImageUrl({ title: "Free Online Tools", subtitle: "Fast, private, no signup. Built for creators & businesses.", tag: "Tools" })),
     ],
 
-    links: [{ rel: "canonical", href: "https://nexnish.lovable.app/tools" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/tools` }],
     scripts: [
       jsonLdScript(
         breadcrumbLd([

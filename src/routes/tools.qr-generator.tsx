@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { SITE_URL } from "@/lib/seo/jsonld";
 
 import { Download } from "lucide-react";
 import { ToolShell } from "@/components/tools/ToolShell";
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/tools/qr-generator")({
 });
 
 function QrGen() {
-  const [text, setText] = useState("https://nexnish.com");
+  const [text, setText] = useState(SITE_URL);
   const [dataUrl, setDataUrl] = useState("");
   const canvasRef = useRef<HTMLCanvasElement>(null);
 

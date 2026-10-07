@@ -2,7 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Target, Heart, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
+import { TOOLS } from "@/lib/tools";
+import { SERVICES } from "@/lib/services";
+import { PRODUCTS } from "@/lib/products";
+import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -11,11 +14,11 @@ export const Route = createFileRoute("/about")({
       { name: "description", content: "We're a small, focused studio building digital products, web experiences, and useful tools." },
       { property: "og:title", content: "About — NexNish" },
       { property: "og:description", content: "Meet the team behind NexNish." },
-      { property: "og:url", content: "https://nexnish.lovable.app/about" },
+      { property: "og:url", content: `${SITE_URL}/about` },
       ...ogImageMeta(ogImageUrl({ title: "About NexNish", subtitle: "A small studio shipping digital products, services & tools.", tag: "About" })),
     ],
 
-    links: [{ rel: "canonical", href: "https://nexnish.lovable.app/about" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/about` }],
     scripts: [
       jsonLdScript(
         breadcrumbLd([
@@ -73,10 +76,10 @@ function AboutPage() {
           </div>
           <dl className="grid grid-cols-2 gap-6">
             {[
-              ["200+", "Happy clients"],
-              ["50+", "Products shipped"],
-              ["6", "Free tools live"],
-              ["4.9★", "Average rating"],
+              [String(TOOLS.length), "Free browser tools"],
+              [String(SERVICES.length), "Core services"],
+              [String(PRODUCTS.length), "Digital products"],
+              ["100%", "Code & design ownership"],
             ].map(([n, l]) => (
               <div key={l} className="rounded-2xl border border-border bg-card p-6">
                 <dt className="gradient-text font-display text-4xl font-bold">{n}</dt>

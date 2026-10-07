@@ -3,6 +3,8 @@ import { ArrowRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { AnimatedCounter } from "@/components/util/AnimatedCounter";
+import { PRODUCTS } from "@/lib/products";
+import { TOOLS } from "@/lib/tools";
 import { HeroCanvas } from "@/components/home/HeroCanvas";
 import { CosmicGalaxy } from "@/components/home/CosmicGalaxy";
 
@@ -71,13 +73,13 @@ export function Hero() {
           </div>
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs font-medium uppercase tracking-wider text-muted-foreground animate-fade-in" style={{ animationDelay: "320ms" }}>
-            <span className="font-semibold text-foreground"><AnimatedCounter value="50+" /> Products</span>
+            <span className="font-semibold text-foreground"><AnimatedCounter value={String(PRODUCTS.length)} /> Products</span>
             <span className="h-1 w-1 rounded-full bg-border" />
-            <span className="font-semibold text-foreground"><AnimatedCounter value="200+" /> Clients</span>
+            <span className="font-semibold text-foreground"><AnimatedCounter value="100%" /> Code Ownership</span>
             <span className="h-1 w-1 rounded-full bg-border" />
-            <span className="font-semibold text-foreground"><AnimatedCounter value="10" /> Free Tools</span>
+            <span className="font-semibold text-foreground"><AnimatedCounter value={String(TOOLS.length)} /> Free Tools</span>
             <span className="h-1 w-1 rounded-full bg-border" />
-            <span className="font-semibold text-foreground"><AnimatedCounter value="4.9" />★ Rated</span>
+            <span className="font-semibold text-foreground"><AnimatedCounter value="30" />-Day Free Support</span>
           </div>
         </div>
 

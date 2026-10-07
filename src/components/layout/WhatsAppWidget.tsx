@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { X, Send } from "lucide-react";
+import { WHATSAPP_NUMBER as WA_NUMBER } from "@/lib/site";
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -9,7 +10,6 @@ function WhatsAppIcon({ className }: { className?: string }) {
   );
 }
 
-const WA_NUMBER = "8801818763824";
 const QUICK = [
   "Hi! I'm interested in your services.",
   "I want to buy a digital product.",

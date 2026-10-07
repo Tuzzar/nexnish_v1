@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { SERVICES, SERVICE_CATEGORIES, type ServiceCategory } from "@/lib/services";
 import { Briefcase, Check, Clock, BadgeCheck, ShieldCheck } from "lucide-react";
-import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
+import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -18,11 +18,11 @@ export const Route = createFileRoute("/services")({
         property: "og:description",
         content: "Web development, e-commerce, SEO, landing pages and maintenance — done right.",
       },
-      { property: "og:url", content: "https://nexnish.lovable.app/services" },
+      { property: "og:url", content: `${SITE_URL}/services` },
       ...ogImageMeta(ogImageUrl({ title: "Web Services", subtitle: "Web dev, e-commerce, SEO & landing pages — done right.", tag: "Services" })),
     ],
 
-    links: [{ rel: "canonical", href: "https://nexnish.lovable.app/services" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/services` }],
     scripts: [
       jsonLdScript(
         breadcrumbLd([
@@ -73,7 +73,7 @@ function ServicesPage() {
       <div className="mt-10 grid gap-3 sm:grid-cols-3">
         {[
           { icon: Clock, label: "On-time delivery" },
-          { icon: ShieldCheck, label: "Money-back guarantee" },
+          { icon: ShieldCheck, label: "Pay only for delivered work" },
           { icon: BadgeCheck, label: "Crafted by NexNish" },
         ].map((p) => (
           <div

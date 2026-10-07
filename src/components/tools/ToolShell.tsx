@@ -22,14 +22,6 @@ export function ToolShell({
       <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">{description}</p>
       <div className="mt-10 rounded-2xl border border-border bg-card p-6 sm:p-8">{children}</div>
-
-      {/* AdSense placeholder */}
-      <div
-        aria-hidden
-        className="mt-10 flex h-24 items-center justify-center rounded-xl border border-dashed border-border text-xs uppercase tracking-widest text-muted-foreground"
-      >
-        Ad slot
-      </div>
     </section>
   );
 }

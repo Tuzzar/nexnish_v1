@@ -1,7 +1,7 @@
 // JSON-LD schema helpers for NexNish.
 // Use with route head().scripts: [{ type: "application/ld+json", children: JSON.stringify(...) }].
 
-export const SITE_URL = "https://nexnish.lovable.app";
+export const SITE_URL = "https://nexnish.com";
 export const SITE_NAME = "NexNish";
 
 /** Build absolute URL to the dynamic OG image endpoint. */

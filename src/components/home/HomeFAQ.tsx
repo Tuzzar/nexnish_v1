@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, HelpCircle, ArrowRight, MessageSquare } from "lucide-react";
 import { Section, SectionHeader } from "./Section";
+import { whatsappLink } from "@/lib/site";
 
 interface FAQItem {
   q: string;
@@ -12,7 +13,7 @@ interface FAQItem {
 const FAQS: FAQItem[] = [
   {
     q: "How fast can NexNish build and launch my website or SaaS?",
-    a: "Standard landing pages take 3–5 business days, business websites take 7–10 days, and custom full-stack web applications take 2–3 weeks. Because we build on modern, modular architectures (React 19 + TanStack), we ship 3x faster than traditional agencies without cutting corners.",
+    a: "Standard landing pages take 3–5 business days, business websites take 7–10 days, and custom full-stack web applications take 2–3 weeks. Because we build on modern, modular architectures (React 19 + TanStack), we move faster than traditional agencies without cutting corners.",
     category: "Services",
   },
   {
@@ -110,7 +111,7 @@ export function HomeFAQ() {
       <div className="mt-10 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
         <span>Still have a question?</span>
         <a
-          href="https://wa.me/8801977759888?text=Hi%20NexNish,%20I%20have%20a%20question%20about%20your%20services."
+          href={whatsappLink("Hi NexNish, I have a question about your services.")}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 font-bold text-emerald-600 dark:text-emerald-400 hover:underline"

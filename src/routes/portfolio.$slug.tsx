@@ -20,6 +20,7 @@ import {
   jsonLdScript,
   ogImageMeta,
   ogImageUrl,
+  SITE_URL,
 } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/portfolio/$slug")({
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/portfolio/$slug")({
   head: ({ loaderData }) => {
     const p = loaderData?.project;
     if (!p) return {};
-    const url = `https://nexnish.lovable.app/portfolio/${p.slug}`;
+    const url = `${SITE_URL}/portfolio/${p.slug}`;
     return {
       meta: [
         { title: `${p.title} — Case Study | NexNish` },

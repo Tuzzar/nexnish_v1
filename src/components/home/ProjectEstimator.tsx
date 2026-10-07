@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Section, SectionHeader } from "./Section";
+import { whatsappLink } from "@/lib/site";
 
 interface ProjectType {
   id: string;
@@ -114,7 +115,7 @@ export function ProjectEstimator() {
 
 I would like to discuss and get a formal proposal.`;
 
-  const whatsappUrl = `https://wa.me/8801977759888?text=${encodeURIComponent(messageText)}`;
+  const whatsappUrl = whatsappLink(messageText);
 
   return (
     <Section className="bg-surface/20">

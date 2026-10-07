@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Mail, MessageCircle, MapPin, Send, Loader2 } from "lucide-react";
+import { Mail, MessageCircle, Phone, Send, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
-import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
+import { CONTACT_EMAIL, PHONE_DISPLAY, PHONE_TEL, whatsappLink } from "@/lib/site";
+import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
 
 export const Route = createFileRoute("/contact")({
@@ -18,11 +19,11 @@ export const Route = createFileRoute("/contact")({
       { name: "description", content: "Get in touch with NexNish. We usually reply within a day." },
       { property: "og:title", content: "Contact — NexNish" },
       { property: "og:description", content: "Tell us about your project." },
-      { property: "og:url", content: "https://nexnish.lovable.app/contact" },
+      { property: "og:url", content: `${SITE_URL}/contact` },
       ...ogImageMeta(ogImageUrl({ title: "Contact NexNish", subtitle: "Tell us about your project — we reply within a day.", tag: "Contact" })),
     ],
 
-    links: [{ rel: "canonical", href: "https://nexnish.lovable.app/contact" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/contact` }],
     scripts: [
       jsonLdScript(
         breadcrumbLd([
@@ -102,9 +103,9 @@ function ContactPage() {
         <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-5">
           <div className="space-y-4 lg:col-span-2">
             {[
-              { icon: Mail, title: "Email", value: "nexnishbd@gmail.com", href: "mailto:nexnishbd@gmail.com" },
-              { icon: MessageCircle, title: "WhatsApp", value: "+880 1818-763824", href: "https://wa.me/8801818763824" },
-              { icon: MapPin, title: "Phone", value: "+880 1818-763824", href: "tel:+8801818763824" },
+              { icon: Mail, title: "Email", value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
+              { icon: MessageCircle, title: "WhatsApp", value: PHONE_DISPLAY, href: whatsappLink() },
+              { icon: Phone, title: "Phone", value: PHONE_DISPLAY, href: `tel:${PHONE_TEL}` },
             ].map((c) => (
               <a
                 key={c.title}
@@ -146,7 +147,7 @@ function ContactPage() {
                     <Label htmlFor="whatsapp">{t("contact.whatsapp")}</Label>
                     <span className="text-xs text-muted-foreground">({t("contact.optional")})</span>
                   </div>
-                  <Input id="whatsapp" name="whatsapp" type="tel" placeholder="+880 1818-763824" />
+                  <Input id="whatsapp" name="whatsapp" type="tel" placeholder="+880 1XXX-XXXXXX" />
                 </div>
               </div>
 

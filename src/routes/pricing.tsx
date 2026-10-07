@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, ShieldCheck, Star, Rocket, Crown, HelpCircle } from "lucide-react";
 import { useState } from "react";
-import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
+import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/pricing")({
         property: "og:description",
         content: "Transparent tiers for web development, design and growth services.",
       },
-      { property: "og:url", content: "https://nexnish.lovable.app/pricing" },
+      { property: "og:url", content: `${SITE_URL}/pricing` },
       ...ogImageMeta(
         ogImageUrl({
           title: "Simple, honest pricing",
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/pricing")({
         }),
       ),
     ],
-    links: [{ rel: "canonical", href: "https://nexnish.lovable.app/pricing" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/pricing` }],
     scripts: [
       jsonLdScript(
         breadcrumbLd([

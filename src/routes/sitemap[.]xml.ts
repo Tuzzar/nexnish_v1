@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
+import { SITE_URL } from "@/lib/seo/jsonld";
 import { PORTFOLIO } from "@/lib/portfolio";
 import { BLOG_COVERS } from "@/lib/blog-covers";
 
-const BASE_URL = "https://nexnish.lovable.app";
+const BASE_URL = SITE_URL;
 
 interface SitemapEntry {
   path: string;
@@ -31,6 +32,9 @@ const staticEntries: SitemapEntry[] = [
   { path: "/contact", lastmod: todayIso, changefreq: "monthly", priority: "0.5" },
   { path: "/faq", lastmod: todayIso, changefreq: "monthly", priority: "0.6" },
   { path: "/reviews", lastmod: todayIso, changefreq: "weekly", priority: "0.6" },
+  { path: "/privacy", lastmod: todayIso, changefreq: "yearly", priority: "0.3" },
+  { path: "/terms", lastmod: todayIso, changefreq: "yearly", priority: "0.3" },
+  { path: "/refund-policy", lastmod: todayIso, changefreq: "yearly", priority: "0.3" },
   { path: "/tools", lastmod: todayIso, changefreq: "weekly", priority: "0.9" },
   { path: "/tools/pdf-editor", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
   { path: "/tools/invoice-generator", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },

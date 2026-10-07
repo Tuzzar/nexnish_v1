@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { SITE_URL } from "@/lib/seo/jsonld";
 
 // Dynamic OG image generator — returns a 1200x630 SVG.
 // SVG is Worker-safe (no sharp/canvas), fast, and cachable.
@@ -106,7 +107,7 @@ function renderSvg(title: string, subtitle: string, tag: string) {
       .join("")}
   </g>
 
-  <text x="${W - 72}" y="${H - 56}" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="600" fill="#FF8A2B">nexnish.lovable.app</text>
+  <text x="${W - 72}" y="${H - 56}" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="600" fill="#FF8A2B">${new URL(SITE_URL).host}</text>
 </svg>`;
 }
 

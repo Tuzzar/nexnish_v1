@@ -7,6 +7,7 @@ import {
   jsonLdScript,
   ogImageMeta,
   ogImageUrl,
+  SITE_URL,
 } from "@/lib/seo/jsonld";
 
 type FaqItem = { q: string; a: string };
@@ -60,7 +61,7 @@ const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "Do you offer refunds?",
-        a: "Because digital products are delivered instantly, we don't offer refunds once a file has been downloaded. Reach out if something isn't working — we'll make it right.",
+        a: "Because digital products are delivered instantly, we don't offer refunds once a file has been downloaded. Reach out if something isn't working — we'll make it right. Full details are on our Refund Policy page.",
       },
       {
         q: "Will I get updates after purchase?",
@@ -116,7 +117,7 @@ export const Route = createFileRoute("/faq")({
         property: "og:description",
         content: "Common questions about our services, products, tools and support.",
       },
-      { property: "og:url", content: "https://nexnish.lovable.app/faq" },
+      { property: "og:url", content: `${SITE_URL}/faq` },
       ...ogImageMeta(
         ogImageUrl({
           title: "Frequently asked questions",
@@ -125,7 +126,7 @@ export const Route = createFileRoute("/faq")({
         }),
       ),
     ],
-    links: [{ rel: "canonical", href: "https://nexnish.lovable.app/faq" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/faq` }],
     scripts: [
       jsonLdScript(
         breadcrumbLd([

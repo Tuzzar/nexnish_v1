@@ -8,6 +8,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { Section, SectionHeader } from "./Section";
+import { whatsappLink } from "@/lib/site";
 
 interface Step {
   step: string;
@@ -182,7 +183,7 @@ export function WorkflowTimeline() {
                   Ready to start Stage 01?
                 </span>
                 <a
-                  href="https://wa.me/8801977759888?text=Hi%20NexNish,%20I'd%20like%20to%20discuss%20Stage%2001%20Discovery%20for%20my%20project."
+                  href={whatsappLink("Hi NexNish, I'd like to discuss Stage 01 Discovery for my project.")}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"

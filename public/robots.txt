@@ -7,4 +7,4 @@ Disallow: /_authenticated/*
 Disallow: /api/*
 
 # XML Sitemap
-Sitemap: https://nexnish.lovable.app/sitemap.xml
+Sitemap: https://nexnish.com/sitemap.xml

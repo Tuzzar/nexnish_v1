@@ -19,7 +19,7 @@ import {
   GraduationCap,
   Star,
 } from "lucide-react";
-import { breadcrumbLd, articleLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
+import { breadcrumbLd, articleLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
 const BLOG_CATEGORIES = [
   { key: "All", label: "All", icon: Star },
@@ -61,7 +61,7 @@ export const Route = createFileRoute("/blog/")({
         property: "og:description",
         content: "Tech, business, marketing and AI — written by builders, for builders.",
       },
-      { property: "og:url", content: "https://nexnish.lovable.app/blog" },
+      { property: "og:url", content: `${SITE_URL}/blog` },
       ...ogImageMeta(
         ogImageUrl({
           title: "NexNish Blog",
@@ -70,7 +70,7 @@ export const Route = createFileRoute("/blog/")({
         }),
       ),
     ],
-    links: [{ rel: "canonical", href: "https://nexnish.lovable.app/blog" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/blog` }],
     scripts: [
       jsonLdScript(
         breadcrumbLd([

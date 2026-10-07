@@ -44,7 +44,6 @@ export const PORTFOLIO: PortfolioItem[] = [
     description: "A blazing-fast multi-vendor storefront with bKash & Stripe checkout, custom dashboard and inventory sync.",
     tags: ["Next.js", "Supabase", "Stripe", "bKash"],
     year: 2025,
-    liveUrl: "#",
     gradient: "from-orange-500/30 via-rose-500/20 to-amber-500/30",
     metric: { label: "Conversion lift", value: "+42%" },
     caseStudy: {
@@ -88,7 +87,6 @@ export const PORTFOLIO: PortfolioItem[] = [
     description: "Realtime analytics dashboard with charts, role-based access and AI-assisted insights.",
     tags: ["React", "TypeScript", "Recharts", "Supabase"],
     year: 2025,
-    liveUrl: "#",
     gradient: "from-amber-500/30 via-orange-500/20 to-red-500/30",
     metric: { label: "Daily active users", value: "12k+" },
     caseStudy: {
@@ -120,7 +118,6 @@ export const PORTFOLIO: PortfolioItem[] = [
     description: "A high-converting landing page with motion sections, pricing table and Stripe-powered signup.",
     tags: ["TanStack Start", "Tailwind", "Framer Motion"],
     year: 2025,
-    liveUrl: "#",
     gradient: "from-rose-500/30 via-orange-500/20 to-amber-500/30",
     metric: { label: "Page speed", value: "98/100" },
     caseStudy: {
@@ -161,7 +158,6 @@ export const PORTFOLIO: PortfolioItem[] = [
     description: "Custom theme, ACF-driven editor and Elementor blocks for a fast-loading marketing site.",
     tags: ["WordPress", "Elementor", "ACF"],
     year: 2024,
-    liveUrl: "#",
     gradient: "from-red-500/30 via-rose-500/20 to-orange-500/30",
     metric: { label: "Load time", value: "1.2s" },
     caseStudy: {
@@ -191,7 +187,6 @@ export const PORTFOLIO: PortfolioItem[] = [
     description: "Course platform with video lessons, quizzes, certificates and SSLCommerz payments.",
     tags: ["React", "Node", "Postgres", "SSLCommerz"],
     year: 2024,
-    liveUrl: "#",
     gradient: "from-amber-500/30 via-yellow-500/20 to-orange-500/30",
     metric: { label: "Students", value: "5k+" },
     caseStudy: {
@@ -251,7 +246,6 @@ export const PORTFOLIO: PortfolioItem[] = [
     description: "Custom Shopify theme with product configurator and Bengali/English bilingual UI.",
     tags: ["Shopify", "Liquid", "i18n"],
     year: 2024,
-    liveUrl: "#",
     gradient: "from-orange-500/30 via-red-500/20 to-rose-500/30",
     metric: { label: "Avg. order value", value: "+28%" },
     caseStudy: {

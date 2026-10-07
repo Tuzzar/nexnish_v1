@@ -62,14 +62,14 @@ export function BentoGrid() {
             {/* Terminal mock preview */}
             <div className="mt-6 rounded-xl border border-border/80 bg-neutral-950 p-4 font-mono text-xs text-neutral-300 shadow-inner">
               <div className="flex items-center justify-between border-b border-neutral-800 pb-2 text-[11px] text-neutral-500">
-                <span>nexnish-terminal — edge-deploy</span>
-                <span className="text-emerald-400">STATUS: HEALTHY</span>
+                <span>terminal — deploy</span>
+                <span className="text-emerald-400">STATUS: LIVE</span>
               </div>
               <div className="mt-2 space-y-1 text-[11px]">
-                <p className="text-neutral-400">$ npx nexnish build --optimize-edge</p>
-                <p className="text-emerald-400">✓ Compiled 48 modules in 140ms</p>
-                <p className="text-sky-400">➜ Edge CDN replicated across 280+ cities worldwide</p>
-                <p className="text-amber-400">★ PageSpeed Performance Index: 99/100</p>
+                <p className="text-neutral-400">$ npm run build && npm run deploy</p>
+                <p className="text-emerald-400">✓ Code-split, tree-shaken &amp; minified</p>
+                <p className="text-sky-400">➜ Deployed to Cloudflare global edge network</p>
+                <p className="text-amber-400">★ Target: 90+ Lighthouse performance score</p>
               </div>
             </div>
           </div>
@@ -202,7 +202,7 @@ export function BentoGrid() {
           </div>
 
           <div className="mt-6 pt-4 border-t border-border/60 flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">Zero checkout drop-off rate guaranteed</span>
+            <span className="text-xs text-muted-foreground">bKash, Nagad &amp; card payments in one checkout</span>
             <Link
               to="/pricing"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"

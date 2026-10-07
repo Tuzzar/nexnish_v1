@@ -147,7 +147,7 @@ function PostPage() {
   const Icon = getBlogIcon(post.icon_key);
   const content = post.content || post.excerpt;
   const headings = extractHeadings(content);
-  const shareUrl = `https://nexnish.lovable.app/blog/${post.slug}`;
+  const shareUrl = `${SITE_URL}/blog/${post.slug}`;
 
   return (
     <>

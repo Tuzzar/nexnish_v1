@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { celebrate } from "@/lib/celebrate";
 import { toast } from "sonner";
+import { CONTACT_EMAIL, PHONE_DISPLAY } from "@/lib/site";
 
 export const Route = createFileRoute("/tools/invoice-generator")({
   head: () => ({
@@ -57,8 +58,8 @@ const CURRENCIES = [
 function InvoiceGeneratorPage() {
   // Business Info
   const [senderName, setSenderName] = useState("NexNish Studio");
-  const [senderEmail, setSenderEmail] = useState("billing@nexnish.com");
-  const [senderPhone, setSenderPhone] = useState("+880 1818-763824");
+  const [senderEmail, setSenderEmail] = useState(CONTACT_EMAIL);
+  const [senderPhone, setSenderPhone] = useState(PHONE_DISPLAY);
   const [senderAddress, setSenderAddress] = useState("Dhaka, Bangladesh");
   const [logoUrl, setLogoUrl] = useState<string>("");
 
@@ -137,8 +138,8 @@ function InvoiceGeneratorPage() {
 
   const resetSample = () => {
     setSenderName("NexNish Studio");
-    setSenderEmail("billing@nexnish.com");
-    setSenderPhone("+880 1818-763824");
+    setSenderEmail(CONTACT_EMAIL);
+    setSenderPhone(PHONE_DISPLAY);
     setSenderAddress("Dhaka, Bangladesh");
     setClientName("Acme Corporation");
     setClientEmail("contact@acmecorp.com");

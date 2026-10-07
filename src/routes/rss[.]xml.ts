@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
+import { SITE_URL } from "@/lib/seo/jsonld";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
-const BASE_URL = "https://nexnish.lovable.app";
+const BASE_URL = SITE_URL;
 const SITE_TITLE = "NexNish Blog";
 const SITE_DESC = "Tech, business, marketing and AI insights from the NexNish team.";
 
@@ -59,7 +60,7 @@ export const Route = createFileRoute("/rss.xml")({
             `      <guid isPermaLink="true">${link}</guid>`,
             `      <pubDate>${date.toUTCString()}</pubDate>`,
             `      <category>${escapeXml(p.category)}</category>`,
-            `      <author>noreply@nexnish.lovable.app (${escapeXml(p.author)})</author>`,
+            `      <author>nexnishbd@gmail.com (${escapeXml(p.author)})</author>`,
             `      <description>${escapeXml(p.excerpt)}</description>`,
             `    </item>`,
           ].join("\n");

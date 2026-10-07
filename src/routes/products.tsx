@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { PRODUCTS, PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/products";
 import { getProductCover } from "@/lib/product-covers";
 import { ShoppingBag, BadgeCheck, ShieldCheck, Download } from "lucide-react";
-import { breadcrumbLd, productLd, jsonLdScript, ogImageUrl, ogImageMeta } from "@/lib/seo/jsonld";
+import { breadcrumbLd, productLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/products")({
   head: () => ({
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/products")({
         property: "og:description",
         content: "Templates, e-books, AI prompts and ready-made scripts — instant download.",
       },
-      { property: "og:url", content: "https://nexnish.lovable.app/products" },
+      { property: "og:url", content: `${SITE_URL}/products` },
       ...ogImageMeta(
         ogImageUrl({
           title: "Digital Products",
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/products")({
       ),
     ],
 
-    links: [{ rel: "canonical", href: "https://nexnish.lovable.app/products" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/products` }],
     scripts: [
       jsonLdScript(
         breadcrumbLd([
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/products")({
             name: p.title,
             description: p.description,
             slug: p.slug,
-            image: `https://nexnish.lovable.app${getProductCover(p.slug)}`,
+            image: `${SITE_URL}${getProductCover(p.slug)}`,
             category: p.category,
             price: p.price,
             currency: "BDT",
