@@ -24,9 +24,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Sparkles,
-  FileSpreadsheet,
-  Maximize2,
-  Minimize2,
+  RefreshCw,
+  Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -88,6 +87,36 @@ type SourceDoc = {
   pageCount: number;
 };
 
+// Generates fallback thumbnail if rendering takes time or fails
+function generateFallbackThumb(pageNumber: number): string {
+  const canvas = document.createElement("canvas");
+  canvas.width = 240;
+  canvas.height = 340;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return "";
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, 240, 340);
+
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(6, 6, 228, 328);
+
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillRect(25, 30, 80, 8);
+  ctx.fillStyle = "#f1f5f9";
+  for (let y = 55; y < 270; y += 16) {
+    ctx.fillRect(25, y, 190, 6);
+  }
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "bold 20px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText(`Page ${pageNumber}`, 120, 300);
+
+  return canvas.toDataURL("image/jpeg", 0.7);
+}
+
 export function PdfEditorPage() {
   const [sourceDocs, setSourceDocs] = useState<SourceDoc[]>([]);
   const [pages, setPages] = useState<EditorPageItem[]>([]);
@@ -96,12 +125,19 @@ export function PdfEditorPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [renderProgress, setRenderProgress] = useState<{ current: number; total: number } | null>(null);
 
+  // Cached PDF.js document proxies (loaded once per file)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const pdfDocProxiesRef = useRef<Map<number, any>>(new Map());
+  const cancelRenderRef = useRef<boolean>(false);
+
   // Drag and drop page reordering state
   const [draggedPageIndex, setDraggedPageIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   // Zoom / Fullscreen Preview Modal
   const [previewPageIndex, setPreviewPageIndex] = useState<number | null>(null);
+  const [highResPreviewUrl, setHighResPreviewUrl] = useState<string | null>(null);
+  const [isHighResLoading, setIsHighResLoading] = useState(false);
 
   // Thumbnail Size
   const [thumbnailSize, setThumbnailSize] = useState<"sm" | "md" | "lg">("md");
@@ -117,6 +153,9 @@ export function PdfEditorPage() {
   const [movingPageIndex, setMovingPageIndex] = useState<number | null>(null);
   const [targetMovePageNumber, setTargetMovePageNumber] = useState<number>(1);
 
+  // Jump to page search input
+  const [jumpPageNumber, setJumpPageNumber] = useState<string>("");
+
   // File Inputs
   const pdfInputRef = useRef<HTMLInputElement | null>(null);
   const appendPdfInputRef = useRef<HTMLInputElement | null>(null);
@@ -129,46 +168,63 @@ export function PdfEditorPage() {
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   };
 
-  // Render thumbnail for a specific PDF page using pdfjs-dist
-  const renderPdfPageThumbnail = async (
-    buffer: ArrayBuffer,
-    pageIndex: number,
-    scale = 0.35
-  ): Promise<string> => {
-    try {
-      const pdfjsLib = await import("pdfjs-dist");
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        "https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
-
-      const loadingTask = pdfjsLib.getDocument({
-        data: new Uint8Array(buffer),
-        cMapUrl: "https://unpkg.com/pdfjs-dist@4.10.38/cmaps/",
-        cMapPacked: true,
+  // Cleanup proxies on unmount
+  useEffect(() => {
+    return () => {
+      cancelRenderRef.current = true;
+      pdfDocProxiesRef.current.forEach((proxy) => {
+        try {
+          proxy.destroy?.();
+        } catch {
+          // ignore
+        }
       });
+      pdfDocProxiesRef.current.clear();
+    };
+  }, []);
 
-      const pdf = await loadingTask.promise;
-      // pdfjs pages are 1-indexed
-      const page = await pdf.getPage(pageIndex + 1);
-      const viewport = page.getViewport({ scale });
-
-      const canvas = document.createElement("canvas");
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-      const ctx = canvas.getContext("2d");
-
-      if (!ctx) return "";
-
-      await page.render({
-        canvasContext: ctx,
-        viewport,
-      }).promise;
-
-      return canvas.toDataURL("image/jpeg", 0.85);
-    } catch (err) {
-      console.error("Error rendering PDF thumbnail:", err);
-      return "";
+  // Update High-Res Zoom Preview when previewPageIndex changes
+  useEffect(() => {
+    if (previewPageIndex === null || !pages[previewPageIndex]) {
+      setHighResPreviewUrl(null);
+      return;
     }
-  };
+
+    const currPage = pages[previewPageIndex];
+    if (currPage.source.type === "pdf-page") {
+      const proxy = pdfDocProxiesRef.current.get(currPage.source.docIndex);
+      if (proxy) {
+        setIsHighResLoading(true);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        proxy.getPage(currPage.source.originalPageIndex + 1).then(async (page: any) => {
+          try {
+            const viewport = page.getViewport({ scale: 1.25 });
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.floor(viewport.width);
+            canvas.height = Math.floor(viewport.height);
+            const ctx = canvas.getContext("2d");
+            if (ctx) {
+              await page.render({ canvasContext: ctx, viewport }).promise;
+              setHighResPreviewUrl(canvas.toDataURL("image/jpeg", 0.9));
+            }
+            page.cleanup();
+          } catch (err) {
+            console.error("High res render error:", err);
+            setHighResPreviewUrl(currPage.thumbnailUrl);
+          } finally {
+            setIsHighResLoading(false);
+          }
+        }).catch(() => {
+          setIsHighResLoading(false);
+          setHighResPreviewUrl(currPage.thumbnailUrl);
+        });
+      } else {
+        setHighResPreviewUrl(currPage.thumbnailUrl);
+      }
+    } else {
+      setHighResPreviewUrl(currPage.thumbnailUrl);
+    }
+  }, [previewPageIndex, pages]);
 
   // Convert image to clean JPEG DataUrl and Blob for canvas thumbnail & PDF embedding
   const processImageFile = async (
@@ -221,12 +277,19 @@ export function PdfEditorPage() {
       return;
     }
 
+    // Cancel any previous ongoing rendering
+    cancelRenderRef.current = true;
+    await new Promise((r) => setTimeout(r, 30));
+    cancelRenderRef.current = false;
+
     setIsProcessing(true);
     setRenderProgress({ current: 0, total: 0 });
 
     try {
-      const buffer = await file.arrayBuffer();
-      const pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const rawBuffer = await file.arrayBuffer();
+      // Keep an untampered slice for pdf-lib so it never gets detached
+      const pdfLibBuffer = rawBuffer.slice(0);
+      const pdfDoc = await PDFDocument.load(pdfLibBuffer, { ignoreEncryption: true });
       const count = pdfDoc.getPageCount();
 
       if (count === 0) {
@@ -244,12 +307,12 @@ export function PdfEditorPage() {
         {
           id: docIndex,
           name: file.name,
-          buffer,
+          buffer: pdfLibBuffer,
           pageCount: count,
         },
       ]);
 
-      // Initialize initial page placeholders immediately for rapid response
+      // Initialize all page items immediately so user can view & interact with the entire document
       const initialPages: EditorPageItem[] = Array.from({ length: count }, (_, i) => ({
         id: `page-${docIndex}-${i}-${Date.now()}-${Math.random()}`,
         source: {
@@ -263,45 +326,89 @@ export function PdfEditorPage() {
       }));
 
       setPages(initialPages);
+      setIsProcessing(false);
+
+      // Load PDF.js proxy ONCE using a distinct slice to avoid worker buffer detachment
+      const pdfjsLib = await import("pdfjs-dist");
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+
+      const pdfjsBytes = new Uint8Array(rawBuffer.slice(0));
+      const loadingTask = pdfjsLib.getDocument({
+        data: pdfjsBytes,
+        cMapUrl: "https://unpkg.com/pdfjs-dist@4.10.38/cmaps/",
+        cMapPacked: true,
+      });
+
+      const pdfProxy = await loadingTask.promise;
+      pdfDocProxiesRef.current.set(docIndex, pdfProxy);
+
+      toast.success(`Loaded "${file.name}" (${count} pages). Generating thumbnails...`);
       setRenderProgress({ current: 0, total: count });
 
-      // Progressively generate thumbnails in batches
-      const batchSize = 4;
-      for (let i = 0; i < count; i += batchSize) {
-        const batchEnd = Math.min(i + batchSize, count);
-        const batchPromises = [];
+      // Sequentially render thumbnails from the single loaded proxy
+      for (let i = 0; i < count; i++) {
+        if (cancelRenderRef.current) break;
 
-        for (let j = i; j < batchEnd; j++) {
-          batchPromises.push(
-            renderPdfPageThumbnail(buffer, j).then((thumb) => ({
-              index: j,
-              thumb,
-            }))
-          );
+        try {
+          const page = await pdfProxy.getPage(i + 1);
+          const viewport = page.getViewport({ scale: 0.35 });
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
+          const ctx = canvas.getContext("2d");
+
+          if (ctx) {
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            const thumbUrl = canvas.toDataURL("image/jpeg", 0.75);
+
+            setPages((prev) => {
+              const copy = [...prev];
+              const target = copy.find(
+                (p) =>
+                  p.source.type === "pdf-page" &&
+                  p.source.docIndex === docIndex &&
+                  p.source.originalPageIndex === i
+              );
+              if (target) {
+                target.thumbnailUrl = thumbUrl;
+                return [...copy];
+              }
+              return prev;
+            });
+          }
+          page.cleanup();
+        } catch (pageErr) {
+          console.warn(`Could not render thumbnail for page ${i + 1}:`, pageErr);
+          // Set clean fallback thumbnail so card never remains in an infinite spinner
+          setPages((prev) => {
+            const copy = [...prev];
+            const target = copy.find(
+              (p) =>
+                p.source.type === "pdf-page" &&
+                p.source.docIndex === docIndex &&
+                p.source.originalPageIndex === i
+            );
+            if (target) {
+              target.thumbnailUrl = generateFallbackThumb(i + 1);
+              return [...copy];
+            }
+            return prev;
+          });
         }
 
-        const results = await Promise.all(batchPromises);
+        setRenderProgress({ current: i + 1, total: count });
 
-        setPages((prev) => {
-          const updated = [...prev];
-          results.forEach(({ index, thumb }) => {
-            if (updated[index]) {
-              updated[index] = { ...updated[index], thumbnailUrl: thumb };
-            }
-          });
-          return updated;
-        });
-
-        setRenderProgress({ current: batchEnd, total: count });
-        // Allow UI to breathe
-        await new Promise((r) => setTimeout(r, 10));
+        // Yield execution to the browser event loop every page so scrolling and clicking is ultra smooth
+        if (i % 2 === 0) {
+          await new Promise((r) => setTimeout(r, 5));
+        }
       }
 
-      toast.success(`Loaded "${file.name}" (${count} pages) successfully.`);
+      setRenderProgress(null);
     } catch (err) {
       console.error(err);
-      toast.error("Failed to load PDF. It might be corrupted or protected.");
-    } finally {
+      toast.error("Failed to load PDF. It might be password-protected or corrupted.");
       setIsProcessing(false);
       setRenderProgress(null);
     }
@@ -317,15 +424,16 @@ export function PdfEditorPage() {
     setIsProcessing(true);
 
     try {
-      const buffer = await file.arrayBuffer();
-      const pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const rawBuffer = await file.arrayBuffer();
+      const pdfLibBuffer = rawBuffer.slice(0);
+      const pdfDoc = await PDFDocument.load(pdfLibBuffer, { ignoreEncryption: true });
       const count = pdfDoc.getPageCount();
 
       const newDocIndex = sourceDocs.length;
       const newSourceDoc: SourceDoc = {
         id: newDocIndex,
         name: file.name,
-        buffer,
+        buffer: pdfLibBuffer,
         pageCount: count,
       };
 
@@ -345,26 +453,81 @@ export function PdfEditorPage() {
 
       // Append to current pages
       setPages((prev) => [...prev, ...newPageItems]);
+      setIsProcessing(false);
+
+      // Load PDF.js proxy for the appended document
+      const pdfjsLib = await import("pdfjs-dist");
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+
+      const pdfjsBytes = new Uint8Array(rawBuffer.slice(0));
+      const loadingTask = pdfjsLib.getDocument({
+        data: pdfjsBytes,
+        cMapUrl: "https://unpkg.com/pdfjs-dist@4.10.38/cmaps/",
+        cMapPacked: true,
+      });
+
+      const pdfProxy = await loadingTask.promise;
+      pdfDocProxiesRef.current.set(newDocIndex, pdfProxy);
+
+      toast.success(`Appended ${count} pages from "${file.name}".`);
 
       // Progressively generate thumbnails for new pages
       for (let i = 0; i < count; i++) {
-        const thumb = await renderPdfPageThumbnail(buffer, i);
-        setPages((prev) =>
-          prev.map((p) =>
-            p.source.type === "pdf-page" &&
-            p.source.docIndex === newDocIndex &&
-            p.source.originalPageIndex === i
-              ? { ...p, thumbnailUrl: thumb }
-              : p
-          )
-        );
-      }
+        if (cancelRenderRef.current) break;
+        try {
+          const page = await pdfProxy.getPage(i + 1);
+          const viewport = page.getViewport({ scale: 0.35 });
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
+          const ctx = canvas.getContext("2d");
 
-      toast.success(`Appended ${count} pages from "${file.name}".`);
+          if (ctx) {
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            const thumbUrl = canvas.toDataURL("image/jpeg", 0.75);
+
+            setPages((prev) => {
+              const copy = [...prev];
+              const target = copy.find(
+                (p) =>
+                  p.source.type === "pdf-page" &&
+                  p.source.docIndex === newDocIndex &&
+                  p.source.originalPageIndex === i
+              );
+              if (target) {
+                target.thumbnailUrl = thumbUrl;
+                return [...copy];
+              }
+              return prev;
+            });
+          }
+          page.cleanup();
+        } catch (pageErr) {
+          console.warn(`Could not render thumbnail for appended page ${i + 1}:`, pageErr);
+          setPages((prev) => {
+            const copy = [...prev];
+            const target = copy.find(
+              (p) =>
+                p.source.type === "pdf-page" &&
+                p.source.docIndex === newDocIndex &&
+                p.source.originalPageIndex === i
+            );
+            if (target) {
+              target.thumbnailUrl = generateFallbackThumb(i + 1);
+              return [...copy];
+            }
+            return prev;
+          });
+        }
+
+        if (i % 2 === 0) {
+          await new Promise((r) => setTimeout(r, 5));
+        }
+      }
     } catch (err) {
       console.error(err);
       toast.error("Failed to append PDF.");
-    } finally {
       setIsProcessing(false);
     }
   };
@@ -449,7 +612,6 @@ export function PdfEditorPage() {
 
   // Add Blank Page
   const handleAddBlankPage = (indexToInsert: number) => {
-    // Generate clean blank page thumbnail
     const canvas = document.createElement("canvas");
     canvas.width = 240;
     canvas.height = 340;
@@ -460,6 +622,10 @@ export function PdfEditorPage() {
       ctx.strokeStyle = "#e2e8f0";
       ctx.lineWidth = 2;
       ctx.strokeRect(10, 10, 220, 320);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Blank Page", 120, 170);
     }
     const blankThumb = canvas.toDataURL("image/jpeg", 0.9);
 
@@ -580,6 +746,25 @@ export function PdfEditorPage() {
     setMovingPageIndex(null);
   };
 
+  // Jump to specific page on grid
+  const handleJumpToPage = (e: React.FormEvent) => {
+    e.preventDefault();
+    const pageNum = parseInt(jumpPageNumber);
+    if (isNaN(pageNum) || pageNum < 1 || pageNum > pages.length) {
+      toast.error(`Please enter a page number between 1 and ${pages.length}.`);
+      return;
+    }
+    const element = document.getElementById(`page-card-${pageNum - 1}`);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "center" });
+      element.classList.add("ring-4", "ring-primary");
+      setTimeout(() => {
+        element.classList.remove("ring-4", "ring-primary");
+      }, 1500);
+    }
+    setJumpPageNumber("");
+  };
+
   // Toggle Page Selection
   const togglePageSelect = (index: number) => {
     setPages((prev) =>
@@ -649,7 +834,7 @@ export function PdfEditorPage() {
           if (!sourcePdf) {
             const docInfo = sourceDocs.find((d) => d.id === docId);
             if (!docInfo) throw new Error("Source document not found");
-            sourcePdf = await PDFDocument.load(docInfo.buffer);
+            sourcePdf = await PDFDocument.load(docInfo.buffer.slice(0));
             loadedDocMap.set(docId, sourcePdf);
           }
 
@@ -742,7 +927,7 @@ export function PdfEditorPage() {
           </div>
         </div>
         <p className="mt-2 text-muted-foreground max-w-3xl">
-          Upload any PDF — even 100+ pages. Visually view, delete, reorder, rotate, or insert custom PNG & JPG images converted directly to PDF pages at any exact position. Everything executes smoothly on your computer with complete privacy.
+          Upload any PDF — even 100+ or 300+ pages. Visually view, delete, reorder, rotate, or insert custom PNG & JPG images converted directly to PDF pages at any exact position. Everything executes smoothly on your computer with complete privacy.
         </p>
       </div>
 
@@ -766,7 +951,7 @@ export function PdfEditorPage() {
 
           <h2 className="mt-5 font-display text-2xl font-bold">Upload PDF Document</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-            Drag and drop your PDF here, or click to browse. Handles single-page flyers to 100+ page books and reports.
+            Drag and drop your PDF here, or click to browse. Handles single-page flyers to 100+ or 300+ page books and reports.
           </p>
 
           <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -894,7 +1079,7 @@ export function PdfEditorPage() {
             </div>
           </div>
 
-          {/* Secondary Toolbar (Bulk actions, View sizes, Selection) */}
+          {/* Secondary Toolbar (Bulk actions, View sizes, Selection, Jump to Page) */}
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border/70 bg-card/60 p-3 text-xs text-muted-foreground">
             {/* Selection Controls */}
             <div className="flex items-center gap-3">
@@ -934,6 +1119,26 @@ export function PdfEditorPage() {
               )}
             </div>
 
+            {/* Jump To Page Search */}
+            <form onSubmit={handleJumpToPage} className="flex items-center gap-2">
+              <Search className="h-3.5 w-3.5 text-muted-foreground" />
+              <input
+                type="number"
+                min={1}
+                max={pages.length}
+                placeholder={`Go to page (1-${pages.length})`}
+                value={jumpPageNumber}
+                onChange={(e) => setJumpPageNumber(e.target.value)}
+                className="w-36 rounded-lg border border-border bg-background px-2.5 py-1 text-xs outline-none focus:border-primary"
+              />
+              <button
+                type="submit"
+                className="rounded-lg bg-accent px-2 py-1 text-xs font-semibold hover:bg-accent/80 text-foreground cursor-pointer"
+              >
+                Go
+              </button>
+            </form>
+
             {/* Thumbnail Sizing & Reset */}
             <div className="flex items-center gap-3">
               <span className="font-medium">Thumbnail Size:</span>
@@ -959,8 +1164,10 @@ export function PdfEditorPage() {
                 type="button"
                 onClick={() => {
                   if (confirm("Reset will discard all changes. Continue?")) {
+                    cancelRenderRef.current = true;
                     setPages([]);
                     setSourceDocs([]);
+                    pdfDocProxiesRef.current.clear();
                   }
                 }}
                 className="text-muted-foreground hover:text-rose-500 transition-colors cursor-pointer"
@@ -970,18 +1177,21 @@ export function PdfEditorPage() {
             </div>
           </div>
 
-          {/* Thumbnail Progress Bar (if rendering large documents) */}
+          {/* Thumbnail Progress Bar (renders progressively without freezing) */}
           {renderProgress && renderProgress.current < renderProgress.total && (
-            <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs text-primary animate-pulse">
+            <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs text-primary shadow-soft">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="font-semibold">
-                  Generating crisp thumbnails: {renderProgress.current} / {renderProgress.total} pages
+                <span className="font-semibold flex items-center gap-2">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Rendering thumbnails in background: {renderProgress.current} / {renderProgress.total} pages
                 </span>
-                <span>{Math.round((renderProgress.current / renderProgress.total) * 100)}%</span>
+                <span className="font-mono font-bold">
+                  {Math.round((renderProgress.current / renderProgress.total) * 100)}%
+                </span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-primary/20 overflow-hidden">
                 <div
-                  className="h-full bg-primary transition-all duration-200"
+                  className="h-full bg-primary transition-all duration-150"
                   style={{
                     width: `${(renderProgress.current / renderProgress.total) * 100}%`,
                   }}
@@ -1009,6 +1219,7 @@ export function PdfEditorPage() {
               return (
                 <div
                   key={page.id}
+                  id={`page-card-${index}`}
                   draggable
                   onDragStart={(e) => handleDragStart(e, index)}
                   onDragOver={(e) => handleDragOver(e, index)}
@@ -1073,9 +1284,25 @@ export function PdfEditorPage() {
                         className="max-h-full max-w-full object-contain rounded shadow-sm transition-transform duration-200"
                       />
                     ) : (
-                      <div className="flex flex-col items-center justify-center text-muted-foreground">
-                        <Loader2 className="h-6 w-6 animate-spin mb-1 text-primary" />
-                        <span className="text-[10px]">Rendering...</span>
+                      /* Clean document mockup placeholder while rendering */
+                      <div className="flex flex-col items-center justify-center p-4 text-center">
+                        <div className="relative h-36 w-24 rounded border border-border/70 bg-card p-2 shadow-inner flex flex-col justify-between overflow-hidden animate-pulse">
+                          <div className="space-y-1.5 opacity-30">
+                            <div className="h-2 w-12 rounded bg-muted-foreground" />
+                            <div className="h-1.5 w-16 rounded bg-muted-foreground" />
+                            <div className="h-1.5 w-14 rounded bg-muted-foreground" />
+                            <div className="h-1.5 w-18 rounded bg-muted-foreground" />
+                          </div>
+                          <div className="flex items-center justify-center">
+                            <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                          </div>
+                          <div className="text-[9px] font-mono font-bold text-center text-muted-foreground">
+                            p. {index + 1}
+                          </div>
+                        </div>
+                        <span className="mt-2 text-[10px] text-muted-foreground font-medium">
+                          Rendering Page {index + 1}...
+                        </span>
                       </div>
                     )}
 
@@ -1324,6 +1551,11 @@ export function PdfEditorPage() {
                     Inserted Image
                   </span>
                 )}
+                {pages[previewPageIndex].source.type === "blank" && (
+                  <span className="rounded bg-sky-500/15 px-2 py-0.5 text-xs font-bold text-sky-500">
+                    Blank Page
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -1344,16 +1576,23 @@ export function PdfEditorPage() {
               </div>
             </div>
 
-            {/* Modal Image Body */}
-            <div className="relative flex flex-1 items-center justify-center p-6 bg-neutral-950/40 overflow-auto">
-              <img
-                src={pages[previewPageIndex].thumbnailUrl}
-                alt={`Page ${previewPageIndex + 1}`}
-                style={{
-                  transform: `rotate(${pages[previewPageIndex].rotation}deg)`,
-                }}
-                className="max-h-[68vh] max-w-full object-contain rounded-lg shadow-elevated transition-transform duration-200"
-              />
+            {/* Modal Image Body with High Res Render */}
+            <div className="relative flex flex-1 items-center justify-center p-6 bg-neutral-950/40 overflow-auto min-h-[50vh]">
+              {isHighResLoading && !highResPreviewUrl ? (
+                <div className="flex flex-col items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary mb-2" />
+                  <span className="text-xs text-muted-foreground">Loading high-resolution page...</span>
+                </div>
+              ) : (
+                <img
+                  src={highResPreviewUrl || pages[previewPageIndex].thumbnailUrl}
+                  alt={`Page ${previewPageIndex + 1}`}
+                  style={{
+                    transform: `rotate(${pages[previewPageIndex].rotation}deg)`,
+                  }}
+                  className="max-h-[68vh] max-w-full object-contain rounded-lg shadow-elevated transition-transform duration-200"
+                />
+              )}
             </div>
 
             {/* Modal Footer (Prev / Next) */}
@@ -1367,8 +1606,8 @@ export function PdfEditorPage() {
               >
                 <ChevronLeft className="h-4 w-4" /> Previous
               </Button>
-              <span className="text-xs text-muted-foreground">
-                Use arrow keys or buttons to navigate
+              <span className="text-xs text-muted-foreground font-mono">
+                {previewPageIndex + 1} / {pages.length}
               </span>
               <Button
                 variant="outline"
