@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { Star, Quote, Loader2, Send, ArrowLeft, MessageSquarePlus } from "lucide-react";
 import { toast } from "sonner";
+import { SITE_URL } from "@/lib/seo/jsonld";
 import {
   listApprovedReviews,
   submitReview,
@@ -24,7 +25,9 @@ export const Route = createFileRoute("/reviews")({
         property: "og:description",
         content: "Real reviews from real people who use NexNish.",
       },
+      { property: "og:url", content: `${SITE_URL}/reviews` },
     ],
+    links: [{ rel: "canonical", href: `${SITE_URL}/reviews` }],
   }),
   loader: ({ context }) =>
     context.queryClient.ensureQueryData({

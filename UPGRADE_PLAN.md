@@ -108,8 +108,13 @@ Lighthouse (live, deploy-এর আগে, mobile): Performance 59 · Accessibil
 
 ---
 
-## Phase 8 — Technical SEO Final Pass (~1 day)
-- ⬜ সব page-এ canonical + og:url consistent
-- ⬜ Sitemap-এ সব নতুন page (products, services, legal)
-- ⬜ Schema validation (Organization, Product, Service, FAQ, Breadcrumb)
-- ⬜ Meta title/description সব page-এ review
+## Phase 8 — Technical SEO Final Pass ✅
+- ✅ ৬২টা page crawl করে audit (title, description, canonical, og:url, og:image, H1, schema)
+- ✅ সব indexable page-এ একটাই canonical + og:url (nexnish.com), og:image
+- ✅ মূল page-এর title keyword-সহ (Home, About, Services, Pricing, Portfolio, Blog, Contact)
+- ✅ Detail page-এর meta description ৭০–১৬০ অক্ষরে (`src/lib/seo/meta.ts`)
+- ✅ Blog post: page-এ একটাই H1 (content-এর heading এক ধাপ নিচে), লম্বা title-এ brand বাদ, description trim
+- ✅ Homepage-এ Organization/WebSite schema দুইবার ছিল — একবার; Organization-এ founder, contact, Dhaka address
+- ✅ `/reviews`-এ canonical যোগ; `/admin` noindex নিশ্চিত
+- ⬜ (Admin থেকে) ৮টা blog post-এর title ৬০ অক্ষরের বেশি — ছোট করলে Google-এ পুরো দেখাবে
+- ⬜ (Deploy-এর পরে) Google Search Console-এ sitemap submit + Rich Results Test

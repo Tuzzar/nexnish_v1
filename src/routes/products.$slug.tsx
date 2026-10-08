@@ -14,6 +14,7 @@ import {
 import { PRODUCTS, getProduct, type Product } from "@/lib/products";
 import { getProductCover } from "@/lib/product-covers";
 import { CONTACT_EMAIL, whatsappLink } from "@/lib/site";
+import { metaDescription } from "@/lib/seo/meta";
 import {
   breadcrumbLd,
   jsonLdScript,
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/products/$slug")({
     return {
       meta: [
         { title: `${p.title} — ${p.category} | NexNish` },
-        { name: "description", content: p.description },
+        { name: "description", content: metaDescription(`${p.description} ${p.overview}`) },
         { property: "og:title", content: p.title },
         { property: "og:description", content: p.description },
         { property: "og:url", content: url },

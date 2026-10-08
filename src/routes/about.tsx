@@ -10,11 +10,11 @@ import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — NexNish" },
+      { title: "About NexNish — Web Design & Development Studio in Dhaka" },
       {
         name: "description",
         content:
-          "We're a small, focused studio building digital products, web experiences, and useful tools.",
+          "NexNish is a Dhaka-based web design and development studio founded by Ibrahim Kholilullah — building websites, digital products and free browser tools.",
       },
       { property: "og:title", content: "About — NexNish" },
       { property: "og:description", content: "Meet the team behind NexNish." },

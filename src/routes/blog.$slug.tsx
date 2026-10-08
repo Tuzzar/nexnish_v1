@@ -25,6 +25,7 @@ import { RelatedPosts } from "@/components/blog/RelatedPosts";
 import { PrevNextNav } from "@/components/blog/PrevNextNav";
 import { Breadcrumbs } from "@/components/blog/Breadcrumbs";
 import { PostCta } from "@/components/blog/PostCta";
+import { brandTitle, metaDescription } from "@/lib/seo/meta";
 import { formatBlogDate, formatReadTime, getLanguagePair, isBanglaPost } from "@/lib/blog";
 
 type LoaderData = {
@@ -66,8 +67,8 @@ export const Route = createFileRoute("/blog/$slug")({
     const coverUrl = `${SITE_URL}${getBlogCover(post.slug)}`;
     return {
       meta: [
-        { title: `${post.title} — NexNish` },
-        { name: "description", content: post.excerpt },
+        { title: brandTitle(post.title) },
+        { name: "description", content: metaDescription(post.excerpt) },
         { name: "author", content: post.author },
         {
           name: "robots",
@@ -213,49 +214,54 @@ function PostPage() {
 
             <div className="prose dark:prose-invert mt-10 max-w-none prose-headings:font-display prose-headings:tracking-tight prose-headings:text-foreground prose-p:text-foreground/90 prose-li:text-foreground/90 prose-a:text-primary prose-strong:text-foreground prose-code:text-primary prose-blockquote:text-foreground/80 prose-blockquote:border-primary scroll-mt-24">
               {(() => {
-                const seen = new Map<string, number>();
-                // Cache by source position: React may render a heading more than once
-                // (StrictMode, re-renders), which must not bump the duplicate counter.
-                const idsByOffset = new Map<number, string>();
-                const nextId = (text: string, offset?: number) => {
-                  if (offset !== undefined && idsByOffset.has(offset))
-                    return idsByOffset.get(offset)!;
-                  const base = slugifyHeading(text);
-                  if (!base) return base;
-                  const n = seen.get(base) ?? 0;
-                  seen.set(base, n + 1);
-                  const id = n === 0 ? base : `${base}-${n}`;
-                  if (offset !== undefined) idsByOffset.set(offset, id);
-                  return id;
+                // Ids are generated per Markdown level so they match TableOfContents, and cached
+                // by source position so re-renders (StrictMode etc.) don't bump the counters.
+                const makeIdGen = () => {
+                  const seen = new Map<string, number>();
+                  const byOffset = new Map<number, string>();
+                  return (text: string, offset?: number) => {
+                    if (offset !== undefined && byOffset.has(offset)) return byOffset.get(offset)!;
+                    const base = slugifyHeading(text);
+                    if (!base) return base;
+                    const n = seen.get(base) ?? 0;
+                    seen.set(base, n + 1);
+                    const id = n === 0 ? base : `${base}-${n}`;
+                    if (offset !== undefined) byOffset.set(offset, id);
+                    return id;
+                  };
                 };
+                const h1Id = makeIdGen();
+                const h2Id = makeIdGen();
+                const h3Id = makeIdGen();
                 return (
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
                     components={{
-                      h1: ({ children, node: _node, ...props }) => {
-                        const id = slugifyHeading(headingText(children));
-                        return (
-                          <h1 id={id} className="scroll-mt-24" {...props}>
-                            {children}
-                          </h1>
-                        );
-                      },
-                      h2: ({ children, node, ...props }) => {
-                        const id = nextId(headingText(children), node?.position?.start.offset);
-                        return (
-                          <h2 id={id} className="scroll-mt-24" {...props}>
-                            {children}
-                          </h2>
-                        );
-                      },
-                      h3: ({ children, node, ...props }) => {
-                        const id = nextId(headingText(children), node?.position?.start.offset);
-                        return (
-                          <h3 id={id} className="scroll-mt-24" {...props}>
-                            {children}
-                          </h3>
-                        );
-                      },
+                      // The post title is the page's only <h1>, so Markdown headings shift down a level.
+                      h1: ({ children, node }) => (
+                        <h2
+                          id={h1Id(headingText(children), node?.position?.start.offset)}
+                          className="scroll-mt-24"
+                        >
+                          {children}
+                        </h2>
+                      ),
+                      h2: ({ children, node }) => (
+                        <h3
+                          id={h2Id(headingText(children), node?.position?.start.offset)}
+                          className="scroll-mt-24"
+                        >
+                          {children}
+                        </h3>
+                      ),
+                      h3: ({ children, node }) => (
+                        <h4
+                          id={h3Id(headingText(children), node?.position?.start.offset)}
+                          className="scroll-mt-24"
+                        >
+                          {children}
+                        </h4>
+                      ),
                       a: ({ href, children, node: _node, ...props }) => {
                         const isExternal = !!href && /^https?:\/\//.test(href);
                         return (

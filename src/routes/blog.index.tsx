@@ -40,7 +40,7 @@ export const Route = createFileRoute("/blog/")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: "Blog — NexNish" },
+      { title: "Blog — Freelancing, Online Business & AI Guides | NexNish" },
       {
         name: "description",
         content:

@@ -13,16 +13,16 @@ import { HomeFAQ } from "@/components/home/HomeFAQ";
 import { CTABanner } from "@/components/home/CTABanner";
 import { Reveal } from "@/components/util/Reveal";
 import { SectionDivider } from "@/components/home/SectionDivider";
-import { ogImageUrl, ogImageMeta, jsonLdScript, SITE_URL } from "@/lib/seo/jsonld";
+import { ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "NexNish — Digital Products, Services & Free Tools" },
+      { title: "NexNish — Web Design & Development Agency in Bangladesh" },
       {
         name: "description",
         content:
-          "Premium templates, prompts, and scripts. Expert web development services. Free tools for everyday use. NexNish helps you build, sell, and grow.",
+          "NexNish designs and builds fast websites, e-commerce stores and landing pages in Bangladesh — plus digital products and free browser tools. Get a free quote.",
       },
       { property: "og:title", content: "NexNish — Build · Sell · Grow" },
       {
@@ -40,28 +40,6 @@ export const Route = createFileRoute("/")({
     ],
 
     links: [{ rel: "canonical", href: SITE_URL }],
-    scripts: [
-      jsonLdScript({
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        name: "NexNish",
-        url: SITE_URL,
-        logo: `${SITE_URL}/nexnish-horizontal-white-text.svg`,
-        description:
-          "NexNish is a modern digital agency and platform offering digital products, web development services, and free browser tools.",
-      }),
-      jsonLdScript({
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: "NexNish",
-        url: SITE_URL,
-        potentialAction: {
-          "@type": "SearchAction",
-          target: `${SITE_URL}/blog?q={search_term_string}`,
-          "query-input": "required name=search_term_string",
-        },
-      }),
-    ],
   }),
   component: Index,
 });

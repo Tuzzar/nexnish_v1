@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/tools/passport-photo")({
   head: () => ({
     meta: [
-      { title: "Passport Photo Maker — Free AI Background & Size Generator | NexNish" },
+      { title: "Passport Photo Maker — Free AI Background Remover | NexNish" },
       {
         name: "description",
         content:

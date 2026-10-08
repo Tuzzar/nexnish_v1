@@ -9,7 +9,7 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/tools/word-counter")({
   head: () => ({
     meta: [
-      { title: "Word Counter — Characters, Reading Time & Keyword Density | NexNish" },
+      { title: "Word Counter — Reading Time & Keyword Density | NexNish" },
       {
         name: "description",
         content:

@@ -22,6 +22,7 @@ import {
   serviceLd,
   SITE_URL,
 } from "@/lib/seo/jsonld";
+import { metaDescription } from "@/lib/seo/meta";
 
 export const Route = createFileRoute("/services/$slug")({
   loader: ({ params }) => {
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/services/$slug")({
     return {
       meta: [
         { title: `${s.title} Services in Bangladesh — NexNish` },
-        { name: "description", content: `${s.description} ${s.overview}`.slice(0, 160) },
+        { name: "description", content: metaDescription(`${s.description} ${s.overview}`) },
         { property: "og:title", content: `${s.title} — NexNish` },
         { property: "og:description", content: s.description },
         { property: "og:url", content: url },

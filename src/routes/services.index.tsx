@@ -7,7 +7,7 @@ import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@
 export const Route = createFileRoute("/services/")({
   head: () => ({
     meta: [
-      { title: "Services — NexNish" },
+      { title: "Web Design & Development Services in Bangladesh | NexNish" },
       {
         name: "description",
         content:

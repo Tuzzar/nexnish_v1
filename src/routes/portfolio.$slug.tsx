@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { PORTFOLIO, type PortfolioItem } from "@/lib/portfolio";
 import { breadcrumbLd, jsonLdScript, ogImageMeta, ogImageUrl, SITE_URL } from "@/lib/seo/jsonld";
+import { metaDescription } from "@/lib/seo/meta";
 
 export const Route = createFileRoute("/portfolio/$slug")({
   loader: ({ params }) => {
@@ -29,7 +30,12 @@ export const Route = createFileRoute("/portfolio/$slug")({
     return {
       meta: [
         { title: `${p.title} — Case Study | NexNish` },
-        { name: "description", content: p.description },
+        {
+          name: "description",
+          content: metaDescription(
+            `${p.title} — ${p.category.toLowerCase()} website by NexNish. ${p.caseStudy?.overview ?? p.description}`,
+          ),
+        },
         { property: "og:title", content: `${p.title} — Case Study` },
         { property: "og:description", content: p.description },
         { property: "og:url", content: url },

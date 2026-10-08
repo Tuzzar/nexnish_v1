@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "../lib/i18n";
 import { ThemeProvider } from "../lib/theme";
 import { SITE_URL } from "../lib/seo/jsonld";
+import { CONTACT_EMAIL, PHONE_TEL } from "../lib/site";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
 import { Toaster } from "sonner";
@@ -184,8 +185,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@type": "Organization",
           name: "NexNish",
           url: SITE_URL,
-          description: "Digital products, web services and free tools.",
-          logo: `${SITE_URL}/favicon.svg`,
+          description:
+            "NexNish is a Dhaka-based web design and development studio offering websites, digital products and free browser tools.",
+          logo: `${SITE_URL}/android-chrome-512x512.png`,
+          email: CONTACT_EMAIL,
+          telephone: PHONE_TEL,
+          founder: { "@type": "Person", name: "Ibrahim Kholilullah", url: "https://ibrahimkholilullah.com/" },
+          address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
+          contactPoint: {
+            "@type": "ContactPoint",
+            contactType: "customer support",
+            email: CONTACT_EMAIL,
+            telephone: PHONE_TEL,
+            availableLanguage: ["English", "Bengali"],
+          },
         }),
       },
       {
