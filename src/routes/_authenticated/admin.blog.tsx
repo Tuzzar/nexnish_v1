@@ -1,19 +1,11 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
-import {
-  Loader2,
-  Plus,
-  Save,
-  Trash2,
-  Pencil,
-  LogOut,
-  Eye,
-  EyeOff,
-  ShieldAlert,
-} from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { PageHeader } from "@/components/admin/AdminShell";
+import { Loader2, Plus, Save, Trash2, Pencil, Eye, EyeOff } from "lucide-react";
 import { BLOG_ICON_KEYS } from "@/lib/blog-icons";
 
 import { BLOG_CATEGORIES, estimateReadTime } from "@/lib/blog";
@@ -63,31 +55,11 @@ function slugify(s: string) {
 }
 
 function AdminBlog() {
-  const navigate = useNavigate();
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const qc = useQueryClient();
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Post | typeof emptyDraft | null>(null);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    (async () => {
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData.user) {
-        navigate({ to: "/admin" });
-        return;
-      }
-      const isSuperAdminEmail =
-        userData.user.email?.toLowerCase() === "ibrahimkholilullah321@gmail.com";
-      const { data: roleRow } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userData.user.id)
-        .eq("role", "admin")
-        .maybeSingle();
-      setIsAdmin(isSuperAdminEmail || !!roleRow);
-    })();
-  }, [navigate]);
 
   const loadPosts = useCallback(async () => {
     setLoading(true);
@@ -98,16 +70,13 @@ function AdminBlog() {
     if (error) toast.error(error.message);
     setPosts(data ?? []);
     setLoading(false);
-  }, []);
+    // Keep sidebar/overview counts (drafts, published) in sync.
+    qc.invalidateQueries({ queryKey: ["admin", "badges"] });
+  }, [qc]);
 
   useEffect(() => {
-    if (isAdmin) loadPosts();
-  }, [isAdmin, loadPosts]);
-
-  async function signOut() {
-    await supabase.auth.signOut();
-    navigate({ to: "/" });
-  }
+    loadPosts();
+  }, [loadPosts]);
 
   async function saveDraft() {
     if (!editing) return;
@@ -176,58 +145,22 @@ function AdminBlog() {
     }
   }
 
-  if (isAdmin === null) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <div className="mx-auto max-w-md px-4 py-24 text-center">
-        <ShieldAlert className="mx-auto h-12 w-12 text-primary" />
-        <h1 className="mt-4 font-display text-2xl font-bold">Admin access required</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Your account is signed in but doesn't have admin permissions. Ask the site owner to grant
-          the <code className="rounded bg-muted px-1 text-xs">admin</code> role to your user in the
-          backend.
-        </p>
-        <button
-          onClick={signOut}
-          className="mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm hover:border-primary/40"
-        >
-          <LogOut className="h-4 w-4" /> Sign out
-        </button>
-      </div>
-    );
-  }
-
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Blog admin</h1>
-          <p className="text-sm text-muted-foreground">Create, edit and publish posts.</p>
-        </div>
-        <div className="flex items-center gap-2">
+    <div>
+      <PageHeader
+        title="Blog posts"
+        description="Create, edit and publish articles."
+        actions={
           <button
             onClick={() => setEditing({ ...emptyDraft })}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[image:var(--gradient-sunset)] px-4 py-2 text-sm font-semibold text-primary-foreground shadow-elevated"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[image:var(--gradient-sunset)] px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm"
           >
             <Plus className="h-4 w-4" /> New post
           </button>
-          <button
-            onClick={signOut}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm hover:border-primary/40"
-          >
-            <LogOut className="h-4 w-4" /> Sign out
-          </button>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="overflow-x-auto rounded-xl border border-border bg-background shadow-sm">
         {loading ? (
           <div className="flex justify-center py-16">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />

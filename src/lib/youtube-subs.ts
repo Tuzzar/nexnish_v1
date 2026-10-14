@@ -1,3 +1,4 @@
+import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
 // Helpers for the admin-only YouTube Premium subscription tracker.
@@ -105,4 +106,30 @@ export function toCsv(rows: (string | number | null)[][]) {
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return "﻿" + rows.map((r) => r.map(esc).join(",")).join("\n");
+}
+
+export const YT_QUERY_KEY = ["admin", "youtube"] as const;
+
+export type YtData = { accounts: YtAccount[]; customers: YtCustomer[]; payments: YtPayment[] };
+
+export async function fetchYoutubeData(): Promise<YtData> {
+  const [a, c, p] = await Promise.all([
+    supabase.from("yt_accounts").select("*").order("label"),
+    supabase.from("yt_customers").select("*").order("name"),
+    supabase.from("yt_payments").select("*").order("paid_at", { ascending: false }),
+  ]);
+  const err = a.error ?? c.error ?? p.error;
+  if (err) throw new Error(err.message);
+  return { accounts: a.data ?? [], customers: c.data ?? [], payments: p.data ?? [] };
+}
+
+/** Customers who need follow-up (overdue or never paid), most urgent first. */
+export function needsAttention(data: YtData, today = todayIso()) {
+  return data.customers
+    .map((c) => {
+      const until = paidUntil(c.id, data.payments);
+      return { customer: c, until, state: dueState(c, until, today) };
+    })
+    .filter((r) => r.state === "overdue" || r.state === "unpaid" || r.state === "due-soon")
+    .sort((a, b) => (a.until ?? "").localeCompare(b.until ?? ""));
 }

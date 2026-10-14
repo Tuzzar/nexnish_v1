@@ -1,9 +1,8 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   AlertTriangle,
-  ArrowLeft,
   CalendarClock,
   Download,
   History,
@@ -12,13 +11,13 @@ import {
   Pencil,
   Plus,
   Search,
-  ShieldAlert,
   Trash2,
   Users,
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { PageHeader, StatCard } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,6 +34,8 @@ import {
   addMonths,
   daysBetween,
   DEFAULT_MONTHLY_PRICE,
+  fetchYoutubeData,
+  YT_QUERY_KEY,
   dueState,
   formatDate,
   formatTaka,
@@ -59,27 +60,14 @@ export const Route = createFileRoute("/_authenticated/admin/youtube")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: AdminYoutube,
+  component: Tracker,
 });
 
-const QK = ["admin", "youtube"] as const;
+const QK = YT_QUERY_KEY;
 // Stable empty arrays so memoised values don't recompute while data is loading.
 const NO_ACCOUNTS: YtAccount[] = [];
 const NO_CUSTOMERS: YtCustomer[] = [];
 const NO_PAYMENTS: YtPayment[] = [];
-
-type Data = { accounts: YtAccount[]; customers: YtCustomer[]; payments: YtPayment[] };
-
-async function loadAll(): Promise<Data> {
-  const [a, c, p] = await Promise.all([
-    supabase.from("yt_accounts").select("*").order("label"),
-    supabase.from("yt_customers").select("*").order("name"),
-    supabase.from("yt_payments").select("*").order("paid_at", { ascending: false }),
-  ]);
-  const err = a.error ?? c.error ?? p.error;
-  if (err) throw new Error(err.message);
-  return { accounts: a.data ?? [], customers: c.data ?? [], payments: p.data ?? [] };
-}
 
 type Tab = "customers" | "payments" | "accounts";
 type Filter = "all" | "due-soon" | "overdue" | "unpaid" | "active" | "inactive";
@@ -95,51 +83,13 @@ const DUE_BADGE: Record<DueState, { label: string; className: string }> = {
   inactive: { label: "Inactive", className: "bg-muted text-muted-foreground" },
 };
 
-function AdminYoutube() {
-  const navigate = useNavigate();
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    (async () => {
-      const { data } = await supabase.auth.getUser();
-      if (!data.user) {
-        navigate({ to: "/admin" });
-        return;
-      }
-      const { data: roleRow } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", data.user.id)
-        .eq("role", "admin")
-        .maybeSingle();
-      setIsAdmin(!!roleRow);
-    })();
-  }, [navigate]);
-
-  if (isAdmin === null) {
-    return (
-      <div className="grid min-h-[60vh] place-items-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-  if (!isAdmin) {
-    return (
-      <div className="mx-auto max-w-md px-4 py-24 text-center">
-        <ShieldAlert className="mx-auto h-12 w-12 text-primary" />
-        <h1 className="mt-4 font-display text-2xl font-bold">Admin access required</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          This page needs the <code className="rounded bg-muted px-1 text-xs">admin</code> role.
-        </p>
-      </div>
-    );
-  }
-  return <Tracker />;
-}
-
 function Tracker() {
   const qc = useQueryClient();
-  const { data, isLoading, error } = useQuery({ queryKey: QK, queryFn: loadAll });
+  const { data, isLoading, error } = useQuery({
+    queryKey: QK,
+    queryFn: fetchYoutubeData,
+    staleTime: 30_000,
+  });
   const [tab, setTab] = useState<Tab>("customers");
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
@@ -229,73 +179,59 @@ function Tracker() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      <Link
-        to="/dashboard"
-        className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> Dashboard
-      </Link>
-
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-            Admin · Private
-          </p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight">
-            YouTube Subscriptions
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Customers, payments and family accounts — only admins can see this page.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={exportCsv} disabled={!rows.length}>
-            <Download /> Export CSV
-          </Button>
-          <Button
-            onClick={() =>
-              setEditCustomer({
-                status: "active",
-                start_date: today,
-                monthly_price: DEFAULT_MONTHLY_PRICE,
-              })
-            }
-          >
-            <Plus /> Customer
-          </Button>
-        </div>
-      </div>
+    <div>
+      <PageHeader
+        title="YouTube Subscriptions"
+        description="Customers, payments, due dates and family accounts."
+        actions={
+          <>
+            <Button variant="outline" onClick={exportCsv} disabled={!rows.length}>
+              <Download /> Export CSV
+            </Button>
+            <Button
+              onClick={() =>
+                setEditCustomer({
+                  status: "active",
+                  start_date: today,
+                  monthly_price: DEFAULT_MONTHLY_PRICE,
+                })
+              }
+            >
+              <Plus /> New customer
+            </Button>
+          </>
+        }
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Stat icon={Users} label="Active customers" value={String(stats.active)} />
-        <Stat
+        <StatCard icon={Users} label="Active customers" value={String(stats.active)} />
+        <StatCard
           icon={CalendarClock}
           label="Due in 5 days"
           value={String(stats.dueSoon)}
-          tone={stats.dueSoon ? "amber" : undefined}
+          tone={stats.dueSoon ? "amber" : "green"}
           onClick={() => {
             setTab("customers");
             setFilter("due-soon");
           }}
         />
-        <Stat
+        <StatCard
           icon={AlertTriangle}
           label="Overdue / unpaid"
           value={String(stats.overdue)}
-          tone={stats.overdue ? "red" : undefined}
+          tone={stats.overdue ? "red" : "green"}
           onClick={() => {
             setTab("customers");
             setFilter("overdue");
           }}
         />
-        <Stat
+        <StatCard
           icon={Wallet}
           label="Collected this month"
           value={formatTaka(stats.collectedThisMonth)}
         />
-        <Stat
+        <StatCard
           icon={Wallet}
           label="Monthly profit (est.)"
           value={formatTaka(stats.monthlyRevenue - stats.monthlyCost)}
@@ -304,7 +240,7 @@ function Tracker() {
       </div>
 
       {/* Tabs */}
-      <div className="mt-8 flex gap-1 border-b border-border">
+      <div className="mt-8 flex gap-1 overflow-x-auto border-b border-border">
         {(
           [
             ["customers", `Customers (${customers.length})`],
@@ -316,7 +252,7 @@ function Tracker() {
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold transition-colors ${
+            className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-semibold transition-colors ${
               tab === key
                 ? "border-primary text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground"
@@ -534,43 +470,6 @@ function Tracker() {
         />
       )}
     </div>
-  );
-}
-
-function Stat({
-  icon: Icon,
-  label,
-  value,
-  hint,
-  tone,
-  onClick,
-}: {
-  icon: typeof Users;
-  label: string;
-  value: string;
-  hint?: string;
-  tone?: "amber" | "red";
-  onClick?: () => void;
-}) {
-  const toneClass =
-    tone === "red"
-      ? "border-red-500/40 bg-red-500/5"
-      : tone === "amber"
-        ? "border-amber-500/40 bg-amber-500/5"
-        : "border-border bg-card";
-  const Comp = onClick ? "button" : "div";
-  return (
-    <Comp
-      type={onClick ? "button" : undefined}
-      onClick={onClick}
-      className={`rounded-2xl border p-4 text-left ${toneClass} ${onClick ? "transition-colors hover:border-primary/40" : ""}`}
-    >
-      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Icon className="h-3.5 w-3.5" /> {label}
-      </p>
-      <p className="mt-1 font-display text-2xl font-bold">{value}</p>
-      {hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>}
-    </Comp>
   );
 }
 

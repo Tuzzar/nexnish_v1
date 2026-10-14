@@ -1,16 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "@/components/admin/AdminShell";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import {
-  Loader2,
-  Check,
-  X,
-  Star as StarIcon,
-  Trash2,
-  ArrowLeft,
-  FileText,
-} from "lucide-react";
+import { Loader2, Check, X, Star as StarIcon, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   listAllReviews,
@@ -21,10 +14,7 @@ import {
 
 export const Route = createFileRoute("/_authenticated/admin/reviews")({
   head: () => ({
-    meta: [
-      { title: "Admin · Reviews — NexNish" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Admin · Reviews — NexNish" }, { name: "robots", content: "noindex" }],
   }),
   component: AdminReviews,
 });
@@ -38,19 +28,27 @@ function AdminReviews() {
   const moderateFn = useServerFn(moderateReview);
   const deleteFn = useServerFn(deleteReview);
 
-  const { data: reviews = [], isLoading, error } = useQuery({
+  const {
+    data: reviews = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["admin", "reviews"],
     queryFn: () => listFn(),
   });
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["admin", "reviews"] });
+    queryClient.invalidateQueries({ queryKey: ["admin", "badges"] });
     queryClient.invalidateQueries({ queryKey: ["reviews"] });
   };
 
   const moderate = useMutation({
-    mutationFn: (payload: { id: string; status?: "pending" | "approved" | "rejected"; featured?: boolean }) =>
-      moderateFn({ data: payload }),
+    mutationFn: (payload: {
+      id: string;
+      status?: "pending" | "approved" | "rejected";
+      featured?: boolean;
+    }) => moderateFn({ data: payload }),
     onSuccess: invalidate,
     onError: (e) => toast.error(e instanceof Error ? e.message : "Failed"),
   });
@@ -73,29 +71,11 @@ function AdminReviews() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      <Link
-        to="/dashboard"
-        className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> Dashboard
-      </Link>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Admin</p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight">Reviews</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Approve, reject, feature or delete customer reviews.
-          </p>
-        </div>
-        <Link
-          to="/admin/blog"
-          className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium hover:bg-accent"
-        >
-          <FileText className="h-4 w-4" />
-          Blog admin
-        </Link>
-      </div>
+    <div>
+      <PageHeader
+        title="Reviews"
+        description="Approve, reject, feature or delete customer reviews."
+      />
 
       <div className="mb-5 flex flex-wrap gap-2">
         {(["pending", "approved", "rejected", "all"] as Filter[]).map((f) => (

@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useRouterState,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -190,7 +191,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           logo: `${SITE_URL}/android-chrome-512x512.png`,
           email: CONTACT_EMAIL,
           telephone: PHONE_TEL,
-          founder: { "@type": "Person", name: "Ibrahim Kholilullah", url: "https://ibrahimkholilullah.com/" },
+          founder: {
+            "@type": "Person",
+            name: "Ibrahim Kholilullah",
+            url: "https://ibrahimkholilullah.com/",
+          },
           address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
           contactPoint: {
             "@type": "ContactPoint",
@@ -252,8 +257,28 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Admin console routes render their own full-screen layout without the marketing chrome. */
+function isAppRoute(pathname: string) {
+  return pathname === "/dashboard" || pathname.startsWith("/admin/");
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  if (isAppRoute(pathname)) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <I18nProvider>
+            <RouteProgress />
+            <Outlet />
+            <Toaster />
+          </I18nProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    );
+  }
 
   return (
     <QueryClientProvider client={queryClient}>
