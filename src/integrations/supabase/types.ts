@@ -179,6 +179,142 @@ export type Database = {
         }
         Relationships: []
       }
+      yt_accounts: {
+        Row: {
+          created_at: string
+          host_email: string | null
+          id: string
+          label: string
+          max_slots: number
+          monthly_cost: number
+          notes: string | null
+          renewal_day: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          host_email?: string | null
+          id?: string
+          label: string
+          max_slots?: number
+          monthly_cost?: number
+          notes?: string | null
+          renewal_day?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          host_email?: string | null
+          id?: string
+          label?: string
+          max_slots?: number
+          monthly_cost?: number
+          notes?: string | null
+          renewal_day?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      yt_customers: {
+        Row: {
+          account_id: string | null
+          created_at: string
+          email: string | null
+          id: string
+          monthly_price: number
+          name: string
+          notes: string | null
+          phone: string | null
+          start_date: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          account_id?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          monthly_price?: number
+          name: string
+          notes?: string | null
+          phone?: string | null
+          start_date?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          account_id?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          monthly_price?: number
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          start_date?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "yt_customers_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "yt_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      yt_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          customer_id: string
+          id: string
+          method: string
+          months: number
+          notes: string | null
+          paid_at: string
+          period_end: string
+          period_start: string
+          reference: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          customer_id: string
+          id?: string
+          method?: string
+          months?: number
+          notes?: string | null
+          paid_at?: string
+          period_end: string
+          period_start: string
+          reference?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          customer_id?: string
+          id?: string
+          method?: string
+          months?: number
+          notes?: string | null
+          paid_at?: string
+          period_end?: string
+          period_start?: string
+          reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "yt_payments_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "yt_customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       reviews_public: {

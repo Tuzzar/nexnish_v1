@@ -11,6 +11,7 @@ import {
   Loader2,
   ArrowRight,
   Star,
+  Youtube,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
@@ -175,6 +176,13 @@ function DashboardPage() {
                 icon={<Star className="h-5 w-5" />}
                 title="Moderate Reviews"
                 description="Approve, feature, or remove client testimonials."
+                accent
+              />
+              <ActionCard
+                to="/admin/youtube"
+                icon={<Youtube className="h-5 w-5" />}
+                title="YouTube Subscriptions"
+                description="Customers, payments, due dates and family accounts."
                 accent
               />
             </>

@@ -35,3 +35,4 @@ bunfig.toml
 *.sln
 *.sw?
 supabase/.temp/
+supabase/setup/

@@ -50,6 +50,7 @@ import { Route as ToolsSlugGeneratorRouteImport } from './routes/tools.slug-gene
 import { Route as ToolsWordCounterRouteImport } from './routes/tools.word-counter'
 import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
 import { Route as AuthenticatedAdminReviewsRouteImport } from './routes/_authenticated/admin.reviews'
+import { Route as AuthenticatedAdminYoutubeRouteImport } from './routes/_authenticated/admin.youtube'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -256,6 +257,12 @@ const AuthenticatedAdminReviewsRoute =
     path: '/admin/reviews',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminYoutubeRoute =
+  AuthenticatedAdminYoutubeRouteImport.update({
+    id: '/admin/youtube',
+    path: '/admin/youtube',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -298,6 +305,7 @@ export interface FileRoutesByFullPath {
   '/tools/': typeof ToolsIndexRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/admin/reviews': typeof AuthenticatedAdminReviewsRoute
+  '/admin/youtube': typeof AuthenticatedAdminYoutubeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -339,6 +347,7 @@ export interface FileRoutesByTo {
   '/tools': typeof ToolsIndexRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/admin/reviews': typeof AuthenticatedAdminReviewsRoute
+  '/admin/youtube': typeof AuthenticatedAdminYoutubeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -383,6 +392,7 @@ export interface FileRoutesById {
   '/tools/': typeof ToolsIndexRoute
   '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/_authenticated/admin/reviews': typeof AuthenticatedAdminReviewsRoute
+  '/_authenticated/admin/youtube': typeof AuthenticatedAdminYoutubeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -427,6 +437,7 @@ export interface FileRouteTypes {
     | '/tools/'
     | '/admin/blog'
     | '/admin/reviews'
+    | '/admin/youtube'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -468,6 +479,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/admin/blog'
     | '/admin/reviews'
+    | '/admin/youtube'
   id:
     | '__root__'
     | '/'
@@ -511,6 +523,7 @@ export interface FileRouteTypes {
     | '/tools/'
     | '/_authenticated/admin/blog'
     | '/_authenticated/admin/reviews'
+    | '/_authenticated/admin/youtube'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -829,6 +842,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminReviewsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/youtube': {
+      id: '/_authenticated/admin/youtube'
+      path: '/admin/youtube'
+      fullPath: '/admin/youtube'
+      preLoaderRoute: typeof AuthenticatedAdminYoutubeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -836,12 +856,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRoute
   AuthenticatedAdminReviewsRoute: typeof AuthenticatedAdminReviewsRoute
+  AuthenticatedAdminYoutubeRoute: typeof AuthenticatedAdminYoutubeRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRoute,
   AuthenticatedAdminReviewsRoute: AuthenticatedAdminReviewsRoute,
+  AuthenticatedAdminYoutubeRoute: AuthenticatedAdminYoutubeRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
