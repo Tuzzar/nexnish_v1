@@ -4,11 +4,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ExternalLink,
   FileText,
+  Inbox,
   LayoutDashboard,
   Loader2,
   LogOut,
   Menu,
   Moon,
+  Settings,
   ShieldAlert,
   Star,
   Sun,
@@ -21,6 +23,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTheme } from "@/lib/theme";
 import { useAdminBadges, useAdminSession } from "@/lib/admin";
 import { fetchYoutubeData, needsAttention, YT_QUERY_KEY } from "@/lib/youtube-subs";
+import { COLLECTION_DEFS } from "@/lib/cms/registry";
+import { getIcon } from "@/lib/cms/icons";
 
 type NavItem = { to: string; label: string; icon: LucideIcon; badge?: number; exact?: boolean };
 
@@ -64,10 +68,22 @@ export function AdminShell({ children }: { children: ReactNode }) {
       items: [{ to: "/admin/youtube", label: "YouTube Premium", icon: Youtube, badge: ytOverdue }],
     },
     {
-      title: "Content",
+      title: "Website",
       items: [
+        ...COLLECTION_DEFS.map((d) => ({
+          to: `/admin/content/${d.key}`,
+          label: d.label,
+          icon: getIcon(d.icon),
+        })),
         { to: "/admin/blog", label: "Blog posts", icon: FileText, badge: badges?.draftPosts },
         { to: "/admin/reviews", label: "Reviews", icon: Star, badge: badges?.pendingReviews },
+      ],
+    },
+    {
+      title: "Workspace",
+      items: [
+        { to: "/admin/inbox", label: "Inbox", icon: Inbox },
+        { to: "/admin/settings", label: "Settings", icon: Settings },
       ],
     },
   ];

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, HelpCircle, ArrowRight, MessageSquare } from "lucide-react";
 import { Section, SectionHeader } from "./Section";
-import { whatsappLink } from "@/lib/site";
+import { useContact } from "@/lib/cms/context";
 
 interface FAQItem {
   q: string;
@@ -44,20 +44,15 @@ const FAQS: FAQItem[] = [
 ];
 
 export function HomeFAQ() {
+  const { whatsappLink } = useContact();
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   const [filter, setFilter] = useState<"All" | "Services" | "Pricing" | "Tools">("All");
 
-  const filteredFaqs = FAQS.filter(
-    (item) => filter === "All" || item.category === filter
-  );
+  const filteredFaqs = FAQS.filter((item) => filter === "All" || item.category === filter);
 
   return (
     <Section className="bg-surface/20">
-      <SectionHeader
-        eyebrow="FAQ"
-        titleKey="section.faq.title"
-        subKey="section.faq.sub"
-      />
+      <SectionHeader eyebrow="FAQ" titleKey="section.faq.title" subKey="section.faq.sub" />
 
       {/* Filter Tabs */}
       <div className="flex flex-wrap items-center justify-center gap-2 mb-8">

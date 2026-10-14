@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Section, SectionHeader } from "./Section";
-import { whatsappLink } from "@/lib/site";
+import { useContact } from "@/lib/cms/context";
 
 interface ProjectType {
   id: string;
@@ -71,12 +71,13 @@ const ADDONS: Addon[] = [
 ];
 
 export function ProjectEstimator() {
+  const { whatsappLink } = useContact();
   const [selectedType, setSelectedType] = useState<ProjectType>(PROJECT_TYPES[1]);
   const [selectedAddons, setSelectedAddons] = useState<string[]>(["payments", "seo"]);
 
   const toggleAddon = (id: string) => {
     setSelectedAddons((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   };
 
@@ -243,11 +244,16 @@ I would like to discuss and get a formal proposal.`;
                 const addon = ADDONS.find((a) => a.id === id);
                 if (!addon) return null;
                 return (
-                  <div key={id} className="flex items-center justify-between text-xs text-muted-foreground">
+                  <div
+                    key={id}
+                    className="flex items-center justify-between text-xs text-muted-foreground"
+                  >
                     <span className="flex items-center gap-1.5">
                       <span className="text-primary">+</span> {addon.name}
                     </span>
-                    <span className="font-mono text-foreground">৳ {addon.price.toLocaleString()}</span>
+                    <span className="font-mono text-foreground">
+                      ৳ {addon.price.toLocaleString()}
+                    </span>
                   </div>
                 );
               })}

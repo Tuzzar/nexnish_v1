@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { CONTACT_EMAIL, PHONE_DISPLAY, whatsappLink } from "@/lib/site";
+import { useContact } from "@/lib/cms/context";
 
 export type LegalSection = {
   id: string;
@@ -28,6 +28,7 @@ export function LegalPage({
   updated: string;
   sections: LegalSection[];
 }) {
+  const { email: CONTACT_EMAIL, phoneDisplay: PHONE_DISPLAY, whatsappLink } = useContact();
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       <Link

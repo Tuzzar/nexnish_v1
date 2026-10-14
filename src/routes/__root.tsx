@@ -16,6 +16,8 @@ import { I18nProvider } from "../lib/i18n";
 import { ThemeProvider } from "../lib/theme";
 import { SITE_URL } from "../lib/seo/jsonld";
 import { CONTACT_EMAIL, PHONE_TEL } from "../lib/site";
+import { loadCmsSnapshot } from "../lib/cms/cms.functions";
+import { CmsProvider, EMPTY_SNAPSHOT } from "../lib/cms/context";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
 import { Toaster } from "sonner";
@@ -118,6 +120,15 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Admin-editable content (CMS). Never throws — falls back to built-in content.
+  loader: async () => {
+    try {
+      return await loadCmsSnapshot();
+    } catch {
+      return EMPTY_SNAPSHOT;
+    }
+  },
+  staleTime: 60_000,
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -264,44 +275,49 @@ function isAppRoute(pathname: string) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const cmsSnapshot = Route.useLoaderData();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   if (isAppRoute(pathname)) {
     return (
       <QueryClientProvider client={queryClient}>
-        <ThemeProvider>
-          <I18nProvider>
-            <RouteProgress />
-            <Outlet />
-            <Toaster />
-          </I18nProvider>
-        </ThemeProvider>
+        <CmsProvider snapshot={cmsSnapshot}>
+          <ThemeProvider>
+            <I18nProvider>
+              <RouteProgress />
+              <Outlet />
+              <Toaster />
+            </I18nProvider>
+          </ThemeProvider>
+        </CmsProvider>
       </QueryClientProvider>
     );
   }
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <I18nProvider>
-          <SmoothScroll />
-          <ScrollProgress />
-          <RouteProgress />
-          <div className="flex min-h-screen flex-col">
-            <Header />
-            <main className="flex-1">
-              <PageTransition>
-                <Outlet />
-              </PageTransition>
-            </main>
-            <Footer />
-          </div>
-          <MobileStickyCTA />
-          <CommandPalette />
-          <WhatsAppWidget />
-          <Toaster />
-        </I18nProvider>
-      </ThemeProvider>
+      <CmsProvider snapshot={cmsSnapshot}>
+        <ThemeProvider>
+          <I18nProvider>
+            <SmoothScroll />
+            <ScrollProgress />
+            <RouteProgress />
+            <div className="flex min-h-screen flex-col">
+              <Header />
+              <main className="flex-1">
+                <PageTransition>
+                  <Outlet />
+                </PageTransition>
+              </main>
+              <Footer />
+            </div>
+            <MobileStickyCTA />
+            <CommandPalette />
+            <WhatsAppWidget />
+            <Toaster />
+          </I18nProvider>
+        </ThemeProvider>
+      </CmsProvider>
     </QueryClientProvider>
   );
 }

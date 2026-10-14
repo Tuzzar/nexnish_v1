@@ -49,8 +49,11 @@ import { Route as ToolsSignaturePadRouteImport } from './routes/tools.signature-
 import { Route as ToolsSlugGeneratorRouteImport } from './routes/tools.slug-generator'
 import { Route as ToolsWordCounterRouteImport } from './routes/tools.word-counter'
 import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
+import { Route as AuthenticatedAdminInboxRouteImport } from './routes/_authenticated/admin.inbox'
 import { Route as AuthenticatedAdminReviewsRouteImport } from './routes/_authenticated/admin.reviews'
+import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminYoutubeRouteImport } from './routes/_authenticated/admin.youtube'
+import { Route as AuthenticatedAdminContentCollectionRouteImport } from './routes/_authenticated/admin.content.$collection'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -251,16 +254,33 @@ const AuthenticatedAdminBlogRoute = AuthenticatedAdminBlogRouteImport.update({
   path: '/admin/blog',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminInboxRoute = AuthenticatedAdminInboxRouteImport.update({
+  id: '/admin/inbox',
+  path: '/admin/inbox',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminReviewsRoute =
   AuthenticatedAdminReviewsRouteImport.update({
     id: '/admin/reviews',
     path: '/admin/reviews',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminSettingsRoute =
+  AuthenticatedAdminSettingsRouteImport.update({
+    id: '/admin/settings',
+    path: '/admin/settings',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminYoutubeRoute =
   AuthenticatedAdminYoutubeRouteImport.update({
     id: '/admin/youtube',
     path: '/admin/youtube',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminContentCollectionRoute =
+  AuthenticatedAdminContentCollectionRouteImport.update({
+    id: '/admin/content/$collection',
+    path: '/admin/content/$collection',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
@@ -304,8 +324,11 @@ export interface FileRoutesByFullPath {
   '/services/': typeof ServicesIndexRoute
   '/tools/': typeof ToolsIndexRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
+  '/admin/inbox': typeof AuthenticatedAdminInboxRoute
   '/admin/reviews': typeof AuthenticatedAdminReviewsRoute
+  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/youtube': typeof AuthenticatedAdminYoutubeRoute
+  '/admin/content/$collection': typeof AuthenticatedAdminContentCollectionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -346,8 +369,11 @@ export interface FileRoutesByTo {
   '/services': typeof ServicesIndexRoute
   '/tools': typeof ToolsIndexRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
+  '/admin/inbox': typeof AuthenticatedAdminInboxRoute
   '/admin/reviews': typeof AuthenticatedAdminReviewsRoute
+  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/youtube': typeof AuthenticatedAdminYoutubeRoute
+  '/admin/content/$collection': typeof AuthenticatedAdminContentCollectionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -391,8 +417,11 @@ export interface FileRoutesById {
   '/services/': typeof ServicesIndexRoute
   '/tools/': typeof ToolsIndexRoute
   '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRoute
+  '/_authenticated/admin/inbox': typeof AuthenticatedAdminInboxRoute
   '/_authenticated/admin/reviews': typeof AuthenticatedAdminReviewsRoute
+  '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/youtube': typeof AuthenticatedAdminYoutubeRoute
+  '/_authenticated/admin/content/$collection': typeof AuthenticatedAdminContentCollectionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -436,8 +465,11 @@ export interface FileRouteTypes {
     | '/services/'
     | '/tools/'
     | '/admin/blog'
+    | '/admin/inbox'
     | '/admin/reviews'
+    | '/admin/settings'
     | '/admin/youtube'
+    | '/admin/content/$collection'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -478,8 +510,11 @@ export interface FileRouteTypes {
     | '/services'
     | '/tools'
     | '/admin/blog'
+    | '/admin/inbox'
     | '/admin/reviews'
+    | '/admin/settings'
     | '/admin/youtube'
+    | '/admin/content/$collection'
   id:
     | '__root__'
     | '/'
@@ -522,8 +557,11 @@ export interface FileRouteTypes {
     | '/services/'
     | '/tools/'
     | '/_authenticated/admin/blog'
+    | '/_authenticated/admin/inbox'
     | '/_authenticated/admin/reviews'
+    | '/_authenticated/admin/settings'
     | '/_authenticated/admin/youtube'
+    | '/_authenticated/admin/content/$collection'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -835,11 +873,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBlogRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/inbox': {
+      id: '/_authenticated/admin/inbox'
+      path: '/admin/inbox'
+      fullPath: '/admin/inbox'
+      preLoaderRoute: typeof AuthenticatedAdminInboxRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/reviews': {
       id: '/_authenticated/admin/reviews'
       path: '/admin/reviews'
       fullPath: '/admin/reviews'
       preLoaderRoute: typeof AuthenticatedAdminReviewsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/settings': {
+      id: '/_authenticated/admin/settings'
+      path: '/admin/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/youtube': {
@@ -849,21 +901,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminYoutubeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/content/$collection': {
+      id: '/_authenticated/admin/content/$collection'
+      path: '/admin/content/$collection'
+      fullPath: '/admin/content/$collection'
+      preLoaderRoute: typeof AuthenticatedAdminContentCollectionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRoute
+  AuthenticatedAdminInboxRoute: typeof AuthenticatedAdminInboxRoute
   AuthenticatedAdminReviewsRoute: typeof AuthenticatedAdminReviewsRoute
+  AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminYoutubeRoute: typeof AuthenticatedAdminYoutubeRoute
+  AuthenticatedAdminContentCollectionRoute: typeof AuthenticatedAdminContentCollectionRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRoute,
+  AuthenticatedAdminInboxRoute: AuthenticatedAdminInboxRoute,
   AuthenticatedAdminReviewsRoute: AuthenticatedAdminReviewsRoute,
+  AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminYoutubeRoute: AuthenticatedAdminYoutubeRoute,
+  AuthenticatedAdminContentCollectionRoute:
+    AuthenticatedAdminContentCollectionRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { X, Send } from "lucide-react";
-import { WHATSAPP_NUMBER as WA_NUMBER } from "@/lib/site";
+import { useContact } from "@/lib/cms/context";
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -18,6 +18,7 @@ const QUICK = [
 ];
 
 export function WhatsAppWidget() {
+  const { whatsapp: WA_NUMBER } = useContact();
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState("");
   const [mounted, setMounted] = useState(false);
@@ -50,7 +51,11 @@ export function WhatsAppWidget() {
                 <p className="text-[10px] opacity-90">Typically replies in minutes</p>
               </div>
             </div>
-            <button onClick={() => setOpen(false)} aria-label="Close chat" className="rounded-full p-1 hover:bg-white/20">
+            <button
+              onClick={() => setOpen(false)}
+              aria-label="Close chat"
+              className="rounded-full p-1 hover:bg-white/20"
+            >
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -98,7 +103,11 @@ export function WhatsAppWidget() {
         className="group fixed bottom-5 right-4 z-40 grid h-12 w-12 place-items-center rounded-full bg-[#25D366] text-white shadow-elevated transition-transform hover:scale-110 sm:right-5"
       >
         <span className="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-30" />
-        {open ? <X className="relative h-6 w-6" strokeWidth={2.5} /> : <WhatsAppIcon className="relative h-7 w-7" />}
+        {open ? (
+          <X className="relative h-6 w-6" strokeWidth={2.5} />
+        ) : (
+          <WhatsAppIcon className="relative h-7 w-7" />
+        )}
       </button>
     </>
   );

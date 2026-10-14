@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { SERVICES, getService, type Service } from "@/lib/services";
 import { PORTFOLIO } from "@/lib/portfolio";
-import { whatsappLink } from "@/lib/site";
+import { useContact } from "@/lib/cms/context";
 import {
   breadcrumbLd,
   faqLd,
@@ -106,6 +106,7 @@ const PROCESS = [
 ];
 
 function ServicePage() {
+  const { whatsappLink } = useContact();
   const { slug } = Route.useLoaderData();
   const s = getService(slug) as Service;
   const [openFaq, setOpenFaq] = useState<number | null>(0);

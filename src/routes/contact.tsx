@@ -8,19 +8,28 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
-import { CONTACT_EMAIL, PHONE_DISPLAY, PHONE_TEL, whatsappLink } from "@/lib/site";
+import { useContact } from "@/lib/cms/context";
 import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
-
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       { title: "Contact NexNish — Get a Free Website Quote" },
-      { name: "description", content: "Contact NexNish on WhatsApp or email for a free website, e-commerce or SEO quote. We reply within one business day — based in Dhaka, Bangladesh." },
+      {
+        name: "description",
+        content:
+          "Contact NexNish on WhatsApp or email for a free website, e-commerce or SEO quote. We reply within one business day — based in Dhaka, Bangladesh.",
+      },
       { property: "og:title", content: "Contact — NexNish" },
       { property: "og:description", content: "Tell us about your project." },
       { property: "og:url", content: `${SITE_URL}/contact` },
-      ...ogImageMeta(ogImageUrl({ title: "Contact NexNish", subtitle: "Tell us about your project — we reply within a day.", tag: "Contact" })),
+      ...ogImageMeta(
+        ogImageUrl({
+          title: "Contact NexNish",
+          subtitle: "Tell us about your project — we reply within a day.",
+          tag: "Contact",
+        }),
+      ),
     ],
 
     links: [{ rel: "canonical", href: `${SITE_URL}/contact` }],
@@ -37,6 +46,12 @@ export const Route = createFileRoute("/contact")({
 });
 
 function ContactPage() {
+  const {
+    email: CONTACT_EMAIL,
+    phoneDisplay: PHONE_DISPLAY,
+    phoneTel: PHONE_TEL,
+    whatsappLink,
+  } = useContact();
   const { t } = useI18n();
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -95,8 +110,12 @@ function ContactPage() {
     <section className="relative overflow-hidden bg-hero-glow">
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <div className="mx-auto mb-14 max-w-2xl text-center">
-          <span className="text-xs font-semibold uppercase tracking-widest text-primary">Contact</span>
-          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">{t("contact.title")}</h1>
+          <span className="text-xs font-semibold uppercase tracking-widest text-primary">
+            Contact
+          </span>
+          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
+            {t("contact.title")}
+          </h1>
           <p className="mt-3 text-muted-foreground">{t("contact.sub")}</p>
         </div>
 
@@ -104,7 +123,12 @@ function ContactPage() {
           <div className="space-y-4 lg:col-span-2">
             {[
               { icon: Mail, title: "Email", value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
-              { icon: MessageCircle, title: "WhatsApp", value: PHONE_DISPLAY, href: whatsappLink() },
+              {
+                icon: MessageCircle,
+                title: "WhatsApp",
+                value: PHONE_DISPLAY,
+                href: whatsappLink(),
+              },
               { icon: Phone, title: "Phone", value: PHONE_DISPLAY, href: `tel:${PHONE_TEL}` },
             ].map((c) => (
               <a
@@ -116,7 +140,9 @@ function ContactPage() {
                   <c.icon className="h-4 w-4 text-primary-foreground" />
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-muted-foreground">{c.title}</p>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                    {c.title}
+                  </p>
                   <p className="mt-0.5 font-medium">{c.value}</p>
                 </div>
               </a>
@@ -151,13 +177,17 @@ function ContactPage() {
                 </div>
               </div>
 
-              <p className="text-xs text-muted-foreground -mt-2">
-                * {t("contact.contactHint")}
-              </p>
+              <p className="text-xs text-muted-foreground -mt-2">* {t("contact.contactHint")}</p>
 
               <div className="grid gap-2">
                 <Label htmlFor="message">{t("contact.message")} *</Label>
-                <Textarea id="message" name="message" required rows={5} placeholder="Tell us about your project…" />
+                <Textarea
+                  id="message"
+                  name="message"
+                  required
+                  rows={5}
+                  placeholder="Tell us about your project…"
+                />
               </div>
 
               <Button
@@ -166,7 +196,11 @@ function ContactPage() {
                 disabled={submitting}
                 className="bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow hover:opacity-90"
               >
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                {submitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
                 {submitting ? "Sending..." : t("cta.send")}
               </Button>
               {sent && (
@@ -181,4 +215,3 @@ function ContactPage() {
     </section>
   );
 }
-

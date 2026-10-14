@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
-import { CONTACT_EMAIL } from "@/lib/site";
+import { useContact } from "@/lib/cms/context";
 import { breadcrumbLd, jsonLdScript, SITE_URL } from "@/lib/seo/jsonld";
 
 const UPDATED = "October 8, 2026";
@@ -157,8 +157,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         You can ask us to show, correct or delete the personal information we hold about you, or to
-        remove your review. Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we'll
-        respond within 14 days.
+        remove your review. Email <ContactEmail /> and we'll respond within 14 days.
       </p>
     ),
   },
@@ -195,4 +194,9 @@ function PrivacyPage() {
       sections={SECTIONS}
     />
   );
+}
+
+function ContactEmail() {
+  const { email } = useContact();
+  return <a href={`mailto:${email}`}>{email}</a>;
 }

@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { PRODUCTS, getProduct, type Product } from "@/lib/products";
 import { getProductCover } from "@/lib/product-covers";
-import { CONTACT_EMAIL, whatsappLink } from "@/lib/site";
+import { useContact } from "@/lib/cms/context";
 import { metaDescription } from "@/lib/seo/meta";
 import {
   breadcrumbLd,
@@ -104,6 +104,7 @@ const ORDER_STEPS = [
 ];
 
 function ProductPage() {
+  const { email: CONTACT_EMAIL, whatsappLink } = useContact();
   const { slug } = Route.useLoaderData();
   const p = getProduct(slug) as Product;
   const discount = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;

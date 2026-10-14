@@ -1,14 +1,7 @@
 import { useState } from "react";
-import {
-  Compass,
-  Layout,
-  Code2,
-  Rocket,
-  CheckCircle2,
-  ArrowRight,
-} from "lucide-react";
+import { Compass, Layout, Code2, Rocket, CheckCircle2, ArrowRight } from "lucide-react";
 import { Section, SectionHeader } from "./Section";
-import { whatsappLink } from "@/lib/site";
+import { useContact } from "@/lib/cms/context";
 
 interface Step {
   step: string;
@@ -84,6 +77,7 @@ const STEPS: Step[] = [
 ];
 
 export function WorkflowTimeline() {
+  const { whatsappLink } = useContact();
   const [activeIdx, setActiveIdx] = useState(0);
   const currentStep = STEPS[activeIdx];
   const Icon = currentStep.icon;
@@ -176,14 +170,17 @@ export function WorkflowTimeline() {
                 Predictable sprints. Zero surprises.
               </p>
               <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
-                By maintaining a structured pipeline, we deliver full-scale production web applications in days rather than the typical 3-month agency delay.
+                By maintaining a structured pipeline, we deliver full-scale production web
+                applications in days rather than the typical 3-month agency delay.
               </p>
               <div className="mt-6 flex items-center justify-between border-t border-border/60 pt-4">
                 <span className="text-xs font-semibold text-foreground">
                   Ready to start Stage 01?
                 </span>
                 <a
-                  href={whatsappLink("Hi NexNish, I'd like to discuss Stage 01 Discovery for my project.")}
+                  href={whatsappLink(
+                    "Hi NexNish, I'd like to discuss Stage 01 Discovery for my project.",
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
