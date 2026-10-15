@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { useContact } from "@/lib/cms/context";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { useCms, useContact } from "@/lib/cms/context";
+import type { LegalPageKey } from "@/lib/cms/legal";
 
 export type LegalSection = {
   id: string;
@@ -110,5 +113,47 @@ export function LegalPage({
         </article>
       </div>
     </div>
+  );
+}
+
+function sectionId(heading: string, used: Set<string>) {
+  const base =
+    heading
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-") || "section";
+  let id = base;
+  for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+  used.add(id);
+  return id;
+}
+
+/** Legal page whose text comes from Admin → Settings (Markdown, split into sections by "## "). */
+export function LegalMarkdownPage({ page, title }: { page: LegalPageKey; title: string }) {
+  const { legal } = useCms();
+  const contact = useContact();
+  const { updated, intro, body } = legal[page];
+  const text = body
+    .replace(/\{email\}/g, contact.email)
+    .replace(/\{phone\}/g, contact.phoneDisplay);
+
+  const used = new Set<string>();
+  const sections: LegalSection[] = [];
+  const parts = text.split(/^## +/m);
+  parts.forEach((part, i) => {
+    if (i === 0 && !part.trim()) return;
+    const [first, ...rest] = part.split("\n");
+    const heading = i === 0 ? "Overview" : first.trim();
+    const content = i === 0 ? part : rest.join("\n");
+    sections.push({
+      id: sectionId(heading, used),
+      heading,
+      body: <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>,
+    });
+  });
+
+  return (
+    <LegalPage eyebrow="Legal" title={title} intro={intro} updated={updated} sections={sections} />
   );
 }

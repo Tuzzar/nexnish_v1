@@ -13,67 +13,26 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Section, SectionHeader } from "./Section";
-import { useContact } from "@/lib/cms/context";
-
-interface ProjectType {
-  id: string;
-  name: string;
-  desc: string;
-  basePrice: number;
-  baseDays: number;
-}
-
-interface Addon {
-  id: string;
-  name: string;
-  price: number;
-  extraDays: number;
-}
-
-const PROJECT_TYPES: ProjectType[] = [
-  {
-    id: "landing",
-    name: "High-Converting Landing Page",
-    desc: "Single page optimized for conversions, marketing campaigns, or product launches.",
-    basePrice: 18500,
-    baseDays: 4,
-  },
-  {
-    id: "business",
-    name: "Business Multi-Page Website",
-    desc: "Up to 6 pages with responsive UI, brand identity, service showcases, and CMS.",
-    basePrice: 38000,
-    baseDays: 9,
-  },
-  {
-    id: "ecommerce",
-    name: "Custom E-Commerce Store",
-    desc: "Full online store with catalog, cart, checkout, order tracker, and inventory sync.",
-    basePrice: 58000,
-    baseDays: 14,
-  },
-  {
-    id: "saas",
-    name: "Custom SaaS / Web Application",
-    desc: "Complex interactive dashboard, user authentication, role management, and database.",
-    basePrice: 95000,
-    baseDays: 21,
-  },
-];
-
-const ADDONS: Addon[] = [
-  { id: "payments", name: "bKash, Nagad & Stripe Gateway", price: 8000, extraDays: 2 },
-  { id: "cms", name: "Custom CMS & Markdown Blog", price: 7000, extraDays: 2 },
-  { id: "ai", name: "AI Features / Custom Chatbot", price: 15000, extraDays: 3 },
-  { id: "seo", name: "Advanced Technical SEO & Schema", price: 6500, extraDays: 1 },
-  { id: "branding", name: "Full UI Kit & Brand Styleguide", price: 12000, extraDays: 2 },
-  { id: "rush", name: "Express Rush Priority Delivery", price: 10000, extraDays: -3 },
-];
+import { useCms, useContact } from "@/lib/cms/context";
 
 export function ProjectEstimator() {
   const { whatsappLink } = useContact();
-  const [selectedType, setSelectedType] = useState<ProjectType>(PROJECT_TYPES[1]);
-  const [selectedAddons, setSelectedAddons] = useState<string[]>(["payments", "seo"]);
+  const { estimator } = useCms();
+  // Options come from Admin → Settings → Project estimator; ids are positional.
+  const PROJECT_TYPES = estimator.projectTypes
+    .filter((t) => t.name.trim())
+    .map((t, i) => ({ id: `type-${i}`, ...t }));
+  const ADDONS = estimator.addons
+    .filter((a) => a.name.trim())
+    .map((a, i) => ({ id: `addon-${i}`, ...a }));
+  const [selectedTypeId, setSelectedTypeId] = useState(
+    () => (PROJECT_TYPES[1] ?? PROJECT_TYPES[0])?.id,
+  );
+  const [selectedAddons, setSelectedAddons] = useState<string[]>(() =>
+    ["addon-0", "addon-3"].filter((id) => ADDONS.some((a) => a.id === id)),
+  );
+  const selectedType = PROJECT_TYPES.find((t) => t.id === selectedTypeId) ?? PROJECT_TYPES[0];
+  if (!selectedType) return null; // no project types configured
 
   const toggleAddon = (id: string) => {
     setSelectedAddons((prev) =>
@@ -145,7 +104,7 @@ I would like to discuss and get a formal proposal.`;
                   <button
                     key={type.id}
                     type="button"
-                    onClick={() => setSelectedType(type)}
+                    onClick={() => setSelectedTypeId(type.id)}
                     className={`flex flex-col justify-between rounded-2xl border p-4 text-left transition-all ${
                       isSelected
                         ? "border-primary bg-primary/10 shadow-glow ring-2 ring-primary/40"

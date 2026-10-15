@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Target, Heart, Rocket, MapPin, ExternalLink } from "lucide-react";
+import { MapPin, ExternalLink } from "lucide-react";
+import { CmsIcon } from "@/components/cms/CmsIcon";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { TOOLS } from "@/lib/tools";
@@ -41,7 +42,21 @@ export const Route = createFileRoute("/about")({
 });
 
 function AboutPage() {
-  const { services, portfolio: PORTFOLIO } = useCms();
+  const { services, portfolio: PORTFOLIO, products, about } = useCms();
+  const counts: Record<string, number> = {
+    projects: PORTFOLIO.length,
+    tools: TOOLS.length,
+    services: services.length,
+    products: products.length,
+  };
+  const fill = (v: string) =>
+    v.replace(/\{(\w+)\}/g, (m, k) => (k in counts ? String(counts[k]) : m));
+  const initials = about.founderName
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
   const { t } = useI18n();
   return (
     <>
@@ -59,26 +74,13 @@ function AboutPage() {
 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="grid gap-6 md:grid-cols-3">
-          {[
-            {
-              icon: Target,
-              title: "Our mission",
-              body: "Make great digital tools and templates affordable for everyone.",
-            },
-            {
-              icon: Heart,
-              title: "What we value",
-              body: "Craft, honesty, and helping people ship the thing they've been dreaming about.",
-            },
-            {
-              icon: Rocket,
-              title: "How we work",
-              body: "Small Dhaka-based team, fast iteration, transparent pricing. No fluff, no upsells.",
-            },
-          ].map((c) => (
-            <div key={c.title} className="rounded-2xl border border-border bg-card p-7">
+          {about.cards.map((c) => (
+            <div
+              key={`${c.title}-${c.body.slice(0, 10)}`}
+              className="rounded-2xl border border-border bg-card p-7"
+            >
               <div className="grid h-11 w-11 place-items-center rounded-lg bg-[image:var(--gradient-sunset)] shadow-glow">
-                <c.icon className="h-5 w-5 text-primary-foreground" />
+                <CmsIcon name={c.icon} className="h-5 w-5 text-primary-foreground" />
               </div>
               <h3 className="mt-4 font-display text-lg font-semibold">{c.title}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{c.body}</p>
@@ -88,15 +90,8 @@ function AboutPage() {
 
         <div className="mt-16 grid gap-10 rounded-3xl border border-border bg-surface/40 p-10 lg:grid-cols-2 lg:p-14">
           <div>
-            <h2 className="font-display text-3xl font-bold tracking-tight">
-              A studio, not a factory.
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              NexNish started with one goal: build the kind of digital products and services we
-              ourselves wished existed — beautifully designed, honestly priced, and genuinely
-              useful. Whether you need a custom website, a downloadable template, or a free tool to
-              get unstuck, we've got you.
-            </p>
+            <h2 className="font-display text-3xl font-bold tracking-tight">{about.storyTitle}</h2>
+            <p className="mt-4 whitespace-pre-line text-muted-foreground">{about.storyBody}</p>
             <Button
               asChild
               className="mt-6 bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow hover:opacity-90"
@@ -105,14 +100,9 @@ function AboutPage() {
             </Button>
           </div>
           <dl className="grid grid-cols-2 gap-6">
-            {[
-              ["6+", "Years building websites"],
-              [String(PORTFOLIO.length), "Live client sites"],
-              [String(TOOLS.length), "Free browser tools"],
-              [String(services.length), "Core services"],
-            ].map(([n, l]) => (
+            {about.stats.map(({ value: n, label: l }) => (
               <div key={l} className="rounded-2xl border border-border bg-card p-6">
-                <dt className="gradient-text font-display text-4xl font-bold">{n}</dt>
+                <dt className="gradient-text font-display text-4xl font-bold">{fill(n)}</dt>
                 <dd className="mt-1 text-sm text-muted-foreground">{l}</dd>
               </div>
             ))}
@@ -120,32 +110,48 @@ function AboutPage() {
         </div>
 
         {/* Founder */}
-        <div className="mt-16 grid gap-8 rounded-3xl border border-border bg-card p-8 sm:p-10 lg:grid-cols-[auto_1fr] lg:items-center">
-          <div className="grid h-24 w-24 place-items-center rounded-2xl bg-[image:var(--gradient-sunset)] font-display text-3xl font-bold text-primary-foreground shadow-glow">
-            IK
+        {about.founderName && (
+          <div className="mt-16 grid gap-8 rounded-3xl border border-border bg-card p-8 sm:p-10 lg:grid-cols-[auto_1fr] lg:items-center">
+            {about.founderPhoto ? (
+              <img
+                src={about.founderPhoto}
+                alt={about.founderName}
+                className="h-24 w-24 rounded-2xl object-cover shadow-glow"
+                loading="lazy"
+              />
+            ) : (
+              <div className="grid h-24 w-24 place-items-center rounded-2xl bg-[image:var(--gradient-sunset)] font-display text-3xl font-bold text-primary-foreground shadow-glow">
+                {initials}
+              </div>
+            )}
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+                Founder
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-bold">{about.founderName}</h2>
+              {about.founderRole && (
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <MapPin className="h-4 w-4" /> {about.founderRole}
+                </p>
+              )}
+              {about.founderBio && (
+                <p className="mt-4 max-w-3xl whitespace-pre-line text-muted-foreground">
+                  {about.founderBio}
+                </p>
+              )}
+              {about.founderLink && (
+                <a
+                  href={about.founderLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                >
+                  Personal website <ExternalLink className="h-4 w-4" />
+                </a>
+              )}
+            </div>
           </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">Founder</p>
-            <h2 className="mt-1 font-display text-2xl font-bold">Ibrahim Kholilullah</h2>
-            <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-              <MapPin className="h-4 w-4" /> Web designer & developer · Dhaka, Bangladesh
-            </p>
-            <p className="mt-4 max-w-3xl text-muted-foreground">
-              Ibrahim has spent 6+ years helping businesses grow online with modern, fast and
-              user-friendly websites — from e-commerce stores and institutes to artist studios and
-              personal brands. NexNish is where those projects, digital products and free tools come
-              together under one roof, with the same standards and more hands on deck.
-            </p>
-            <a
-              href="https://ibrahimkholilullah.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-            >
-              Personal portfolio <ExternalLink className="h-4 w-4" />
-            </a>
-          </div>
-        </div>
+        )}
 
         {/* Recent work */}
         <div className="mt-16">

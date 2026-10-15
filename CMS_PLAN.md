@@ -35,7 +35,7 @@ Status: ⬜ todo · 🟨 in progress · ✅ done
 - Pricing tiers, add-ons, pricing FAQ
 - FAQ page + Homepage FAQ
 
-## Phase 4 — Page texts ⬜
+## Phase 4 — Page texts ✅
 - Homepage hero (EN/BN), About page, CTA texts
 - Project estimator options & prices
 - Legal pages (Privacy, Terms, Refund) — markdown

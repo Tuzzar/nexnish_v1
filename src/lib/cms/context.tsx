@@ -13,6 +13,14 @@ import {
   type CmsPricingTier,
 } from "./collections/pricing";
 import { faqsCollection, type CmsFaq } from "./collections/faqs";
+import { TEXT_SETTINGS, textOverrides, type TextOverrides } from "./text";
+import { LEGAL_SETTINGS, type LegalPageKey, type LegalSettings } from "./legal";
+import {
+  aboutSettings,
+  estimatorSettings,
+  type AboutSettings,
+  type EstimatorSettings,
+} from "./pages";
 
 export const EMPTY_SNAPSHOT: CmsSnapshot = { ok: false, rows: {} };
 
@@ -43,6 +51,10 @@ export interface CmsContent {
   pricingTiers: WithSlug<CmsPricingTier>[];
   pricingAddons: WithSlug<CmsPricingAddon>[];
   faqs: WithSlug<CmsFaq>[];
+  text: TextOverrides;
+  about: AboutSettings;
+  estimator: EstimatorSettings;
+  legal: Record<LegalPageKey, LegalSettings>;
 }
 
 export function resolveCms(snapshot: CmsSnapshot): CmsContent {
@@ -54,6 +66,12 @@ export function resolveCms(snapshot: CmsSnapshot): CmsContent {
     pricingTiers: resolveCollection(pricingTiersCollection, snapshot),
     pricingAddons: resolveCollection(pricingAddonsCollection, snapshot),
     faqs: resolveCollection(faqsCollection, snapshot),
+    text: textOverrides(TEXT_SETTINGS.map((d) => resolveSettings(d, snapshot))),
+    about: resolveSettings(aboutSettings, snapshot),
+    estimator: resolveSettings(estimatorSettings, snapshot),
+    legal: Object.fromEntries(
+      LEGAL_SETTINGS.map((d) => [d.page, resolveSettings(d, snapshot)]),
+    ) as Record<LegalPageKey, LegalSettings>,
   };
 }
 

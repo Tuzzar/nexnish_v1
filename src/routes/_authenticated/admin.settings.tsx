@@ -17,7 +17,10 @@ function SettingsPage() {
 
   return (
     <div>
-      <PageHeader title="Settings" description="Site-wide details used on every page." />
+      <PageHeader
+        title="Settings & page content"
+        description="Contact details, site text (EN/বাংলা), About page, estimator and legal pages."
+      />
       <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
         <nav aria-label="Settings sections" className="flex gap-1 overflow-x-auto lg:flex-col">
           {SETTINGS_DEFS.map((d) => (
