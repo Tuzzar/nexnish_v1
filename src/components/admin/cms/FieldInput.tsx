@@ -16,16 +16,20 @@ export function FieldsForm({
   fields,
   value,
   onChange,
+  idPrefix = "f-",
 }: {
   fields: Field[];
   value: CmsData;
   onChange: (next: CmsData) => void;
+  /** Keeps input ids unique when forms are nested (e.g. one form per FAQ item). */
+  idPrefix?: string;
 }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {fields.map((f) => (
         <div key={f.name} className={f.half ? "" : "sm:col-span-2"}>
           <FieldInput
+            idPrefix={idPrefix}
             field={f}
             value={value[f.name]}
             onChange={(v) => onChange({ ...value, [f.name]: v })}
@@ -40,12 +44,14 @@ export function FieldInput({
   field,
   value,
   onChange,
+  idPrefix = "f-",
 }: {
   field: Field;
   value: unknown;
   onChange: (v: unknown) => void;
+  idPrefix?: string;
 }) {
-  const id = `f-${field.name}`;
+  const id = `${idPrefix}${field.name}`;
   const label = (
     <Label htmlFor={id}>
       {field.label}
@@ -124,6 +130,7 @@ export function FieldInput({
     case "objects":
       control = (
         <ObjectsInput
+          idPrefix={`${id}-`}
           fields={field.fields ?? []}
           value={Array.isArray(value) ? (value as CmsData[]) : []}
           onChange={onChange}
@@ -288,7 +295,9 @@ function ObjectsInput({
   fields,
   value,
   onChange,
+  idPrefix,
 }: {
+  idPrefix: string;
   fields: Field[];
   value: CmsData[];
   onChange: (v: CmsData[]) => void;
@@ -307,6 +316,7 @@ function ObjectsInput({
             />
           </div>
           <FieldsForm
+            idPrefix={`${idPrefix}${i}-`}
             fields={fields}
             value={item}
             onChange={(next) => onChange(value.map((v, j) => (j === i ? next : v)))}

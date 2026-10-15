@@ -9,10 +9,10 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { Search } from "lucide-react";
+import { Package, Search } from "lucide-react";
 import { TOOLS } from "@/lib/tools";
-import { PRODUCTS } from "@/lib/products";
-import { SERVICES } from "@/lib/services";
+import { useCms } from "@/lib/cms/context";
+import { CmsIcon } from "@/components/cms/CmsIcon";
 import { useQuery } from "@tanstack/react-query";
 import { FileText } from "lucide-react";
 import { listPublishedPosts } from "@/lib/blog-posts.functions";
@@ -55,8 +55,9 @@ export function CommandPalette() {
   };
 
   const tools = useMemo(() => TOOLS, []);
-  const products = useMemo(() => PRODUCTS.slice(0, 8), []);
-  const services = useMemo(() => SERVICES.slice(0, 8), []);
+  const cms = useCms();
+  const products = useMemo(() => cms.products.slice(0, 8), [cms.products]);
+  const services = useMemo(() => cms.services.slice(0, 8), [cms.services]);
   // Real posts from the database, fetched only once the palette is opened.
   const { data: allPosts = [] } = useQuery({
     queryKey: ["blog", "published"],
@@ -99,7 +100,7 @@ export function CommandPalette() {
               value={`product ${p.title} ${p.description}`}
               onSelect={() => go(`/products/${p.slug}`)}
             >
-              <p.icon className="mr-2 h-4 w-4 text-primary" />
+              <Package className="mr-2 h-4 w-4 text-primary" />
               {p.title}
             </CommandItem>
           ))}
@@ -112,7 +113,7 @@ export function CommandPalette() {
               value={`service ${s.title} ${s.description}`}
               onSelect={() => go(`/services/${s.slug}`)}
             >
-              <s.icon className="mr-2 h-4 w-4 text-primary" />
+              <CmsIcon name={s.icon} className="mr-2 h-4 w-4 text-primary" />
               {s.title}
             </CommandItem>
           ))}

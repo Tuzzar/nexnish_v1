@@ -25,7 +25,7 @@ Status: ⬜ todo · 🟨 in progress · ✅ done
 - Site settings: contact info, WhatsApp, social links
 - Inbox: contact form messages + newsletter subscribers
 
-## Phase 2 — Products & Services ⬜
+## Phase 2 — Products & Services ✅
 - Products: title, price, old price, category, badge, cover image, overview, includes, formats, ideal for
 - Services: title, price, duration, category, icon, features, deliverables, FAQ, related projects
 - সব public page (list, detail, home, search) CMS থেকে

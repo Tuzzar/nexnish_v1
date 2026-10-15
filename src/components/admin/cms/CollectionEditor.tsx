@@ -32,6 +32,7 @@ import {
 import {
   CmsSetupError,
   cmsRetry,
+  refreshPublicContent,
   cmsKey,
   deleteEntry,
   importDefaults,
@@ -61,7 +62,7 @@ export function CollectionEditor({ def }: { def: CollectionDef<any> }) {
 
   const refresh = async () => {
     await qc.invalidateQueries({ queryKey });
-    await router.invalidate(); // public pages pick up the change
+    await refreshPublicContent(qc, router); // public pages pick up the change
   };
   const fail = (e: unknown) => toast.error(e instanceof Error ? e.message : "Something went wrong");
 

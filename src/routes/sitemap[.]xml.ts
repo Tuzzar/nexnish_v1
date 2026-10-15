@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { SITE_URL } from "@/lib/seo/jsonld";
 import { PORTFOLIO } from "@/lib/portfolio";
-import { PRODUCTS } from "@/lib/products";
-import { SERVICES } from "@/lib/services";
+import { loadCmsSnapshot } from "@/lib/cms/cms.functions";
+import { cmsFromSnapshot } from "@/lib/cms/context";
 import { BLOG_COVERS } from "@/lib/blog-covers";
 
 const BASE_URL = SITE_URL;
@@ -22,18 +22,6 @@ const staticEntries: SitemapEntry[] = [
   { path: "/about", lastmod: todayIso, changefreq: "monthly", priority: "0.6" },
   { path: "/products", lastmod: todayIso, changefreq: "weekly", priority: "0.8" },
   { path: "/services", lastmod: todayIso, changefreq: "weekly", priority: "0.8" },
-  ...PRODUCTS.map((p) => ({
-    path: `/products/${p.slug}`,
-    lastmod: todayIso,
-    changefreq: "monthly" as const,
-    priority: "0.7",
-  })),
-  ...SERVICES.map((s) => ({
-    path: `/services/${s.slug}`,
-    lastmod: todayIso,
-    changefreq: "monthly" as const,
-    priority: "0.7",
-  })),
   { path: "/pricing", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
   { path: "/portfolio", lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
   ...PORTFOLIO.map((p) => ({
@@ -70,6 +58,23 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         let blogEntries: SitemapEntry[] = [];
+
+        // Products and services come from the CMS (built-in content if it's unavailable).
+        const cms = cmsFromSnapshot(await loadCmsSnapshot().catch(() => undefined));
+        const cmsEntries: SitemapEntry[] = [
+          ...cms.products.map((p) => ({
+            path: `/products/${p.slug}`,
+            lastmod: todayIso,
+            changefreq: "monthly" as const,
+            priority: "0.7",
+          })),
+          ...cms.services.map((s) => ({
+            path: `/services/${s.slug}`,
+            lastmod: todayIso,
+            changefreq: "monthly" as const,
+            priority: "0.7",
+          })),
+        ];
 
         try {
           const supabaseUrl = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
@@ -111,7 +116,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           }));
         }
 
-        const all = [...staticEntries, ...blogEntries];
+        const all = [...staticEntries, ...cmsEntries, ...blogEntries];
         const urls = all.map((e) =>
           [
             `  <url>`,

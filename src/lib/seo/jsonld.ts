@@ -4,6 +4,11 @@
 export const SITE_URL = "https://nexnish.com";
 export const SITE_NAME = "NexNish";
 
+/** Absolute URL for a path or an already-absolute URL (e.g. uploaded media). */
+export function absoluteUrl(src: string) {
+  return /^https?:\/\//.test(src) ? src : `${SITE_URL}${src.startsWith("/") ? "" : "/"}${src}`;
+}
+
 /** Build absolute URL to the dynamic OG image endpoint. */
 export function ogImageUrl(params: { title: string; subtitle?: string; tag?: string }) {
   const q = new URLSearchParams();

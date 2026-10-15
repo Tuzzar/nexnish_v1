@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { SERVICES, SERVICE_CATEGORIES, type ServiceCategory } from "@/lib/services";
+import { useCms } from "@/lib/cms/context";
+import { SERVICE_CATEGORY_OPTIONS } from "@/lib/cms/collections/services";
+import { CmsIcon } from "@/components/cms/CmsIcon";
 import { Briefcase, Check, Clock, BadgeCheck, ShieldCheck } from "lucide-react";
 import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
@@ -19,7 +21,13 @@ export const Route = createFileRoute("/services/")({
         content: "Web development, e-commerce, SEO, landing pages and maintenance — done right.",
       },
       { property: "og:url", content: `${SITE_URL}/services` },
-      ...ogImageMeta(ogImageUrl({ title: "Web Services", subtitle: "Web dev, e-commerce, SEO & landing pages — done right.", tag: "Services" })),
+      ...ogImageMeta(
+        ogImageUrl({
+          title: "Web Services",
+          subtitle: "Web dev, e-commerce, SEO & landing pages — done right.",
+          tag: "Services",
+        }),
+      ),
     ],
 
     links: [{ rel: "canonical", href: `${SITE_URL}/services` }],
@@ -35,14 +43,24 @@ export const Route = createFileRoute("/services/")({
   component: ServicesPage,
 });
 
-type Filter = ServiceCategory | "All";
+type Filter = string;
 
 function ServicesPage() {
+  const { services } = useCms();
   const [filter, setFilter] = useState<Filter>("All");
   const [query, setQuery] = useState("");
 
+  const categories = useMemo(() => {
+    const used = new Set(services.map((s) => s.category));
+    const ordered = [
+      ...SERVICE_CATEGORY_OPTIONS.filter((c) => used.has(c)),
+      ...[...used].filter((c) => !SERVICE_CATEGORY_OPTIONS.includes(c)),
+    ];
+    return [{ key: "All", label: "All" }, ...ordered.map((c) => ({ key: c, label: c }))];
+  }, [services]);
+
   const filtered = useMemo(() => {
-    return SERVICES.filter((s) => {
+    return services.filter((s) => {
       const matchesCat = filter === "All" || s.category === filter;
       const q = query.trim().toLowerCase();
       const matchesQ =
@@ -52,7 +70,7 @@ function ServicesPage() {
         s.category.toLowerCase().includes(q);
       return matchesCat && matchesQ;
     });
-  }, [filter, query]);
+  }, [filter, query, services]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
@@ -65,7 +83,8 @@ function ServicesPage() {
           Services that <span className="gradient-text">grow your business</span>
         </h1>
         <p className="mt-4 text-muted-foreground">
-          From a single landing page to a full e-commerce platform — we ship fast, beautiful and reliable work.
+          From a single landing page to a full e-commerce platform — we ship fast, beautiful and
+          reliable work.
         </p>
       </header>
 
@@ -89,7 +108,7 @@ function ServicesPage() {
       {/* Filters */}
       <div className="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2">
-          {SERVICE_CATEGORIES.map((c) => {
+          {categories.map((c) => {
             const active = filter === c.key;
             return (
               <button
@@ -135,7 +154,7 @@ function ServicesPage() {
               <div
                 className={`mb-5 grid h-14 w-14 place-items-center rounded-xl bg-gradient-to-br ${s.color}`}
               >
-                <s.icon className="h-7 w-7 text-foreground/80" />
+                <CmsIcon name={s.icon} className="h-7 w-7 text-foreground/80" />
               </div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {s.category}
@@ -182,9 +201,21 @@ function ServicesPage() {
         <h2 className="text-center font-display text-2xl font-bold sm:text-3xl">How we work</h2>
         <div className="mt-8 grid gap-4 sm:grid-cols-4">
           {[
-            { step: "01", title: "Discover", desc: "We listen, ask questions, and scope the project together." },
-            { step: "02", title: "Design", desc: "Clean mockups and a clear plan before a line of code." },
-            { step: "03", title: "Build", desc: "Fast iterations with previews every step of the way." },
+            {
+              step: "01",
+              title: "Discover",
+              desc: "We listen, ask questions, and scope the project together.",
+            },
+            {
+              step: "02",
+              title: "Design",
+              desc: "Clean mockups and a clear plan before a line of code.",
+            },
+            {
+              step: "03",
+              title: "Build",
+              desc: "Fast iterations with previews every step of the way.",
+            },
             { step: "04", title: "Launch", desc: "Ship, monitor, and support after going live." },
           ].map((p) => (
             <div key={p.step} className="rounded-2xl border border-border bg-card p-5">
@@ -200,7 +231,8 @@ function ServicesPage() {
       <section className="mt-20 overflow-hidden rounded-3xl border border-border bg-[image:var(--gradient-sunset)] p-8 text-center text-primary-foreground sm:p-12">
         <h2 className="font-display text-2xl font-bold sm:text-3xl">Got a project in mind?</h2>
         <p className="mx-auto mt-3 max-w-xl text-sm opacity-90">
-          Tell us about your goals and we'll send back a clear plan, timeline and quote within 24 hours.
+          Tell us about your goals and we'll send back a clear plan, timeline and quote within 24
+          hours.
         </p>
         <Link
           to="/contact"

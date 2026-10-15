@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json } from "@/integrations/supabase/types";
+import { CMS_QUERY_KEY } from "./query";
 import { SETTINGS_COLLECTION, type CmsData, type CollectionDef, type SettingsDef } from "./types";
 
 // Admin-side CMS operations (run in the browser with the admin's session; RLS enforces access).
@@ -171,4 +172,13 @@ export async function uploadImage(file: File): Promise<string> {
     throw new Error(error.message);
   }
   return supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+/** After an admin edit: drop the cached public content and re-run route loaders. */
+export async function refreshPublicContent(
+  qc: { removeQueries: (f: { queryKey: readonly unknown[] }) => void },
+  router: { invalidate: () => Promise<void> },
+) {
+  qc.removeQueries({ queryKey: CMS_QUERY_KEY });
+  await router.invalidate();
 }

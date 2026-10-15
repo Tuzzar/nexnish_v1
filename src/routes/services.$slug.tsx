@@ -10,9 +10,10 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { SERVICES, getService, type Service } from "@/lib/services";
+import { cmsFromSnapshot, useCms, useContact } from "@/lib/cms/context";
+import { cmsQueryOptions } from "@/lib/cms/query";
+import { CmsIcon } from "@/components/cms/CmsIcon";
 import { PORTFOLIO } from "@/lib/portfolio";
-import { useContact } from "@/lib/cms/context";
 import {
   breadcrumbLd,
   faqLd,
@@ -25,13 +26,16 @@ import {
 import { metaDescription } from "@/lib/seo/meta";
 
 export const Route = createFileRoute("/services/$slug")({
-  loader: ({ params }) => {
-    // Return only the slug: the data includes icon components that can't be serialized for hydration.
-    if (!getService(params.slug)) throw notFound();
-    return { slug: params.slug };
+  loader: async ({ params, context }) => {
+    const { services } = cmsFromSnapshot(
+      await context.queryClient.ensureQueryData(cmsQueryOptions),
+    );
+    const service = services.find((x) => x.slug === params.slug);
+    if (!service) throw notFound();
+    return { service };
   },
   head: ({ loaderData }) => {
-    const s = loaderData ? getService(loaderData.slug) : undefined;
+    const s = loaderData?.service;
     if (!s) return {};
     const url = `${SITE_URL}/services/${s.slug}`;
     return {
@@ -67,7 +71,7 @@ export const Route = createFileRoute("/services/$slug")({
             category: s.category,
           }),
         ),
-        jsonLdScript(faqLd(s.faq)),
+        ...(s.faq.length ? [jsonLdScript(faqLd(s.faq))] : []),
       ],
     };
   },
@@ -107,13 +111,13 @@ const PROCESS = [
 
 function ServicePage() {
   const { whatsappLink } = useContact();
-  const { slug } = Route.useLoaderData();
-  const s = getService(slug) as Service;
+  const { services } = useCms();
+  const { service: s } = Route.useLoaderData();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const quoteMessage = `Hi NexNish, I'm interested in your ${s.title} service. Can we discuss my project?`;
   const related = PORTFOLIO.filter((p) => s.relatedProjects.includes(p.slug));
   const caseStudies = (related.length > 0 ? related : PORTFOLIO).slice(0, 3);
-  const otherServices = SERVICES.filter((x) => x.slug !== s.slug).slice(0, 4);
+  const otherServices = services.filter((x) => x.slug !== s.slug).slice(0, 4);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
@@ -135,7 +139,7 @@ function ServicePage() {
           <div
             className={`grid h-14 w-14 place-items-center rounded-xl bg-gradient-to-br ${s.color}`}
           >
-            <s.icon className="h-7 w-7 text-foreground/80" />
+            <CmsIcon name={s.icon} className="h-7 w-7 text-foreground/80" />
           </div>
           <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-primary">
             {s.category}
@@ -144,7 +148,11 @@ function ServicePage() {
             {s.title}
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">{s.description}</p>
-          <p className="mt-4 leading-relaxed text-muted-foreground">{s.overview}</p>
+          {s.overview && (
+            <p className="mt-4 whitespace-pre-line leading-relaxed text-muted-foreground">
+              {s.overview}
+            </p>
+          )}
         </div>
 
         <aside className="rounded-3xl border border-border bg-card p-6 shadow-card lg:sticky lg:top-24">
@@ -187,32 +195,38 @@ function ServicePage() {
       </header>
 
       {/* Deliverables + ideal for */}
-      <div className="mt-16 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-        <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
-          <h2 className="font-display text-2xl font-bold">What you get</h2>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-            {s.deliverables.map((d) => (
-              <li key={d} className="flex items-start gap-3 text-sm">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                {d}
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
-          <h2 className="flex items-center gap-2 font-display text-2xl font-bold">
-            <Users className="h-5 w-5 text-primary" /> Ideal for
-          </h2>
-          <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
-            {s.idealFor.map((x) => (
-              <li key={x} className="flex items-start gap-2">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                {x}
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      {(s.deliverables.length > 0 || s.idealFor.length > 0) && (
+        <div className="mt-16 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+          {s.deliverables.length > 0 && (
+            <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+              <h2 className="font-display text-2xl font-bold">What you get</h2>
+              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                {s.deliverables.map((d) => (
+                  <li key={d} className="flex items-start gap-3 text-sm">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    {d}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {s.idealFor.length > 0 && (
+            <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+              <h2 className="flex items-center gap-2 font-display text-2xl font-bold">
+                <Users className="h-5 w-5 text-primary" /> Ideal for
+              </h2>
+              <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
+                {s.idealFor.map((x) => (
+                  <li key={x} className="flex items-start gap-2">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
 
       {/* Process */}
       <section className="mt-16">
@@ -269,27 +283,29 @@ function ServicePage() {
       )}
 
       {/* FAQ */}
-      <section className="mt-16 max-w-3xl">
-        <h2 className="font-display text-2xl font-bold">Frequently asked questions</h2>
-        <div className="mt-6 divide-y divide-border rounded-2xl border border-border bg-card">
-          {s.faq.map((f, i) => (
-            <div key={f.q}>
-              <button
-                type="button"
-                onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                aria-expanded={openFaq === i}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold"
-              >
-                {f.q}
-                <ChevronDown
-                  className={`h-4 w-4 shrink-0 transition-transform ${openFaq === i ? "rotate-180" : ""}`}
-                />
-              </button>
-              {openFaq === i && <p className="px-5 pb-4 text-sm text-muted-foreground">{f.a}</p>}
-            </div>
-          ))}
-        </div>
-      </section>
+      {s.faq.length > 0 && (
+        <section className="mt-16 max-w-3xl">
+          <h2 className="font-display text-2xl font-bold">Frequently asked questions</h2>
+          <div className="mt-6 divide-y divide-border rounded-2xl border border-border bg-card">
+            {s.faq.map((f, i) => (
+              <div key={f.q}>
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                  aria-expanded={openFaq === i}
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold"
+                >
+                  {f.q}
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 transition-transform ${openFaq === i ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {openFaq === i && <p className="px-5 pb-4 text-sm text-muted-foreground">{f.a}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Other services */}
       <section className="mt-16">
@@ -306,7 +322,7 @@ function ServicePage() {
                 <div
                   className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-gradient-to-br ${o.color}`}
                 >
-                  <o.icon className="h-5 w-5 text-foreground/80" />
+                  <CmsIcon name={o.icon} className="h-5 w-5 text-foreground/80" />
                 </div>
                 <span className="text-sm font-semibold">{o.title}</span>
               </div>

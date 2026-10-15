@@ -3,12 +3,13 @@ import { ArrowRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { AnimatedCounter } from "@/components/util/AnimatedCounter";
-import { PRODUCTS } from "@/lib/products";
+import { useCms } from "@/lib/cms/context";
 import { TOOLS } from "@/lib/tools";
 import { HeroCanvas } from "@/components/home/HeroCanvas";
 import { CosmicGalaxy } from "@/components/home/CosmicGalaxy";
 
 export function Hero() {
+  const { products } = useCms();
   const { t } = useI18n();
 
   return (
@@ -94,7 +95,7 @@ export function Hero() {
             style={{ animationDelay: "320ms" }}
           >
             <span className="font-semibold text-foreground">
-              <AnimatedCounter value={String(PRODUCTS.length)} /> Products
+              <AnimatedCounter value={String(products.length)} /> Products
             </span>
             <span className="h-1 w-1 rounded-full bg-border" />
             <span className="font-semibold text-foreground">

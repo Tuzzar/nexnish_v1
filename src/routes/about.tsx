@@ -3,7 +3,7 @@ import { Target, Heart, Rocket, MapPin, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { TOOLS } from "@/lib/tools";
-import { SERVICES } from "@/lib/services";
+import { useCms } from "@/lib/cms/context";
 import { PORTFOLIO } from "@/lib/portfolio";
 import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
@@ -42,6 +42,7 @@ export const Route = createFileRoute("/about")({
 });
 
 function AboutPage() {
+  const { services } = useCms();
   const { t } = useI18n();
   return (
     <>
@@ -109,7 +110,7 @@ function AboutPage() {
               ["6+", "Years building websites"],
               [String(PORTFOLIO.length), "Live client sites"],
               [String(TOOLS.length), "Free browser tools"],
-              [String(SERVICES.length), "Core services"],
+              [String(services.length), "Core services"],
             ].map(([n, l]) => (
               <div key={l} className="rounded-2xl border border-border bg-card p-6">
                 <dt className="gradient-text font-display text-4xl font-bold">{n}</dt>

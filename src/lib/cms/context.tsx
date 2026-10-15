@@ -2,6 +2,8 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { CmsSnapshot } from "./cms.functions";
 import { normalize, SETTINGS_COLLECTION, type CollectionDef, type SettingsDef } from "./types";
 import { contactSettings, type ContactSettings } from "./settings";
+import { productsCollection, type CmsProduct } from "./collections/products";
+import { servicesCollection, type CmsService } from "./collections/services";
 
 export const EMPTY_SNAPSHOT: CmsSnapshot = { ok: false, rows: {} };
 
@@ -22,13 +24,19 @@ export function resolveCollection<T>(
   return rows.map((r) => ({ ...normalize<T>(def.fields, r.data), slug: r.slug }));
 }
 
+export type WithSlug<T> = T & { slug: string };
+
 export interface CmsContent {
   contact: ContactSettings;
+  products: WithSlug<CmsProduct>[];
+  services: WithSlug<CmsService>[];
 }
 
 export function resolveCms(snapshot: CmsSnapshot): CmsContent {
   return {
     contact: resolveSettings(contactSettings, snapshot),
+    products: resolveCollection(productsCollection, snapshot),
+    services: resolveCollection(servicesCollection, snapshot),
   };
 }
 
@@ -61,4 +69,17 @@ export function useContact() {
         text ? `https://wa.me/${wa}?text=${encodeURIComponent(text)}` : `https://wa.me/${wa}`,
     };
   }, [contact]);
+}
+
+/**
+ * Resolve CMS content outside React (route head/loader): the root route's loader data is the
+ * snapshot, available as the first route match.
+ */
+export function cmsFromMatches(matches: readonly { loaderData?: unknown }[]): CmsContent {
+  const snapshot = matches[0]?.loaderData as CmsSnapshot | undefined;
+  return resolveCms(snapshot?.rows ? snapshot : EMPTY_SNAPSHOT);
+}
+
+export function cmsFromSnapshot(snapshot: CmsSnapshot | undefined): CmsContent {
+  return resolveCms(snapshot?.rows ? snapshot : EMPTY_SNAPSHOT);
 }

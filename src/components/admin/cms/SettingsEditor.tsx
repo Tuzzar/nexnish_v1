@@ -6,7 +6,13 @@ import { toast } from "sonner";
 import { FieldsForm } from "@/components/admin/cms/FieldInput";
 import { SetupNotice } from "@/components/admin/cms/SetupNotice";
 import { Button } from "@/components/ui/button";
-import { CmsSetupError, cmsRetry, loadSettings, saveSettings } from "@/lib/cms/admin";
+import {
+  CmsSetupError,
+  cmsRetry,
+  loadSettings,
+  refreshPublicContent,
+  saveSettings,
+} from "@/lib/cms/admin";
 import { normalize, validate, type CmsData, type SettingsDef } from "@/lib/cms/types";
 
 /** Form for one settings block: loads the stored row (or built-in defaults) and saves it. */
@@ -39,7 +45,7 @@ export function SettingsEditor({ def }: { def: SettingsDef<any> }) {
     onSuccess: async () => {
       toast.success(`${def.label} saved`);
       await qc.invalidateQueries({ queryKey });
-      await router.invalidate(); // refresh public content
+      await refreshPublicContent(qc, router);
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Failed to save"),
   });

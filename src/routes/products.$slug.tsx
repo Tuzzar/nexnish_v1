@@ -11,11 +11,12 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { PRODUCTS, getProduct, type Product } from "@/lib/products";
-import { getProductCover } from "@/lib/product-covers";
-import { useContact } from "@/lib/cms/context";
+import { cmsFromSnapshot, useCms, useContact } from "@/lib/cms/context";
+import { cmsQueryOptions } from "@/lib/cms/query";
+import { productImage } from "@/lib/cms/collections/products";
 import { metaDescription } from "@/lib/seo/meta";
 import {
+  absoluteUrl,
   breadcrumbLd,
   jsonLdScript,
   ogImageMeta,
@@ -25,13 +26,16 @@ import {
 } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/products/$slug")({
-  loader: ({ params }) => {
-    // Return only the slug: the data includes icon components that can't be serialized for hydration.
-    if (!getProduct(params.slug)) throw notFound();
-    return { slug: params.slug };
+  loader: async ({ params, context }) => {
+    const { products } = cmsFromSnapshot(
+      await context.queryClient.ensureQueryData(cmsQueryOptions),
+    );
+    const product = products.find((x) => x.slug === params.slug);
+    if (!product) throw notFound();
+    return { product };
   },
   head: ({ loaderData }) => {
-    const p = loaderData ? getProduct(loaderData.slug) : undefined;
+    const p = loaderData?.product;
     if (!p) return {};
     const url = `${SITE_URL}/products/${p.slug}`;
     return {
@@ -63,7 +67,7 @@ export const Route = createFileRoute("/products/$slug")({
             name: p.title,
             description: p.description,
             slug: p.slug,
-            image: `${SITE_URL}${getProductCover(p.slug)}`,
+            image: absoluteUrl(productImage(p)),
             category: p.category,
             price: p.price,
           }),
@@ -105,13 +109,14 @@ const ORDER_STEPS = [
 
 function ProductPage() {
   const { email: CONTACT_EMAIL, whatsappLink } = useContact();
-  const { slug } = Route.useLoaderData();
-  const p = getProduct(slug) as Product;
-  const discount = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+  const { products } = useCms();
+  const { product: p } = Route.useLoaderData();
+  const hasDiscount = p.oldPrice > p.price;
+  const discount = hasDiscount ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
   const orderMessage = `Hi NexNish, I'd like to buy "${p.title}" (৳${p.price.toLocaleString()}). How do I pay?`;
   const related = [
-    ...PRODUCTS.filter((x) => x.slug !== p.slug && x.category === p.category),
-    ...PRODUCTS.filter((x) => x.slug !== p.slug && x.category !== p.category),
+    ...products.filter((x) => x.slug !== p.slug && x.category === p.category),
+    ...products.filter((x) => x.slug !== p.slug && x.category !== p.category),
   ].slice(0, 3);
 
   return (
@@ -132,7 +137,7 @@ function ProductPage() {
         {/* Cover */}
         <div className="relative overflow-hidden rounded-3xl border border-border bg-muted/20">
           <img
-            src={getProductCover(p.slug)}
+            src={productImage(p)}
             alt={p.title}
             className="aspect-[4/3] h-full w-full object-cover"
           />
@@ -157,7 +162,7 @@ function ProductPage() {
             <span className="gradient-text font-display text-4xl font-bold">
               ৳ {p.price.toLocaleString()}
             </span>
-            {p.oldPrice && (
+            {hasDiscount && (
               <>
                 <span className="text-sm text-muted-foreground line-through">
                   ৳ {p.oldPrice.toLocaleString()}
@@ -204,21 +209,23 @@ function ProductPage() {
             </li>
           </ul>
 
-          <div className="mt-6 rounded-2xl border border-border bg-card/60 p-4">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              <FileType className="h-3.5 w-3.5" /> Formats
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {p.formats.map((f) => (
-                <span
-                  key={f}
-                  className="rounded-full border border-border bg-background px-3 py-1 text-xs"
-                >
-                  {f}
-                </span>
-              ))}
+          {p.formats.length > 0 && (
+            <div className="mt-6 rounded-2xl border border-border bg-card/60 p-4">
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <FileType className="h-3.5 w-3.5" /> Formats
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {p.formats.map((f) => (
+                  <span
+                    key={f}
+                    className="rounded-full border border-border bg-background px-3 py-1 text-xs"
+                  >
+                    {f}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
@@ -227,35 +234,41 @@ function ProductPage() {
         <div className="space-y-10">
           <section>
             <h2 className="font-display text-2xl font-bold">Overview</h2>
-            <p className="mt-3 leading-relaxed text-muted-foreground">{p.overview}</p>
+            <p className="mt-3 whitespace-pre-line leading-relaxed text-muted-foreground">
+              {p.overview || p.description}
+            </p>
           </section>
-          <section>
-            <h2 className="font-display text-2xl font-bold">What's included</h2>
-            <ul className="mt-4 space-y-3">
-              {p.includes.map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </section>
+          {p.includes.length > 0 && (
+            <section>
+              <h2 className="font-display text-2xl font-bold">What's included</h2>
+              <ul className="mt-4 space-y-3">
+                {p.includes.map((item) => (
+                  <li key={item} className="flex items-start gap-3 text-sm">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
 
         <div className="space-y-6">
-          <section className="rounded-2xl border border-border bg-card p-6">
-            <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
-              <Users className="h-5 w-5 text-primary" /> Ideal for
-            </h2>
-            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              {p.idealFor.map((x) => (
-                <li key={x} className="flex items-start gap-2">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                  {x}
-                </li>
-              ))}
-            </ul>
-          </section>
+          {p.idealFor.length > 0 && (
+            <section className="rounded-2xl border border-border bg-card p-6">
+              <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
+                <Users className="h-5 w-5 text-primary" /> Ideal for
+              </h2>
+              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                {p.idealFor.map((x) => (
+                  <li key={x} className="flex items-start gap-2">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className="rounded-2xl border border-border bg-card p-6">
             <h2 className="font-display text-lg font-semibold">How ordering works</h2>
@@ -288,7 +301,7 @@ function ProductPage() {
               className="group overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elevated"
             >
               <img
-                src={getProductCover(r.slug)}
+                src={productImage(r)}
                 alt={r.title}
                 loading="lazy"
                 className="h-40 w-full object-cover transition-transform duration-500 group-hover:scale-105"

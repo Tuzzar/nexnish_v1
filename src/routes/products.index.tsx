@@ -1,12 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { PRODUCTS, PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/products";
-import { getProductCover } from "@/lib/product-covers";
+import { cmsFromMatches, useCms } from "@/lib/cms/context";
+import { PRODUCT_CATEGORY_OPTIONS, productImage } from "@/lib/cms/collections/products";
 import { ShoppingBag, BadgeCheck, ShieldCheck, Download } from "lucide-react";
-import { breadcrumbLd, productLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
+import {
+  absoluteUrl,
+  breadcrumbLd,
+  productLd,
+  jsonLdScript,
+  ogImageUrl,
+  ogImageMeta,
+  SITE_URL,
+} from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/products/")({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { title: "Digital Products — NexNish" },
       {
@@ -37,13 +45,13 @@ export const Route = createFileRoute("/products/")({
           { name: "Products", path: "/products" },
         ]),
       ),
-      ...PRODUCTS.map((p) =>
+      ...cmsFromMatches(matches).products.map((p) =>
         jsonLdScript(
           productLd({
             name: p.title,
             description: p.description,
             slug: p.slug,
-            image: `${SITE_URL}${getProductCover(p.slug)}`,
+            image: absoluteUrl(productImage(p)),
             category: p.category,
             price: p.price,
             currency: "BDT",
@@ -55,14 +63,25 @@ export const Route = createFileRoute("/products/")({
   component: ProductsPage,
 });
 
-type Filter = ProductCategory | "All";
+type Filter = string;
 
 function ProductsPage() {
+  const { products } = useCms();
   const [filter, setFilter] = useState<Filter>("All");
   const [query, setQuery] = useState("");
 
+  // Category chips: known categories first, then any custom ones, only if used.
+  const categories = useMemo(() => {
+    const used = new Set(products.map((p) => p.category));
+    const ordered = [
+      ...PRODUCT_CATEGORY_OPTIONS.filter((c) => used.has(c)),
+      ...[...used].filter((c) => !PRODUCT_CATEGORY_OPTIONS.includes(c)),
+    ];
+    return [{ key: "All", label: "All" }, ...ordered.map((c) => ({ key: c, label: c }))];
+  }, [products]);
+
   const filtered = useMemo(() => {
-    return PRODUCTS.filter((p) => {
+    return products.filter((p) => {
       const matchesCat = filter === "All" || p.category === filter;
       const q = query.trim().toLowerCase();
       const matchesQ =
@@ -72,7 +91,7 @@ function ProductsPage() {
         p.category.toLowerCase().includes(q);
       return matchesCat && matchesQ;
     });
-  }, [filter, query]);
+  }, [filter, query, products]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
@@ -110,7 +129,7 @@ function ProductsPage() {
       {/* Filters */}
       <div className="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2">
-          {PRODUCT_CATEGORIES.map((c) => {
+          {categories.map((c) => {
             const active = filter === c.key;
             return (
               <button
@@ -150,7 +169,7 @@ function ProductsPage() {
             >
               <div className="relative mb-5 h-48 w-full overflow-hidden rounded-xl border border-border/70 bg-muted/20">
                 <img
-                  src={getProductCover(p.slug)}
+                  src={productImage(p)}
                   alt={p.title}
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -172,7 +191,7 @@ function ProductsPage() {
                   <span className="gradient-text font-display text-xl font-bold">
                     ৳ {p.price.toLocaleString()}
                   </span>
-                  {p.oldPrice && (
+                  {p.oldPrice > p.price && (
                     <span className="text-xs text-muted-foreground line-through">
                       ৳ {p.oldPrice.toLocaleString()}
                     </span>
