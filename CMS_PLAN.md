@@ -40,10 +40,16 @@ Status: ⬜ todo · 🟨 in progress · ✅ done
 - Project estimator options & prices
 - Legal pages (Privacy, Terms, Refund) — markdown
 
-## Phase 5 — Tools & final QA ⬜
+## Phase 5 — Tools & final QA ✅
 - Tools: title, description, show/hide
 - Sitemap ও SEO CMS থেকে
 - পুরো সাইট regression test, mobile test
+
+## ব্যবহার করার নিয়ম
+1. **একবার setup:** Supabase → SQL Editor-এ `supabase/migrations/20261015120000_cms.sql`-এর লেখা paste করে Run।
+2. **Import:** Admin-এ প্রতিটা content (Products, Services, Portfolio, Pricing, FAQs, Tools) খুলে **"Import current content"** চাপুন — বর্তমান সাইটের content database-এ কপি হবে। এরপর থেকে যা edit করবেন সেটাই সাইটে দেখাবে।
+3. **Settings & page content:** contact, সাইটের সব লেখা (EN/বাংলা), About, estimator, legal page — এখানে Save চাপলেই live।
+4. Import না করা পর্যন্ত সাইট আগের built-in content-ই দেখাবে, কিছু ভাঙবে না।
 
 ## আপনার একবারের কাজ
 Phase 1-এর SQL (`supabase/migrations/…_cms.sql`) Supabase SQL Editor-এ একবার চালাতে হবে। না চালালেও সাইট আগের মতো চলবে, শুধু admin থেকে save হবে না।

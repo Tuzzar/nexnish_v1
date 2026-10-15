@@ -289,7 +289,10 @@ export function CosmicGalaxy({ className = "" }: { className?: string }) {
 
         // Natural twinkle pulsation
         const twinkle = Math.sin(tick * star.twinkleSpeed + star.twinkleOffset) * 0.35 + 0.65;
-        const currentAlpha = Math.max(0.08, Math.min(1, star.baseAlpha * twinkle * (isDark ? 1 : 0.75)));
+        const currentAlpha = Math.max(
+          0.08,
+          Math.min(1, star.baseAlpha * twinkle * (isDark ? 1 : 0.75)),
+        );
 
         ctx.fillStyle = star.color;
         ctx.globalAlpha = currentAlpha;
@@ -351,7 +354,7 @@ export function CosmicGalaxy({ className = "" }: { className?: string }) {
           isVisible = entry.isIntersecting;
         }
       },
-      { threshold: 0.02 }
+      { threshold: 0.02 },
     );
     const onScroll = () => {
       isVisible = window.scrollY < window.innerHeight * 1.6;

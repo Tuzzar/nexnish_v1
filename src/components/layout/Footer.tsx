@@ -4,12 +4,13 @@ import { Logo } from "@/components/brand/Logo";
 import { useI18n } from "@/lib/i18n";
 import { NewsletterForm } from "@/components/layout/NewsletterForm";
 import { useContact } from "@/lib/cms/context";
-import { TOOLS } from "@/lib/tools";
+import { useCms } from "@/lib/cms/context";
 import { LEGAL_LINKS } from "@/components/legal/LegalPage";
 
 export function Footer() {
   const { t } = useI18n();
   const contact = useContact();
+  const { tools } = useCms();
   return (
     <footer className="border-t border-border/60 bg-surface/50">
       <div className="mx-auto grid max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] grid-cols-2 gap-8 px-4 py-10 sm:gap-10 sm:px-6 sm:py-14 md:grid-cols-4 lg:px-8 xl:px-12">
@@ -123,7 +124,7 @@ export function Footer() {
             <span className="hidden h-3 w-px bg-border sm:inline-block" />
             <span className="inline-flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              All {TOOLS.length} free tools run 100% in your browser
+              All {tools.length} free tools run 100% in your browser
             </span>
           </div>
           <p>

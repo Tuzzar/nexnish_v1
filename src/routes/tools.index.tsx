@@ -1,12 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { TOOLS } from "@/lib/tools";
+import { cmsFromMatches, useCms } from "@/lib/cms/context";
 import { ToolArtwork } from "@/components/tools/ToolArtwork";
-import { breadcrumbLd, itemListLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
+import {
+  breadcrumbLd,
+  itemListLd,
+  jsonLdScript,
+  ogImageUrl,
+  ogImageMeta,
+  SITE_URL,
+} from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/tools/")({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { title: "Free Online Tools — NexNish" },
       {
@@ -20,7 +27,13 @@ export const Route = createFileRoute("/tools/")({
         content: "A growing collection of free tools — no signup, no tracking.",
       },
       { property: "og:url", content: `${SITE_URL}/tools` },
-      ...ogImageMeta(ogImageUrl({ title: "Free Online Tools", subtitle: "Fast, private, no signup. Built for creators & businesses.", tag: "Tools" })),
+      ...ogImageMeta(
+        ogImageUrl({
+          title: "Free Online Tools",
+          subtitle: "Fast, private, no signup. Built for creators & businesses.",
+          tag: "Tools",
+        }),
+      ),
     ],
 
     links: [{ rel: "canonical", href: `${SITE_URL}/tools` }],
@@ -34,7 +47,7 @@ export const Route = createFileRoute("/tools/")({
       jsonLdScript(
         itemListLd(
           "NexNish Free Tools",
-          TOOLS.map((t) => `/tools/${t.slug}`),
+          cmsFromMatches(matches).tools.map((t) => `/tools/${t.slug}`),
         ),
       ),
     ],
@@ -43,12 +56,13 @@ export const Route = createFileRoute("/tools/")({
 });
 
 function ToolsIndex() {
+  const { tools: TOOLS } = useCms();
   const [search, setSearch] = useState("");
 
   const filteredTools = TOOLS.filter(
     (tool) =>
       tool.title.toLowerCase().includes(search.toLowerCase()) ||
-      tool.description.toLowerCase().includes(search.toLowerCase())
+      tool.description.toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
@@ -63,9 +77,12 @@ function ToolsIndex() {
               100% Local · Zero Tracking
             </span>
           </div>
-          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Free Online Tools</h1>
+          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
+            Free Online Tools
+          </h1>
           <p className="mt-3 text-muted-foreground">
-            Hand-built, fast and private. Everything runs in your browser via WebAssembly & Web Workers — your files never leave your device.
+            Hand-built, fast and private. Everything runs in your browser via WebAssembly & Web
+            Workers — your files never leave your device.
           </p>
         </div>
 

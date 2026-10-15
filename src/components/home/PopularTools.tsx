@@ -1,14 +1,19 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Section, SectionHeader } from "./Section";
-import { TOOLS as ALL_TOOLS } from "@/lib/tools";
-
-const TOOLS = ALL_TOOLS.slice(0, 6).map((t) => ({ icon: t.icon, title: t.title, to: t.to }));
+import { useCms } from "@/lib/cms/context";
 
 export function PopularTools() {
+  const TOOLS = useCms().tools.slice(0, 6);
+  if (!TOOLS.length) return null;
   return (
     <Section>
-      <SectionHeader eyebrow="Tools" titleKey="section.tools.title" subKey="section.tools.sub" to="/tools" />
+      <SectionHeader
+        eyebrow="Tools"
+        titleKey="section.tools.title"
+        subKey="section.tools.sub"
+        to="/tools"
+      />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TOOLS.map((t) => (
           <Link
@@ -20,10 +25,14 @@ export function PopularTools() {
               <t.icon className="h-5 w-5" />
             </div>
             <div className="relative z-[2] flex-1">
-              <p className="font-display text-base font-semibold text-foreground transition-colors group-hover:text-primary">{t.title}</p>
+              <p className="font-display text-base font-semibold text-foreground transition-colors group-hover:text-primary">
+                {t.title}
+              </p>
               <p className="text-xs font-medium text-muted-foreground">Free · No signup</p>
             </div>
-            <span className="relative z-[2] font-semibold text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary">→</span>
+            <span className="relative z-[2] font-semibold text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary">
+              →
+            </span>
           </Link>
         ))}
       </div>

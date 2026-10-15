@@ -31,19 +31,6 @@ const staticEntries: SitemapEntry[] = [
   { path: "/terms", lastmod: todayIso, changefreq: "yearly", priority: "0.3" },
   { path: "/refund-policy", lastmod: todayIso, changefreq: "yearly", priority: "0.3" },
   { path: "/tools", lastmod: todayIso, changefreq: "weekly", priority: "0.9" },
-  { path: "/tools/pdf-editor", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
-  { path: "/tools/invoice-generator", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
-  { path: "/tools/pdf-tools", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
-  { path: "/tools/signature-pad", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
-  { path: "/tools/image-compressor", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
-  { path: "/tools/image-converter", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
-  { path: "/tools/bg-remover", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
-  { path: "/tools/word-counter", lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
-  { path: "/tools/qr-generator", lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
-  { path: "/tools/color-palette", lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
-  { path: "/tools/slug-generator", lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
-  { path: "/tools/passport-photo", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
-  { path: "/tools/photo-enhancer", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
 ];
 
 export const Route = createFileRoute("/sitemap.xml")({
@@ -66,6 +53,12 @@ export const Route = createFileRoute("/sitemap.xml")({
             lastmod: todayIso,
             changefreq: "monthly" as const,
             priority: "0.6",
+          })),
+          ...cms.tools.map((t) => ({
+            path: t.to,
+            lastmod: todayIso,
+            changefreq: "monthly" as const,
+            priority: "0.8",
           })),
           ...cms.services.map((s) => ({
             path: `/services/${s.slug}`,

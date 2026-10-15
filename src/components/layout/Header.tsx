@@ -40,16 +40,46 @@ const PRIMARY: LinkItem[] = [
 ];
 
 const RESOURCES: MenuItem[] = [
-  { key: "nav.tools", to: "/tools", icon: Wrench, desc: { en: "Free online tools", bn: "ফ্রি অনলাইন টুলস" } },
-  { key: "nav.blog", to: "/blog", icon: Newspaper, desc: { en: "Articles & guides", bn: "আর্টিকেল ও গাইড" } },
-  { key: "nav.portfolio", to: "/portfolio", icon: Briefcase, desc: { en: "Our recent work", bn: "আমাদের কাজ" } },
+  {
+    key: "nav.tools",
+    to: "/tools",
+    icon: Wrench,
+    desc: { en: "Free online tools", bn: "ফ্রি অনলাইন টুলস" },
+  },
+  {
+    key: "nav.blog",
+    to: "/blog",
+    icon: Newspaper,
+    desc: { en: "Articles & guides", bn: "আর্টিকেল ও গাইড" },
+  },
+  {
+    key: "nav.portfolio",
+    to: "/portfolio",
+    icon: Briefcase,
+    desc: { en: "Our recent work", bn: "আমাদের কাজ" },
+  },
 ];
 
 const COMPANY: MenuItem[] = [
   { key: "nav.about", to: "/about", icon: Info, desc: { en: "Our story", bn: "আমাদের গল্প" } },
-  { key: "nav.contact", to: "/contact", icon: Mail, desc: { en: "Get in touch", bn: "যোগাযোগ করুন" } },
-  { key: "nav.faq", to: "/faq", icon: HelpCircle, desc: { en: "Common questions", bn: "সাধারণ প্রশ্ন" } },
-  { key: "nav.reviews", to: "/reviews", icon: Star, desc: { en: "Client feedback", bn: "ক্লায়েন্ট ফিডব্যাক" } },
+  {
+    key: "nav.contact",
+    to: "/contact",
+    icon: Mail,
+    desc: { en: "Get in touch", bn: "যোগাযোগ করুন" },
+  },
+  {
+    key: "nav.faq",
+    to: "/faq",
+    icon: HelpCircle,
+    desc: { en: "Common questions", bn: "সাধারণ প্রশ্ন" },
+  },
+  {
+    key: "nav.reviews",
+    to: "/reviews",
+    icon: Star,
+    desc: { en: "Client feedback", bn: "ক্লায়েন্ট ফিডব্যাক" },
+  },
 ];
 
 const GROUPS: MenuGroup[] = [
@@ -237,9 +267,7 @@ export function Header() {
       className={`sticky top-0 z-50 transition-[transform,opacity,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
         isHomePage ? "-mb-16" : ""
       } ${
-        shouldShow
-          ? "translate-y-0 opacity-100"
-          : "-translate-y-full opacity-0 pointer-events-none"
+        shouldShow ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
       } ${
         isScrolled
           ? "border-b border-border/70 bg-background/80 shadow-soft backdrop-blur-xl"
@@ -280,7 +308,9 @@ export function Header() {
         <div className="flex items-center gap-1">
           <CommandPaletteTrigger />
           <button
-            onClick={() => (window as unknown as { openCommandPalette?: () => void }).openCommandPalette?.()}
+            onClick={() =>
+              (window as unknown as { openCommandPalette?: () => void }).openCommandPalette?.()
+            }
             className="grid h-9 w-9 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground md:hidden"
             aria-label="Search"
           >
@@ -300,10 +330,18 @@ export function Header() {
             className="group relative grid h-9 w-9 place-items-center overflow-hidden rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             aria-label="Toggle theme"
           >
-            <Sun className={`h-4 w-4 transition-all duration-500 ${theme === "dark" ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"}`} />
-            <Moon className={`absolute h-4 w-4 transition-all duration-500 ${theme === "dark" ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"}`} />
+            <Sun
+              className={`h-4 w-4 transition-all duration-500 ${theme === "dark" ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"}`}
+            />
+            <Moon
+              className={`absolute h-4 w-4 transition-all duration-500 ${theme === "dark" ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"}`}
+            />
           </button>
-          <Button asChild size="sm" className="ml-1 hidden bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow hover:opacity-90 sm:inline-flex">
+          <Button
+            asChild
+            size="sm"
+            className="ml-1 hidden bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow hover:opacity-90 sm:inline-flex"
+          >
             <Link to="/contact">{t("cta.getStarted")}</Link>
           </Button>
           <button
@@ -359,7 +397,9 @@ export function Header() {
                 <button
                   onClick={() => {
                     setOpen(false);
-                    (window as unknown as { openCommandPalette?: () => void }).openCommandPalette?.();
+                    (
+                      window as unknown as { openCommandPalette?: () => void }
+                    ).openCommandPalette?.();
                   }}
                   className="grid h-10 w-10 place-items-center rounded-md border border-border/60 text-muted-foreground hover:bg-accent hover:text-foreground"
                   aria-label="Search"
@@ -391,7 +431,10 @@ export function Header() {
                   to="/"
                   onClick={() => setOpen(false)}
                   className="block rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
-                  activeProps={{ className: "block rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
+                  activeProps={{
+                    className:
+                      "block rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary",
+                  }}
                   activeOptions={{ exact: true }}
                 >
                   {t("nav.home")}
@@ -402,7 +445,10 @@ export function Header() {
                     to={item.to}
                     onClick={() => setOpen(false)}
                     className="block rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
-                    activeProps={{ className: "block rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
+                    activeProps={{
+                      className:
+                        "block rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary",
+                    }}
                   >
                     {t(item.key)}
                   </Link>
@@ -418,7 +464,10 @@ export function Header() {
                         to={item.to}
                         onClick={() => setOpen(false)}
                         className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
-                        activeProps={{ className: "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary" }}
+                        activeProps={{
+                          className:
+                            "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold text-foreground bg-accent border-l-2 border-primary",
+                        }}
                       >
                         <item.icon className="h-4 w-4" />
                         {t(item.key)}
@@ -429,17 +478,19 @@ export function Header() {
               </nav>
 
               <div className="border-t border-border/60 p-3">
-                <Button asChild className="w-full bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow hover:opacity-90">
-                  <Link to="/contact" onClick={() => setOpen(false)}>{t("cta.getStarted")}</Link>
+                <Button
+                  asChild
+                  className="w-full bg-[image:var(--gradient-sunset)] text-primary-foreground shadow-glow hover:opacity-90"
+                >
+                  <Link to="/contact" onClick={() => setOpen(false)}>
+                    {t("cta.getStarted")}
+                  </Link>
                 </Button>
               </div>
-
             </aside>
           </div>,
           document.body,
         )}
-
-
     </header>
   );
 }

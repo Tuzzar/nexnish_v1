@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { ToolGuide } from "@/components/tools/ToolGuide";
-import { TOOLS } from "@/lib/tools";
-import { TOOL_CONTENT } from "@/lib/tool-content";
+import { cmsFromMatches } from "@/lib/cms/context";
+import { findTool } from "@/lib/cms/collections/tools";
 import {
   breadcrumbLd,
   faqLd,
@@ -20,10 +20,10 @@ export const Route = createFileRoute("/tools")({
   // Shared SEO for every /tools/<slug> page: canonical, OG image, breadcrumb, app + FAQ schema.
   head: ({ matches }) => {
     const slug = toolSlugFromPath(matches[matches.length - 1]?.pathname ?? "");
-    const tool = TOOLS.find((t) => t.slug === slug);
+    const tool = findTool(cmsFromMatches(matches).tools, slug);
     if (!tool) return {};
     const url = `${SITE_URL}${tool.to}`;
-    const content = TOOL_CONTENT[slug];
+    const content = tool;
     return {
       meta: [
         { property: "og:url", content: url },
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/tools")({
         jsonLdScript(
           softwareAppLd({ name: tool.title, description: tool.description, path: tool.to }),
         ),
-        ...(content ? [jsonLdScript(faqLd(content.faq))] : []),
+        ...(content.faq.length ? [jsonLdScript(faqLd(content.faq))] : []),
       ],
     };
   },

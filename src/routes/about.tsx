@@ -3,7 +3,6 @@ import { MapPin, ExternalLink } from "lucide-react";
 import { CmsIcon } from "@/components/cms/CmsIcon";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { TOOLS } from "@/lib/tools";
 import { useCms } from "@/lib/cms/context";
 import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
@@ -42,10 +41,10 @@ export const Route = createFileRoute("/about")({
 });
 
 function AboutPage() {
-  const { services, portfolio: PORTFOLIO, products, about } = useCms();
+  const { services, portfolio: PORTFOLIO, products, about, tools } = useCms();
   const counts: Record<string, number> = {
     projects: PORTFOLIO.length,
-    tools: TOOLS.length,
+    tools: tools.length,
     services: services.length,
     products: products.length,
   };

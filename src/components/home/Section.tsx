@@ -27,8 +27,12 @@ export function SectionHeader({
             <span>{eyebrow}</span>
           </div>
         )}
-        <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">{t(titleKey)}</h2>
-        <p className="mt-3.5 text-base text-muted-foreground sm:text-lg leading-relaxed">{t(subKey)}</p>
+        <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+          {t(titleKey)}
+        </h2>
+        <p className="mt-3.5 text-base text-muted-foreground sm:text-lg leading-relaxed">
+          {t(subKey)}
+        </p>
       </div>
       {to && (
         <Link
@@ -61,7 +65,9 @@ export function Section({
       {withAmbientGlow && (
         <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-80 w-3/4 max-w-5xl rounded-full bg-[image:var(--gradient-sunset)] opacity-[0.08] blur-3xl animate-orb-drift" />
       )}
-      <div className={`mx-auto max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] px-4 py-20 sm:px-6 sm:py-28 lg:px-8 xl:px-12 ${containerClassName}`}>
+      <div
+        className={`mx-auto max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] px-4 py-20 sm:px-6 sm:py-28 lg:px-8 xl:px-12 ${containerClassName}`}
+      >
         {children}
       </div>
     </section>

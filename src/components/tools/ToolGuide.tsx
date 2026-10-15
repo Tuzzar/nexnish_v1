@@ -1,36 +1,42 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, ChevronDown, ShieldCheck } from "lucide-react";
-import { TOOLS } from "@/lib/tools";
-import { TOOL_CONTENT } from "@/lib/tool-content";
+import { useCms } from "@/lib/cms/context";
+import { findTool } from "@/lib/cms/collections/tools";
 
 /** How-to, features, FAQ and related tools — rendered below every tool page. */
 export function ToolGuide({ slug }: { slug: string }) {
-  const tool = TOOLS.find((t) => t.slug === slug);
-  const content = TOOL_CONTENT[slug];
+  const { tools: TOOLS } = useCms();
+  const tool = findTool(TOOLS, slug);
   const [open, setOpen] = useState<number | null>(0);
-  if (!tool || !content) return null;
+  if (!tool) return null;
+  const content = tool;
 
   // Show the next few tools in the list (wrapping around) so every page links to different ones.
   const idx = TOOLS.findIndex((t) => t.slug === slug);
-  const related = [1, 2, 3, 4].map((n) => TOOLS[(idx + n) % TOOLS.length]);
+  const others = TOOLS.filter((t) => t.slug !== slug);
+  const related = [0, 1, 2, 3]
+    .map((n) => others[(Math.max(idx, 0) + n) % Math.max(others.length, 1)])
+    .filter((t, i, arr) => t && arr.indexOf(t) === i);
 
   return (
     <section className="mx-auto max-w-4xl px-4 pb-20 sm:px-6 lg:px-8">
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-border bg-card p-6">
-          <h2 className="font-display text-xl font-semibold">How to use the {tool.title}</h2>
-          <ol className="mt-4 space-y-3">
-            {content.howTo.map((step, i) => (
-              <li key={step} className="flex gap-3 text-sm">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[image:var(--gradient-sunset)] text-[11px] font-bold text-primary-foreground">
-                  {i + 1}
-                </span>
-                <span className="text-muted-foreground">{step}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
+        {content.howTo.length > 0 && (
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <h2 className="font-display text-xl font-semibold">How to use the {tool.title}</h2>
+            <ol className="mt-4 space-y-3">
+              {content.howTo.map((step, i) => (
+                <li key={`${i}-${step}`} className="flex gap-3 text-sm">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[image:var(--gradient-sunset)] text-[11px] font-bold text-primary-foreground">
+                    {i + 1}
+                  </span>
+                  <span className="text-muted-foreground">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
         <div className="rounded-2xl border border-border bg-card p-6">
           <h2 className="font-display text-xl font-semibold">Features</h2>
           <ul className="mt-4 grid gap-2.5">
@@ -47,27 +53,29 @@ export function ToolGuide({ slug }: { slug: string }) {
         </div>
       </div>
 
-      <div className="mt-10">
-        <h2 className="font-display text-xl font-semibold">Frequently asked questions</h2>
-        <div className="mt-4 divide-y divide-border rounded-2xl border border-border bg-card">
-          {content.faq.map((f, i) => (
-            <div key={f.q}>
-              <button
-                type="button"
-                onClick={() => setOpen(open === i ? null : i)}
-                aria-expanded={open === i}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold"
-              >
-                {f.q}
-                <ChevronDown
-                  className={`h-4 w-4 shrink-0 transition-transform ${open === i ? "rotate-180" : ""}`}
-                />
-              </button>
-              {open === i && <p className="px-5 pb-4 text-sm text-muted-foreground">{f.a}</p>}
-            </div>
-          ))}
+      {content.faq.length > 0 && (
+        <div className="mt-10">
+          <h2 className="font-display text-xl font-semibold">Frequently asked questions</h2>
+          <div className="mt-4 divide-y divide-border rounded-2xl border border-border bg-card">
+            {content.faq.map((f, i) => (
+              <div key={f.q}>
+                <button
+                  type="button"
+                  onClick={() => setOpen(open === i ? null : i)}
+                  aria-expanded={open === i}
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold"
+                >
+                  {f.q}
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 transition-transform ${open === i ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {open === i && <p className="px-5 pb-4 text-sm text-muted-foreground">{f.a}</p>}
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="mt-10">
         <div className="flex items-end justify-between gap-4">

@@ -14,6 +14,12 @@ import {
 } from "./collections/pricing";
 import { faqsCollection, type CmsFaq } from "./collections/faqs";
 import { TEXT_SETTINGS, textOverrides, type TextOverrides } from "./text";
+import {
+  mergeTools,
+  toolsCollection,
+  type CmsTool as CmsToolData,
+  type ResolvedTool,
+} from "./collections/tools";
 import { LEGAL_SETTINGS, type LegalPageKey, type LegalSettings } from "./legal";
 import {
   aboutSettings,
@@ -55,6 +61,7 @@ export interface CmsContent {
   about: AboutSettings;
   estimator: EstimatorSettings;
   legal: Record<LegalPageKey, LegalSettings>;
+  tools: ResolvedTool[];
 }
 
 export function resolveCms(snapshot: CmsSnapshot): CmsContent {
@@ -72,6 +79,14 @@ export function resolveCms(snapshot: CmsSnapshot): CmsContent {
     legal: Object.fromEntries(
       LEGAL_SETTINGS.map((d) => [d.page, resolveSettings(d, snapshot)]),
     ) as Record<LegalPageKey, LegalSettings>,
+    tools: mergeTools(
+      snapshot.rows[toolsCollection.key]?.length
+        ? snapshot.rows[toolsCollection.key].map((r) => ({
+            ...normalize<CmsToolData>(toolsCollection.fields, r.data),
+            slug: r.slug,
+          }))
+        : null,
+    ),
   };
 }
 

@@ -29,9 +29,7 @@ export function NewsletterForm() {
     const value = parsed.data.toLowerCase();
 
     setLoading(true);
-    const { error } = await supabase
-      .from("newsletter_subscribers")
-      .insert({ email: value });
+    const { error } = await supabase.from("newsletter_subscribers").insert({ email: value });
     setLoading(false);
 
     if (error) {
@@ -53,9 +51,7 @@ export function NewsletterForm() {
     return (
       <div className="flex w-full max-w-sm items-center gap-2 rounded-md border border-primary/40 bg-primary/5 px-3 py-2.5 text-sm">
         <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
-        <span className="text-foreground/90">
-          You're on the list — keep an eye on your inbox.
-        </span>
+        <span className="text-foreground/90">You're on the list — keep an eye on your inbox.</span>
       </div>
     );
   }

@@ -42,7 +42,10 @@ export function HeroCanvas() {
   };
 
   return (
-    <div className="relative mx-auto mt-14 w-full max-w-5xl xl:max-w-6xl 2xl:max-w-[1240px] animate-fade-in-up" style={{ animationDelay: "320ms" }}>
+    <div
+      className="relative mx-auto mt-14 w-full max-w-5xl xl:max-w-6xl 2xl:max-w-[1240px] animate-fade-in-up"
+      style={{ animationDelay: "320ms" }}
+    >
       {/* Outer ambient glow */}
       <div className="pointer-events-none absolute -inset-1 rounded-3xl bg-[image:var(--gradient-sunset)] opacity-20 blur-2xl transition-opacity duration-500 animate-glow-pulse" />
 
@@ -120,18 +123,37 @@ export function HeroCanvas() {
               </div>
               <pre className="overflow-x-auto text-[11px] sm:text-xs leading-relaxed">
                 <code>
-                  <span className="text-purple-400">import</span> &#123; createServerFn &#125; <span className="text-purple-400">from</span> <span className="text-emerald-300">"@tanstack/start"</span>;<br />
-                  <span className="text-purple-400">import</span> &#123; db &#125; <span className="text-purple-400">from</span> <span className="text-emerald-300">"@/lib/supabase"</span>;<br />
+                  <span className="text-purple-400">import</span> &#123; createServerFn &#125;{" "}
+                  <span className="text-purple-400">from</span>{" "}
+                  <span className="text-emerald-300">"@tanstack/start"</span>;<br />
+                  <span className="text-purple-400">import</span> &#123; db &#125;{" "}
+                  <span className="text-purple-400">from</span>{" "}
+                  <span className="text-emerald-300">"@/lib/supabase"</span>;<br />
                   <br />
-                  <span className="text-neutral-400">// Ultra-fast zero-latency Edge API</span><br />
-                  <span className="text-blue-400">export const</span> <span className="text-amber-300">getProjectStats</span> = <span className="text-blue-400">createServerFn</span>()<br />
-                  &nbsp;&nbsp;.<span className="text-amber-300">handler</span>(<span className="text-blue-400">async</span> () =&gt; &#123;<br />
-                  &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-purple-400">return</span> &#123;<br />
-                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;status: <span className="text-emerald-300">"production_ready"</span>,<br />
-                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;performance: <span className="text-amber-400">99</span>,<br />
-                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lcp: <span className="text-emerald-300">"0.38s"</span>,<br />
-                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;payments: [<span className="text-emerald-300">"bKash"</span>, <span className="text-emerald-300">"Stripe"</span>, <span className="text-emerald-300">"Nagad"</span>],<br />
-                  &nbsp;&nbsp;&nbsp;&nbsp;&#125;;<br />
+                  <span className="text-neutral-400">// Ultra-fast zero-latency Edge API</span>
+                  <br />
+                  <span className="text-blue-400">export const</span>{" "}
+                  <span className="text-amber-300">getProjectStats</span> ={" "}
+                  <span className="text-blue-400">createServerFn</span>()
+                  <br />
+                  &nbsp;&nbsp;.<span className="text-amber-300">handler</span>(
+                  <span className="text-blue-400">async</span> () =&gt; &#123;
+                  <br />
+                  &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-purple-400">return</span> &#123;
+                  <br />
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;status:{" "}
+                  <span className="text-emerald-300">"production_ready"</span>,<br />
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;performance:{" "}
+                  <span className="text-amber-400">99</span>,<br />
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lcp:{" "}
+                  <span className="text-emerald-300">"0.38s"</span>,<br />
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;payments: [
+                  <span className="text-emerald-300">"bKash"</span>,{" "}
+                  <span className="text-emerald-300">"Stripe"</span>,{" "}
+                  <span className="text-emerald-300">"Nagad"</span>],
+                  <br />
+                  &nbsp;&nbsp;&nbsp;&nbsp;&#125;;
+                  <br />
                   &nbsp;&nbsp;&#125;);
                 </code>
               </pre>
@@ -147,7 +169,9 @@ export function HeroCanvas() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Gauge className="h-5 w-5 text-primary" />
-                    <span className="text-sm font-semibold text-foreground">Google PageSpeed Audit</span>
+                    <span className="text-sm font-semibold text-foreground">
+                      Google PageSpeed Audit
+                    </span>
                   </div>
                   <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                     Grade A+
@@ -157,15 +181,21 @@ export function HeroCanvas() {
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   <div className="rounded-lg border border-border/60 bg-card p-3">
                     <p className="text-[11px] text-muted-foreground">Mobile Performance</p>
-                    <p className="mt-1 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">99<span className="text-sm font-normal text-muted-foreground">/100</span></p>
+                    <p className="mt-1 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                      99<span className="text-sm font-normal text-muted-foreground">/100</span>
+                    </p>
                   </div>
                   <div className="rounded-lg border border-border/60 bg-card p-3">
                     <p className="text-[11px] text-muted-foreground">Largest Contentful Paint</p>
-                    <p className="mt-1 font-display text-2xl font-bold text-foreground">0.3<span className="text-sm font-normal text-muted-foreground">s</span></p>
+                    <p className="mt-1 font-display text-2xl font-bold text-foreground">
+                      0.3<span className="text-sm font-normal text-muted-foreground">s</span>
+                    </p>
                   </div>
                   <div className="rounded-lg border border-border/60 bg-card p-3">
                     <p className="text-[11px] text-muted-foreground">SEO Indexability</p>
-                    <p className="mt-1 font-display text-2xl font-bold text-foreground">100<span className="text-sm font-normal text-muted-foreground">%</span></p>
+                    <p className="mt-1 font-display text-2xl font-bold text-foreground">
+                      100<span className="text-sm font-normal text-muted-foreground">%</span>
+                    </p>
                   </div>
                   <div className="rounded-lg border border-border/60 bg-card p-3">
                     <p className="text-[11px] text-muted-foreground">Cumulative Layout Shift</p>
@@ -225,12 +255,18 @@ export function HeroCanvas() {
 
                 <div className="mt-4 rounded-lg border border-border/80 bg-background/80 p-3">
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-medium text-muted-foreground">Clean SEO URL Output:</p>
+                    <p className="text-[11px] font-medium text-muted-foreground">
+                      Clean SEO URL Output:
+                    </p>
                     <button
                       onClick={handleCopy}
                       className="inline-flex items-center gap-1 rounded bg-accent px-2 py-0.5 text-[10px] font-semibold text-foreground hover:text-primary transition-colors"
                     >
-                      {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                      {copied ? (
+                        <Check className="h-3 w-3 text-emerald-500" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )}
                       {copied ? "Copied" : "Copy"}
                     </button>
                   </div>
@@ -242,7 +278,8 @@ export function HeroCanvas() {
 
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4">
                 <span className="text-xs text-muted-foreground">
-                  + 8 more instant utilities: Image Compressor, BG Remover, QR Generator, Color Palette...
+                  + 8 more instant utilities: Image Compressor, BG Remover, QR Generator, Color
+                  Palette...
                 </span>
                 <Link
                   to="/tools"
@@ -256,10 +293,30 @@ export function HeroCanvas() {
             {/* Quick Tool Showcase Grid with Digital Art */}
             <div className="grid grid-cols-2 gap-3 lg:col-span-5">
               {[
-                { title: "Invoice Generator", desc: "PDF invoices with auto calculation", to: "/tools/invoice-generator", slug: "invoice-generator" },
-                { title: "Signature Pad", desc: "Transparent digital signatures", to: "/tools/signature-pad", slug: "signature-pad" },
-                { title: "PDF Merger", desc: "Combine & split PDFs offline", to: "/tools/pdf-tools", slug: "pdf-tools" },
-                { title: "Photo Enhancer", desc: "Sharpen & upscale low-res photos", to: "/tools/photo-enhancer", slug: "photo-enhancer" },
+                {
+                  title: "Invoice Generator",
+                  desc: "PDF invoices with auto calculation",
+                  to: "/tools/invoice-generator",
+                  slug: "invoice-generator",
+                },
+                {
+                  title: "Signature Pad",
+                  desc: "Transparent digital signatures",
+                  to: "/tools/signature-pad",
+                  slug: "signature-pad",
+                },
+                {
+                  title: "PDF Merger",
+                  desc: "Combine & split PDFs offline",
+                  to: "/tools/pdf-tools",
+                  slug: "pdf-tools",
+                },
+                {
+                  title: "Photo Enhancer",
+                  desc: "Sharpen & upscale low-res photos",
+                  to: "/tools/photo-enhancer",
+                  slug: "photo-enhancer",
+                },
               ].map((tool) => (
                 <Link
                   key={tool.title}
@@ -271,7 +328,9 @@ export function HeroCanvas() {
                     <p className="font-display text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
                       {tool.title}
                     </p>
-                    <p className="mt-0.5 text-[10px] text-muted-foreground line-clamp-1">{tool.desc}</p>
+                    <p className="mt-0.5 text-[10px] text-muted-foreground line-clamp-1">
+                      {tool.desc}
+                    </p>
                   </div>
                 </Link>
               ))}
@@ -287,21 +346,33 @@ export function HeroCanvas() {
                 title: "Startup Pitch Deck Kit",
                 category: "Templates",
                 price: "৳ 4,500",
-                features: ["20+ Investor-Ready Slides", "Figma & PPT Files", "Pitch Script Included"],
+                features: [
+                  "20+ Investor-Ready Slides",
+                  "Figma & PPT Files",
+                  "Pitch Script Included",
+                ],
                 badge: "Bestseller",
               },
               {
                 title: "100 AI Prompt Library",
                 category: "AI Prompts",
                 price: "৳ 2,490",
-                features: ["ChatGPT & Claude Optimized", "Marketing, Code & Copy", "Weekly New Updates"],
+                features: [
+                  "ChatGPT & Claude Optimized",
+                  "Marketing, Code & Copy",
+                  "Weekly New Updates",
+                ],
                 badge: "Hot Deal",
               },
               {
                 title: "React Boilerplate Pro",
                 category: "Full-Stack Script",
                 price: "৳ 5,900",
-                features: ["TanStack Router + Vite", "Supabase Auth & DB Ready", "Tailwind v4 UI Kit"],
+                features: [
+                  "TanStack Router + Vite",
+                  "Supabase Auth & DB Ready",
+                  "Tailwind v4 UI Kit",
+                ],
                 badge: "Featured",
               },
             ].map((prod) => (
@@ -318,7 +389,9 @@ export function HeroCanvas() {
                       {prod.badge}
                     </span>
                   </div>
-                  <h4 className="mt-2 font-display text-base font-semibold text-foreground">{prod.title}</h4>
+                  <h4 className="mt-2 font-display text-base font-semibold text-foreground">
+                    {prod.title}
+                  </h4>
                   <p className="mt-2 gradient-text font-display text-xl font-bold">{prod.price}</p>
                   <ul className="mt-4 space-y-1.5 text-xs text-muted-foreground">
                     {prod.features.map((f) => (

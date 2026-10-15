@@ -8,6 +8,7 @@ import { servicesCollection } from "./collections/services";
 import { portfolioCollection } from "./collections/portfolio";
 import { pricingAddonsCollection, pricingTiersCollection } from "./collections/pricing";
 import { faqsCollection } from "./collections/faqs";
+import { toolsCollection } from "./collections/tools";
 
 // Everything the admin can edit. Add a definition here and it appears in the admin automatically.
 
@@ -28,6 +29,7 @@ export const COLLECTION_DEFS: CollectionDef<any>[] = [
   pricingTiersCollection,
   pricingAddonsCollection,
   faqsCollection,
+  toolsCollection,
 ];
 
 export function getCollectionDef(key: string) {

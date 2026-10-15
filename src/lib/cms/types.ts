@@ -49,6 +49,9 @@ export interface CollectionDef<T = CmsData> {
   titleField: string;
   subtitleField?: string;
   imageField?: string;
+  /** Set false for content backed by code (e.g. tools) where admins can't add or delete items. */
+  allowCreate?: boolean;
+  allowDelete?: boolean;
   /** Public URL of an item, for "View on site" links. */
   viewPath?: (slug: string) => string;
   fields: Field[];

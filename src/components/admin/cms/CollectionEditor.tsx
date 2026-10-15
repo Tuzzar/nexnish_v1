@@ -173,9 +173,11 @@ export function CollectionEditor({ def }: { def: CollectionDef<any> }) {
         title={def.label}
         description={def.description}
         actions={
-          <Button onClick={openNew}>
-            <Plus /> New {def.singular.toLowerCase()}
-          </Button>
+          def.allowCreate !== false && (
+            <Button onClick={openNew}>
+              <Plus /> New {def.singular.toLowerCase()}
+            </Button>
+          )
         }
       />
 
@@ -305,16 +307,19 @@ export function CollectionEditor({ def }: { def: CollectionDef<any> }) {
                   <Button size="icon" variant="ghost" onClick={() => openEdit(e)} aria-label="Edit">
                     <Pencil />
                   </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    onClick={() =>
-                      confirm(`Delete "${title}"? This can't be undone.`) && deleteMut.mutate(e.id)
-                    }
-                    aria-label="Delete"
-                  >
-                    <Trash2 className="text-red-600" />
-                  </Button>
+                  {def.allowDelete !== false && (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() =>
+                        confirm(`Delete "${title}"? This can't be undone.`) &&
+                        deleteMut.mutate(e.id)
+                      }
+                      aria-label="Delete"
+                    >
+                      <Trash2 className="text-red-600" />
+                    </Button>
+                  )}
                 </div>
               </li>
             );
@@ -355,6 +360,8 @@ export function CollectionEditor({ def }: { def: CollectionDef<any> }) {
                 <Label htmlFor="cms-slug">URL slug</Label>
                 <Input
                   id="cms-slug"
+                  readOnly={def.allowCreate === false}
+                  className={def.allowCreate === false ? "bg-muted/40" : undefined}
                   value={draft.slug}
                   onChange={(e) =>
                     setDraft((d) => d && { ...d, slug: e.target.value, slugTouched: true })

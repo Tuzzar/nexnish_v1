@@ -41,7 +41,10 @@ export function UserMenu() {
       />
       <Icon className={`relative h-4 w-4 ${signedIn ? "text-primary-foreground" : ""}`} />
       {signedIn && (
-        <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-background" aria-hidden />
+        <span
+          className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-background"
+          aria-hidden
+        />
       )}
     </Link>
   );

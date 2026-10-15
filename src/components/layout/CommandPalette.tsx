@@ -10,7 +10,6 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { Package, Search } from "lucide-react";
-import { TOOLS } from "@/lib/tools";
 import { useCms } from "@/lib/cms/context";
 import { CmsIcon } from "@/components/cms/CmsIcon";
 import { useQuery } from "@tanstack/react-query";
@@ -54,8 +53,8 @@ export function CommandPalette() {
     navigate({ to });
   };
 
-  const tools = useMemo(() => TOOLS, []);
   const cms = useCms();
+  const tools = cms.tools;
   const products = useMemo(() => cms.products.slice(0, 8), [cms.products]);
   const services = useMemo(() => cms.services.slice(0, 8), [cms.services]);
   // Real posts from the database, fetched only once the palette is opened.
