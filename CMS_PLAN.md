@@ -30,7 +30,7 @@ Status: ⬜ todo · 🟨 in progress · ✅ done
 - Services: title, price, duration, category, icon, features, deliverables, FAQ, related projects
 - সব public page (list, detail, home, search) CMS থেকে
 
-## Phase 3 — Portfolio, Pricing, FAQ ⬜
+## Phase 3 — Portfolio, Pricing, FAQ ✅
 - Portfolio projects + case study + screenshot upload
 - Pricing tiers, add-ons, pricing FAQ
 - FAQ page + Homepage FAQ

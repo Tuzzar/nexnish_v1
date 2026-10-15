@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { HelpCircle, Search, MessageCircle } from "lucide-react";
 import { useMemo, useState } from "react";
+import { cmsFromMatches, useCms } from "@/lib/cms/context";
+import { groupFaqs } from "@/lib/cms/collections/faqs";
 import {
   breadcrumbLd,
   faqLd,
@@ -10,101 +12,8 @@ import {
   SITE_URL,
 } from "@/lib/seo/jsonld";
 
-type FaqItem = { q: string; a: string };
-type FaqGroup = { category: string; items: FaqItem[] };
-
-const FAQ_GROUPS: FaqGroup[] = [
-  {
-    category: "General",
-    items: [
-      {
-        q: "What is NexNish?",
-        a: "NexNish is a studio and platform offering digital products, web services, and free tools for creators, founders, and small businesses.",
-      },
-      {
-        q: "Where are you based?",
-        a: "We work remotely with clients worldwide. Our core team is based in Bangladesh, so we're comfortable delivering in both English and Bangla.",
-      },
-      {
-        q: "How can I contact you?",
-        a: "Use the Contact page, WhatsApp widget in the bottom-right, or email us — we usually reply within one business day.",
-      },
-    ],
-  },
-  {
-    category: "Services & Pricing",
-    items: [
-      {
-        q: "How does pricing work?",
-        a: "Every project is scoped after a short discovery call. Our Pricing page shows starter tiers; final quotes depend on scope, integrations, and timeline.",
-      },
-      {
-        q: "Do you offer monthly care plans?",
-        a: "Yes. Monthly plans cover hosting checks, small edits, security updates, and performance monitoring. You can cancel anytime.",
-      },
-      {
-        q: "What is your typical turnaround?",
-        a: "Landing pages: 5–10 days. Full marketing sites: 2–4 weeks. E-commerce & custom apps: 4–8 weeks depending on scope.",
-      },
-      {
-        q: "How do payments work?",
-        a: "One-time projects are 50% upfront and 50% on delivery. Monthly plans are billed at the start of each cycle.",
-      },
-    ],
-  },
-  {
-    category: "Products",
-    items: [
-      {
-        q: "Are the digital products licensed for commercial use?",
-        a: "Yes — every product includes a commercial license for a single end-product unless the listing says otherwise.",
-      },
-      {
-        q: "Do you offer refunds?",
-        a: "Because digital products are delivered instantly, we don't offer refunds once a file has been downloaded. Reach out if something isn't working — we'll make it right. Full details are on our Refund Policy page.",
-      },
-      {
-        q: "Will I get updates after purchase?",
-        a: "Yes. All products include free updates for the version you purchased, delivered to the same email.",
-      },
-    ],
-  },
-  {
-    category: "Tools",
-    items: [
-      {
-        q: "Are the tools free?",
-        a: "All tools listed under /tools are 100% free with no signup. Image compression, format conversion, background removal, and more run right in your browser.",
-      },
-      {
-        q: "Do you store my uploaded files?",
-        a: "No. Tools like the Image Compressor, Converter, and Background Remover process files entirely in your browser — nothing is uploaded to our servers.",
-      },
-      {
-        q: "Can I request a new tool?",
-        a: "Absolutely — send us a message on the Contact page with the tool you'd like to see and how you'd use it.",
-      },
-    ],
-  },
-  {
-    category: "Account & Support",
-    items: [
-      {
-        q: "Do I need an account to buy products or use tools?",
-        a: "Tools are open to everyone. For product purchases, we send delivery to your email — an account isn't required.",
-      },
-      {
-        q: "How do I get support?",
-        a: "Email us or use the WhatsApp widget. Priority support is included in Growth and Scale tiers.",
-      },
-    ],
-  },
-];
-
-const ALL_ITEMS = FAQ_GROUPS.flatMap((g) => g.items);
-
 export const Route = createFileRoute("/faq")({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { title: "FAQ — Frequently Asked Questions | NexNish" },
       {
@@ -134,13 +43,15 @@ export const Route = createFileRoute("/faq")({
           { name: "FAQ", path: "/faq" },
         ]),
       ),
-      jsonLdScript(faqLd(ALL_ITEMS)),
+      jsonLdScript(faqLd(groupFaqs(cmsFromMatches(matches).faqs, "faq").flatMap((g) => g.items))),
     ],
   }),
   component: FaqPage,
 });
 
 function FaqPage() {
+  const { faqs } = useCms();
+  const FAQ_GROUPS = useMemo(() => groupFaqs(faqs, "faq"), [faqs]);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<string>("All");
 
@@ -150,12 +61,11 @@ function FaqPage() {
       ...g,
       items: g.items.filter((it) => {
         const matchesCat = active === "All" || g.category === active;
-        const matchesQ =
-          !q || it.q.toLowerCase().includes(q) || it.a.toLowerCase().includes(q);
+        const matchesQ = !q || it.q.toLowerCase().includes(q) || it.a.toLowerCase().includes(q);
         return matchesCat && matchesQ;
       }),
     })).filter((g) => g.items.length > 0);
-  }, [query, active]);
+  }, [query, active, FAQ_GROUPS]);
 
   const categories = ["All", ...FAQ_GROUPS.map((g) => g.category)];
   const totalMatches = filtered.reduce((n, g) => n + g.items.length, 0);
@@ -171,8 +81,8 @@ function FaqPage() {
           Frequently asked <span className="gradient-text">questions</span>
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
-          Quick answers about our services, products, tools, and how we work.
-          Can't find what you're looking for? Just message us.
+          Quick answers about our services, products, tools, and how we work. Can't find what you're
+          looking for? Just message us.
         </p>
 
         {/* Search */}
@@ -225,9 +135,7 @@ function FaqPage() {
         {filtered.map((group) => (
           <section key={group.category}>
             <div className="mb-4 flex items-center gap-3">
-              <h2 className="font-display text-lg font-bold sm:text-xl">
-                {group.category}
-              </h2>
+              <h2 className="font-display text-lg font-bold sm:text-xl">{group.category}</h2>
               <span className="text-xs text-muted-foreground">
                 {group.items.length} {group.items.length === 1 ? "answer" : "answers"}
               </span>
@@ -244,9 +152,7 @@ function FaqPage() {
                       +
                     </span>
                   </summary>
-                  <p className="mt-2 pl-6 text-sm leading-relaxed text-muted-foreground">
-                    {it.a}
-                  </p>
+                  <p className="mt-2 pl-6 text-sm leading-relaxed text-muted-foreground">{it.a}</p>
                 </details>
               ))}
             </div>
@@ -263,9 +169,7 @@ function FaqPage() {
       {/* CTA */}
       <section className="mt-16 overflow-hidden rounded-3xl border border-border bg-[image:var(--gradient-sunset)] p-8 text-center text-primary-foreground sm:p-12">
         <MessageCircle className="mx-auto h-8 w-8 opacity-90" />
-        <h2 className="mt-3 font-display text-2xl font-bold sm:text-3xl">
-          Still have questions?
-        </h2>
+        <h2 className="mt-3 font-display text-2xl font-bold sm:text-3xl">Still have questions?</h2>
         <p className="mx-auto mt-3 max-w-xl text-sm opacity-90">
           Send us a message and we'll get back within one business day.
         </p>

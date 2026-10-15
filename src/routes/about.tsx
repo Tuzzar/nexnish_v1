@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { TOOLS } from "@/lib/tools";
 import { useCms } from "@/lib/cms/context";
-import { PORTFOLIO } from "@/lib/portfolio";
 import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
 export const Route = createFileRoute("/about")({
@@ -42,7 +41,7 @@ export const Route = createFileRoute("/about")({
 });
 
 function AboutPage() {
-  const { services } = useCms();
+  const { services, portfolio: PORTFOLIO } = useCms();
   const { t } = useI18n();
   return (
     <>

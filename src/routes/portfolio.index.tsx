@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { PORTFOLIO, PORTFOLIO_CATEGORIES, type PortfolioCategory } from "@/lib/portfolio";
+import { useCms } from "@/lib/cms/context";
 import { ArrowRight, Briefcase, ExternalLink, Rocket } from "lucide-react";
 import { AnimatedCounter } from "@/components/util/AnimatedCounter";
 import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
@@ -43,9 +43,17 @@ export const Route = createFileRoute("/portfolio/")({
   component: PortfolioPage,
 });
 
-type Filter = PortfolioCategory | "All";
+type Filter = string;
 
 function PortfolioPage() {
+  const { portfolio: PORTFOLIO } = useCms();
+  const PORTFOLIO_CATEGORIES = useMemo(
+    () => [
+      { key: "All", label: "All" },
+      ...[...new Set(PORTFOLIO.map((p) => p.category))].map((c) => ({ key: c, label: c })),
+    ],
+    [PORTFOLIO],
+  );
   const [filter, setFilter] = useState<Filter>("All");
   const [query, setQuery] = useState("");
 
@@ -61,7 +69,7 @@ function PortfolioPage() {
         p.tags.some((t) => t.toLowerCase().includes(q));
       return matchesCat && matchesQ;
     });
-  }, [filter, query]);
+  }, [filter, query, PORTFOLIO]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
@@ -175,14 +183,18 @@ function PortfolioPage() {
                 </div>
 
                 <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-4">
-                  <a
-                    href={p.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="relative z-10 inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary"
-                  >
-                    Live site <ExternalLink className="h-3 w-3" />
-                  </a>
+                  {p.liveUrl ? (
+                    <a
+                      href={p.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="relative z-10 inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary"
+                    >
+                      Live site <ExternalLink className="h-3 w-3" />
+                    </a>
+                  ) : (
+                    <span />
+                  )}
                   <Link
                     to="/portfolio/$slug"
                     params={{ slug: p.slug }}

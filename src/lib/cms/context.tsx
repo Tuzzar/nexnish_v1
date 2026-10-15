@@ -4,6 +4,15 @@ import { normalize, SETTINGS_COLLECTION, type CollectionDef, type SettingsDef } 
 import { contactSettings, type ContactSettings } from "./settings";
 import { productsCollection, type CmsProduct } from "./collections/products";
 import { servicesCollection, type CmsService } from "./collections/services";
+import { portfolioCollection, toPortfolioItem } from "./collections/portfolio";
+import type { PortfolioItem } from "@/lib/portfolio";
+import {
+  pricingAddonsCollection,
+  pricingTiersCollection,
+  type CmsPricingAddon,
+  type CmsPricingTier,
+} from "./collections/pricing";
+import { faqsCollection, type CmsFaq } from "./collections/faqs";
 
 export const EMPTY_SNAPSHOT: CmsSnapshot = { ok: false, rows: {} };
 
@@ -30,6 +39,10 @@ export interface CmsContent {
   contact: ContactSettings;
   products: WithSlug<CmsProduct>[];
   services: WithSlug<CmsService>[];
+  portfolio: PortfolioItem[];
+  pricingTiers: WithSlug<CmsPricingTier>[];
+  pricingAddons: WithSlug<CmsPricingAddon>[];
+  faqs: WithSlug<CmsFaq>[];
 }
 
 export function resolveCms(snapshot: CmsSnapshot): CmsContent {
@@ -37,6 +50,10 @@ export function resolveCms(snapshot: CmsSnapshot): CmsContent {
     contact: resolveSettings(contactSettings, snapshot),
     products: resolveCollection(productsCollection, snapshot),
     services: resolveCollection(servicesCollection, snapshot),
+    portfolio: resolveCollection(portfolioCollection, snapshot).map(toPortfolioItem),
+    pricingTiers: resolveCollection(pricingTiersCollection, snapshot),
+    pricingAddons: resolveCollection(pricingAddonsCollection, snapshot),
+    faqs: resolveCollection(faqsCollection, snapshot),
   };
 }
 

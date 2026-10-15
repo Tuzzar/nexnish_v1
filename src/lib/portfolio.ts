@@ -1,6 +1,6 @@
 // Real client projects — mirrored from https://ibrahimkholilullah.com/projects
 
-export type PortfolioCategory = "E-commerce" | "Education" | "Art Studio" | "Portfolio" | "Agency";
+export type PortfolioCategory = string;
 
 export interface CaseStudy {
   overview: string;
@@ -23,6 +23,8 @@ export interface PortfolioItem {
   image: string;
   gradient: string;
   caseStudy?: CaseStudy;
+  /** Shown in the homepage "Recent work" section. */
+  featured?: boolean;
 }
 
 export const PORTFOLIO_CATEGORIES: { key: PortfolioCategory | "All"; label: string }[] = [

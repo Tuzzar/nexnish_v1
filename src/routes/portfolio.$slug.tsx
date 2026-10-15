@@ -13,13 +13,17 @@ import {
   UserCheck,
   type LucideIcon,
 } from "lucide-react";
-import { PORTFOLIO, type PortfolioItem } from "@/lib/portfolio";
+import { cmsFromSnapshot, useCms } from "@/lib/cms/context";
+import { cmsQueryOptions } from "@/lib/cms/query";
 import { breadcrumbLd, jsonLdScript, ogImageMeta, ogImageUrl, SITE_URL } from "@/lib/seo/jsonld";
 import { metaDescription } from "@/lib/seo/meta";
 
 export const Route = createFileRoute("/portfolio/$slug")({
-  loader: ({ params }) => {
-    const project = PORTFOLIO.find((p) => p.slug === params.slug);
+  loader: async ({ params, context }) => {
+    const { portfolio } = cmsFromSnapshot(
+      await context.queryClient.ensureQueryData(cmsQueryOptions),
+    );
+    const project = portfolio.find((p) => p.slug === params.slug);
     if (!project) throw notFound();
     return { project };
   },
@@ -78,7 +82,8 @@ export const Route = createFileRoute("/portfolio/$slug")({
 });
 
 function CaseStudyPage() {
-  const { project: p } = Route.useLoaderData() as { project: PortfolioItem };
+  const { portfolio: PORTFOLIO } = useCms();
+  const { project: p } = Route.useLoaderData();
   const cs = p.caseStudy;
 
   const idx = PORTFOLIO.findIndex((x) => x.slug === p.slug);
@@ -156,7 +161,7 @@ function CaseStudyPage() {
           label={cs ? "Our role" : "Project"}
           value={cs?.role ?? p.tags.join(" · ")}
         />
-        <MetaItem icon={Globe} label="Live site" value={new URL(p.liveUrl).host} />
+        <MetaItem icon={Globe} label="Live site" value={siteHost(p.liveUrl)} />
       </div>
 
       {!cs ? (
@@ -306,4 +311,13 @@ function Section({
       {children}
     </section>
   );
+}
+
+/** "https://example.com/en" → "example.com"; tolerates empty or malformed URLs. */
+function siteHost(url: string) {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url || "—";
+  }
 }

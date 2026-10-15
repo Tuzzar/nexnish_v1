@@ -13,7 +13,6 @@ import {
 import { cmsFromSnapshot, useCms, useContact } from "@/lib/cms/context";
 import { cmsQueryOptions } from "@/lib/cms/query";
 import { CmsIcon } from "@/components/cms/CmsIcon";
-import { PORTFOLIO } from "@/lib/portfolio";
 import {
   breadcrumbLd,
   faqLd,
@@ -111,7 +110,7 @@ const PROCESS = [
 
 function ServicePage() {
   const { whatsappLink } = useContact();
-  const { services } = useCms();
+  const { services, portfolio: PORTFOLIO } = useCms();
   const { service: s } = Route.useLoaderData();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const quoteMessage = `Hi NexNish, I'm interested in your ${s.title} service. Can we discuss my project?`;

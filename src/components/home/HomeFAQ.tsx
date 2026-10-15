@@ -2,53 +2,20 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, HelpCircle, ArrowRight, MessageSquare } from "lucide-react";
 import { Section, SectionHeader } from "./Section";
-import { useContact } from "@/lib/cms/context";
-
-interface FAQItem {
-  q: string;
-  a: string;
-  category: "Services" | "Pricing" | "Tools";
-}
-
-const FAQS: FAQItem[] = [
-  {
-    q: "How fast can NexNish build and launch my website or SaaS?",
-    a: "Standard landing pages take 3–5 business days, business websites take 7–10 days, and custom full-stack web applications take 2–3 weeks. Because we build on modern, modular architectures (React 19 + TanStack), we move faster than traditional agencies without cutting corners.",
-    category: "Services",
-  },
-  {
-    q: "Do I get 100% full ownership of the code and design files?",
-    a: "Yes, absolutely. Upon final project sign-off, we transfer the complete GitHub repository, Figma design tokens, and production environment access to you. There are zero proprietary lock-ins or hidden recurring license fees.",
-    category: "Services",
-  },
-  {
-    q: "Can you integrate local Bangladeshi payment gateways like bKash, Nagad, and Rocket?",
-    a: "Yes! We specialize in unified checkouts that support both local Bangladeshi payment methods (bKash Merchant API, Nagad Gateway, Rocket, Upay) as well as global cards via Stripe. All integrations include automated webhook callbacks, idempotent order writes, and instant confirmation SMS hooks.",
-    category: "Pricing",
-  },
-  {
-    q: "What kind of support is included after the project is launched?",
-    a: "Every project includes a 30-day dedicated post-launch support period where any unexpected bugs, alignment issues, or deployment questions are resolved free of charge. We also provide optional monthly maintenance plans for ongoing feature roadmaps.",
-    category: "Pricing",
-  },
-  {
-    q: "How do your free browser tools guarantee 100% privacy?",
-    a: "All of our free tools (Image Compressor, Passport Photo Maker, AI Photo Enhancer, QR Generator, Slug Generator, etc.) run entirely on your device via client-side WebAssembly, Canvas API, and Web Workers. Zero bytes of your photos or text are ever uploaded to our servers.",
-    category: "Tools",
-  },
-  {
-    q: "Can I start with a simple landing page and upgrade to e-commerce later?",
-    a: "Yes. Our codebase architecture is completely modular. You can launch with a lean marketing landing page today, and seamlessly plug in an online catalog, user accounts, and payment checkouts whenever your business is ready.",
-    category: "Services",
-  },
-];
+import { useCms, useContact } from "@/lib/cms/context";
 
 export function HomeFAQ() {
   const { whatsappLink } = useContact();
   const [openIdx, setOpenIdx] = useState<number | null>(0);
-  const [filter, setFilter] = useState<"All" | "Services" | "Pricing" | "Tools">("All");
+  const { faqs } = useCms();
+  const [filter, setFilter] = useState<string>("All");
 
+  const FAQS = faqs
+    .filter((f) => f.placement === "home")
+    .map((f) => ({ q: f.question, a: f.answer, category: f.category.trim() || "General" }));
+  const tabs = ["All", ...new Set(FAQS.map((f) => f.category))];
   const filteredFaqs = FAQS.filter((item) => filter === "All" || item.category === filter);
+  if (!FAQS.length) return null;
 
   return (
     <Section className="bg-surface/20">
@@ -56,7 +23,7 @@ export function HomeFAQ() {
 
       {/* Filter Tabs */}
       <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
-        {(["All", "Services", "Pricing", "Tools"] as const).map((cat) => (
+        {tabs.map((cat) => (
           <button
             key={cat}
             onClick={() => setFilter(cat)}

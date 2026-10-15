@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ShieldCheck, Star, Rocket, Crown, HelpCircle } from "lucide-react";
+import { Check, ShieldCheck, HelpCircle } from "lucide-react";
+import { useCms } from "@/lib/cms/context";
+import { getIcon } from "@/lib/cms/icons";
 import { useState } from "react";
 import { breadcrumbLd, jsonLdScript, ogImageUrl, ogImageMeta, SITE_URL } from "@/lib/seo/jsonld";
 
@@ -41,104 +43,11 @@ export const Route = createFileRoute("/pricing")({
 
 type Billing = "onetime" | "monthly";
 
-type Tier = {
-  name: string;
-  icon: typeof Star;
-  tagline: string;
-  price: { onetime: number; monthly: number };
-  cta: string;
-  highlight?: boolean;
-  features: string[];
-  notIncluded?: string[];
-};
-
-const TIERS: Tier[] = [
-  {
-    name: "Starter",
-    icon: Star,
-    tagline: "Perfect for a high-converting landing page or lean brand launch.",
-    price: { onetime: 18500, monthly: 3500 },
-    cta: "Start with Starter",
-    features: [
-      "1 bespoke responsive landing page",
-      "Mobile-first edge performance",
-      "Advanced on-page SEO & Schema",
-      "Contact form + WhatsApp direct hook",
-      "2 rounds of revisions",
-      "Delivery in 3–5 days",
-    ],
-    notIncluded: ["CMS / blog", "E-commerce", "Ongoing maintenance"],
-  },
-  {
-    name: "Growth",
-    icon: Rocket,
-    tagline: "Full multi-page site with custom UI, SEO and CMS ready to convert.",
-    price: { onetime: 45000, monthly: 8500 },
-    highlight: true,
-    cta: "Choose Growth",
-    features: [
-      "Up to 6 custom pages",
-      "Custom UI + bespoke brand tokens",
-      "Advanced SEO + automated sitemap",
-      "Blog / CMS edge integration",
-      "Analytics + Google Search Console",
-      "3 rounds of revisions",
-      "Delivery in 1–2 weeks",
-      "30 days free dedicated support",
-    ],
-  },
-  {
-    name: "Scale",
-    icon: Crown,
-    tagline: "E-commerce, dashboards or complex full-stack web applications.",
-    price: { onetime: 95000, monthly: 18000 },
-    cta: "Talk about Scale",
-    features: [
-      "Unlimited pages architecture",
-      "E-commerce or SaaS dashboard",
-      "Auth, Supabase DB, bKash & Stripe",
-      "99+ Core Web Vitals performance",
-      "Priority 24/7 WhatsApp channel",
-      "Unlimited revisions (scoped)",
-      "Delivery in 2–4 weeks",
-      "90 days free dedicated support",
-    ],
-  },
-];
-
-const ADDONS = [
-  { name: "Extra custom page", price: 3500 },
-  { name: "Logo & full brand kit", price: 8500 },
-  { name: "Copywriting (per page)", price: 2500 },
-  { name: "Bangla + English (i18n)", price: 6000 },
-  { name: "Migration from old platform", price: 7500 },
-  { name: "Monthly maintenance & SLA", price: 5000 },
-];
-
-const FAQ = [
-  {
-    q: "Do you take partial payment?",
-    a: "Yes — 50% upfront to start, 50% on delivery. For monthly plans we bill on the same date each month.",
-  },
-  {
-    q: "Which payment methods do you accept?",
-    a: "bKash, Nagad, Rocket, bank transfer for Bangladesh. Stripe / PayPal / Wise for international clients.",
-  },
-  {
-    q: "Can I upgrade later?",
-    a: "Absolutely. You only pay the difference — no penalty, no re-doing work.",
-  },
-  {
-    q: "What if I don't like the result?",
-    a: "Every plan includes revisions. If we still can't land it, you get a refund on the undelivered work.",
-  },
-  {
-    q: "Do you offer discounts for students or startups?",
-    a: "Yes — reach out via contact and mention your project. Case-by-case, no automatic coupon.",
-  },
-];
-
 function PricingPage() {
+  const { pricingTiers: TIERS, pricingAddons: ADDONS, faqs } = useCms();
+  const FAQ = faqs
+    .filter((f) => f.placement === "pricing")
+    .map((f) => ({ q: f.question, a: f.answer }));
   const [billing, setBilling] = useState<Billing>("onetime");
 
   return (
@@ -172,18 +81,22 @@ function PricingPage() {
           ))}
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          {billing === "monthly" ? "Care plan billed monthly, cancel anytime." : "One-time project fee, 50% upfront."}
+          {billing === "monthly"
+            ? "Care plan billed monthly, cancel anytime."
+            : "One-time project fee, 50% upfront."}
         </p>
       </header>
 
       {/* Tiers */}
-      <div className="mt-14 grid gap-6 lg:grid-cols-3">
+      <div
+        className={`mt-14 grid gap-6 ${TIERS.length === 2 ? "md:grid-cols-2" : TIERS.length >= 4 ? "md:grid-cols-2 xl:grid-cols-4" : "lg:grid-cols-3"}`}
+      >
         {TIERS.map((t) => {
-          const Icon = t.icon;
-          const price = billing === "monthly" ? t.price.monthly : t.price.onetime;
+          const Icon = getIcon(t.icon);
+          const price = billing === "monthly" ? t.priceMonthly : t.priceOnetime;
           return (
             <article
-              key={t.name}
+              key={t.slug}
               className={`relative flex flex-col rounded-3xl border p-7 transition-all ${
                 t.highlight
                   ? "border-primary/60 bg-card shadow-elevated lg:-translate-y-2"
@@ -202,7 +115,9 @@ function PricingPage() {
               <p className="mt-1 text-sm text-muted-foreground">{t.tagline}</p>
 
               <div className="mt-6 flex items-baseline gap-1">
-                <span className="gradient-text font-display text-4xl font-bold">৳ {price.toLocaleString()}</span>
+                <span className="gradient-text font-display text-4xl font-bold">
+                  ৳ {price.toLocaleString()}
+                </span>
                 <span className="text-sm text-muted-foreground">
                   {billing === "monthly" ? "/mo" : " one-time"}
                 </span>
@@ -226,8 +141,11 @@ function PricingPage() {
                     <span className="text-foreground/90">{f}</span>
                   </li>
                 ))}
-                {t.notIncluded?.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm text-muted-foreground/70 line-through">
+                {t.notIncluded.map((f) => (
+                  <li
+                    key={f}
+                    className="flex items-start gap-2 text-sm text-muted-foreground/70 line-through"
+                  >
                     <span className="mt-0.5 h-4 w-4 shrink-0 text-center">–</span>
                     {f}
                   </li>
@@ -239,44 +157,52 @@ function PricingPage() {
       </div>
 
       {/* Add-ons */}
-      <section className="mt-20">
-        <div className="mb-8 text-center">
-          <h2 className="font-display text-2xl font-bold sm:text-3xl">Add-ons</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Bolt on extras to any tier.</p>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {ADDONS.map((a) => (
-            <div
-              key={a.name}
-              className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm transition-colors hover:border-primary/40"
-            >
-              <span className="text-foreground/90">{a.name}</span>
-              <span className="gradient-text font-display font-bold">+৳ {a.price.toLocaleString()}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      {ADDONS.length > 0 && (
+        <section className="mt-20">
+          <div className="mb-8 text-center">
+            <h2 className="font-display text-2xl font-bold sm:text-3xl">Add-ons</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Bolt on extras to any tier.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {ADDONS.map((a) => (
+              <div
+                key={a.name}
+                className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm transition-colors hover:border-primary/40"
+              >
+                <span className="text-foreground/90">{a.name}</span>
+                <span className="gradient-text font-display font-bold">
+                  +৳ {a.price.toLocaleString()}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* FAQ */}
-      <section className="mt-20">
-        <div className="mb-8 text-center">
-          <h2 className="font-display text-2xl font-bold sm:text-3xl">Frequently asked</h2>
-        </div>
-        <div className="mx-auto max-w-3xl divide-y divide-border rounded-2xl border border-border bg-card">
-          {FAQ.map((f) => (
-            <details key={f.q} className="group px-5 py-4 open:bg-accent/30">
-              <summary className="flex cursor-pointer items-start justify-between gap-4 text-sm font-semibold">
-                <span className="flex items-start gap-2">
-                  <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  {f.q}
-                </span>
-                <span className="text-muted-foreground transition-transform group-open:rotate-45">+</span>
-              </summary>
-              <p className="mt-2 pl-6 text-sm text-muted-foreground">{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      {FAQ.length > 0 && (
+        <section className="mt-20">
+          <div className="mb-8 text-center">
+            <h2 className="font-display text-2xl font-bold sm:text-3xl">Frequently asked</h2>
+          </div>
+          <div className="mx-auto max-w-3xl divide-y divide-border rounded-2xl border border-border bg-card">
+            {FAQ.map((f) => (
+              <details key={f.q} className="group px-5 py-4 open:bg-accent/30">
+                <summary className="flex cursor-pointer items-start justify-between gap-4 text-sm font-semibold">
+                  <span className="flex items-start gap-2">
+                    <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    {f.q}
+                  </span>
+                  <span className="text-muted-foreground transition-transform group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-2 pl-6 text-sm text-muted-foreground">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* CTA */}
       <section className="mt-20 overflow-hidden rounded-3xl border border-border bg-[image:var(--gradient-sunset)] p-8 text-center text-primary-foreground sm:p-12">

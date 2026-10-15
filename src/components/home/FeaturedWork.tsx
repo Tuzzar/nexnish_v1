@@ -1,11 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Section, SectionHeader } from "./Section";
-import { PORTFOLIO } from "@/lib/portfolio";
-
-const WORK = PORTFOLIO.slice(0, 3);
+import { useCms } from "@/lib/cms/context";
 
 export function FeaturedWork() {
+  const { portfolio } = useCms();
+  const featured = portfolio.filter((p) => p.featured);
+  const WORK = (featured.length ? featured : portfolio).slice(0, 3);
+  if (!WORK.length) return null;
   return (
     <Section>
       <SectionHeader

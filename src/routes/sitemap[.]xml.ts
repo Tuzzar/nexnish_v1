@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { SITE_URL } from "@/lib/seo/jsonld";
-import { PORTFOLIO } from "@/lib/portfolio";
 import { loadCmsSnapshot } from "@/lib/cms/cms.functions";
 import { cmsFromSnapshot } from "@/lib/cms/context";
 import { BLOG_COVERS } from "@/lib/blog-covers";
@@ -24,12 +23,6 @@ const staticEntries: SitemapEntry[] = [
   { path: "/services", lastmod: todayIso, changefreq: "weekly", priority: "0.8" },
   { path: "/pricing", lastmod: todayIso, changefreq: "monthly", priority: "0.8" },
   { path: "/portfolio", lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
-  ...PORTFOLIO.map((p) => ({
-    path: `/portfolio/${p.slug}`,
-    lastmod: todayIso,
-    changefreq: "monthly" as const,
-    priority: "0.6",
-  })),
   { path: "/blog", lastmod: todayIso, changefreq: "weekly", priority: "0.8" },
   { path: "/contact", lastmod: todayIso, changefreq: "monthly", priority: "0.5" },
   { path: "/faq", lastmod: todayIso, changefreq: "monthly", priority: "0.6" },
@@ -67,6 +60,12 @@ export const Route = createFileRoute("/sitemap.xml")({
             lastmod: todayIso,
             changefreq: "monthly" as const,
             priority: "0.7",
+          })),
+          ...cms.portfolio.map((p) => ({
+            path: `/portfolio/${p.slug}`,
+            lastmod: todayIso,
+            changefreq: "monthly" as const,
+            priority: "0.6",
           })),
           ...cms.services.map((s) => ({
             path: `/services/${s.slug}`,
